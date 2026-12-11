@@ -108,6 +108,38 @@ export function conceptLink(c) {
   return `${lessonUrl(c.course, c.lesson)}#${c.anchor || ""}`;
 }
 
+// ---------- Toàn bộ web: mọi khoá, mọi bài ----------
+// Khái niệm có khoá toàn cục "khoá:id" (ví dụ ai:momentum), bài có khoá "khoá/id".
+// Trong concepts.json, requires có thể ghi "id" (cùng khoá) hoặc "khoá:id" (khoá khác).
+export const conceptKey = (courseId, id) => (id.includes(":") ? id : `${courseId}:${id}`);
+export async function loadAll() {
+  const catalog = await loadCatalog();
+  const courses = await Promise.all(catalog.courses.map((k) => loadCourse(k.id)));
+  const lessons = courses.flatMap((C) => C.lessons.map((l) => ({ ...l, course: C.courseId, courseTitle: C.meta.title, key: `${C.courseId}/${l.id}` })));
+  const byLesson = Object.fromEntries(lessons.map((l) => [l.key, l]));
+  const list = courses.flatMap((C) => C.list.map((c) => ({
+    ...c, localId: c.id, id: conceptKey(C.courseId, c.id),
+    lessonKey: c.lesson ? `${C.courseId}/${c.lesson}` : null,
+    requires: c.requires.map((r) => conceptKey(C.courseId, r)),
+  })));
+  const concepts = Object.fromEntries(list.map((c) => [c.id, c]));
+  return { catalog, courses, lessons, byLesson, list, concepts };
+}
+
+// Liên hệ của một bài với mọi bài khác trên web (dùng dữ liệu của loadAll).
+export function lessonLinks(lessonKey, { list, concepts, byLesson }) {
+  const own = list.filter((c) => c.lessonKey === lessonKey);
+  const ownIds = new Set(own.map((c) => c.id));
+  const prereq = [...new Set(own.flatMap((c) => c.requires).filter((r) => !ownIds.has(r)))].map((r) => concepts[r]).filter(Boolean);
+  const usedBy = list.filter((c) => c.lessonKey !== lessonKey && c.requires.some((r) => ownIds.has(r)));
+  const group = (cs) => {
+    const m = new Map();
+    cs.forEach((c) => { if (c.lessonKey) (m.get(c.lessonKey) || m.set(c.lessonKey, []).get(c.lessonKey)).push(c); });
+    return [...m].map(([k, cs2]) => ({ lesson: byLesson[k], concepts: cs2 }));
+  };
+  return { own, prereq, usedBy, before: group(prereq), after: group(usedBy), foundation: prereq.filter((c) => !c.lessonKey) };
+}
+
 // Quan hệ giữa một bài và phần còn lại của khóa học.
 export function lessonRelations(lessonId, { list, concepts }) {
   const own = list.filter((c) => c.lesson === lessonId);

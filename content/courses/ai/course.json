@@ -16,7 +16,24 @@
             "[Reading] Optimizers — Nguyễn Thọ Anh Khoa, Nguyễn Phúc Thịnh (AIO2026)",
             "[Slide] Optimization Algorithms in Deep Learning — Quang-Vinh Dinh (AIO2026)"
           ],
-          "status": "ready"
+          "status": "ready",
+          "resources": [
+            {
+              "type": "summary",
+              "label": "Summary bài (Google Drive)",
+              "url": "https://drive.google.com/file/d/1IfLqBBOM2XQJRY7cdt98a2D8jSuqk1rK/view?usp=sharing"
+            },
+            {
+              "type": "slide",
+              "label": "Slide: Optimization Algorithms in Deep Learning",
+              "url": null
+            },
+            {
+              "type": "reading",
+              "label": "Reading: Optimizers",
+              "url": null
+            }
+          ]
         }
       ]
     }

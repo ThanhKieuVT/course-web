@@ -43,7 +43,9 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 scripts/validate_content.py     # kiểm tra nội dung trước khi commit
 ```
 
-Mỗi khoá có đồ thị khái niệm riêng. Liên kết chỉ nối các bài trong cùng một khoá. Tiến độ quiz lưu theo khoá `<course-id>/<lesson-id>`, nên hai khoá có bài trùng id cũng không đè nhau.
+Mỗi khoá có `concepts.json` riêng, nhưng **bản đồ kiến thức nối mọi bài của mọi khoá** (`site/graph.html`, xem theo bài học hoặc theo khái niệm). Trong `requires`, ghi `id` cho khái niệm cùng khoá, ghi `khoá:id` (ví dụ `eda:mean`) cho khái niệm của khoá khác. Tab "Liên kết kiến thức" của mỗi bài cũng tính trên toàn bộ web: bài nào cần học trước, bài nào học sau.
+
+Tiến độ quiz lưu theo khoá `<course-id>/<lesson-id>`, nên hai khoá có bài trùng id cũng không đè nhau.
 
 ## Thêm một khoá mới (ví dụ eDA)
 
@@ -68,6 +70,21 @@ Trang chủ sẽ tự hiện khoá mới.
    python3 scripts/validate_content.py
    ```
    Sau đó mở `http://localhost:8000/site/selftest.html`. Trang này tự trả lời đúng và sai mọi câu quiz của mọi khoá để kiểm tra cách chấm.
+
+### Hình minh hoạ và tài liệu của bài
+
+- Đặt ảnh trong `lessons/<id>/img/` và chèn vào `lesson.md` bằng HTML, đường dẫn tính từ thư mục bài:
+  ```html
+  <figure class="fig"><img src="img/slide-17.webp" alt="..." loading="lazy"><figcaption><b>Ý chính.</b> Nhìn vào đâu, thấy gì.<span class="src">Slide 17</span></figcaption></figure>
+  ```
+  Bọc nhiều hình trong `<div class="figrow">…</div>` để xếp cạnh nhau. Người học bấm vào hình để xem lớn. Luôn ghi nguồn (số slide, số hình trong bài đọc).
+- Link tài liệu (summary, slide, reading…) khai báo trong `course.json` của khoá, ở mục `resources` của bài. Mục nào có `url` sẽ hiện thành nút dưới tiêu đề bài:
+  ```json
+  "resources": [{ "type": "summary", "label": "Summary bài", "url": "https://..." }]
+  ```
+  `type` là `summary`, `slide`, `reading`, `video` hoặc `code`. Mục chưa có link thì để `"url": null`.
+
+`validate_content.py` báo lỗi nếu ảnh trong `lesson.md` không tồn tại hoặc `requires` trỏ tới khái niệm không có.
 
 ### Định dạng câu hỏi (`quiz.json`)
 
@@ -96,4 +113,4 @@ Bài M06W02 được biên soạn lại từ tài liệu AIO2026:
 - **[Reading] Optimizers** của Nguyễn Thọ Anh Khoa và Nguyễn Phúc Thịnh.
 - **[Slide] Optimization Algorithms in Deep Learning** của Quang-Vinh Dinh.
 
-Các con số trong ví dụ và quiz đã được tính lại bằng code (xem `project/tests`). Thí nghiệm trong project dùng **dữ liệu tổng hợp**, chỉ để minh họa hành vi của optimizer, không phải benchmark.
+Hình minh hoạ trong bài là ảnh trích từ slide và bài đọc, mỗi hình ghi rõ số slide hoặc số hình gốc. Các con số trong ví dụ và quiz đã được tính lại bằng code (xem `project/tests`). Thí nghiệm trong project dùng **dữ liệu tổng hợp**, chỉ để minh họa hành vi của optimizer, không phải benchmark.

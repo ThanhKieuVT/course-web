@@ -12,7 +12,7 @@ document.body.insertAdjacentHTML("afterbegin", `
       <span class="brand-mark"><img src="img/clover.svg" alt="" width="22" height="22"></span>
       <span><b>Bài học tương tác</b><small>học chậm mà chắc 🍀</small></span>
     </a>
-    <nav class="topnav"><a href="index.html">Các khoá</a></nav>
+    <nav class="topnav"><a href="index.html">Các khoá</a><a href="graph.html">🕸️ Bản đồ kiến thức</a></nav>
   </div></div>`);
 
 // Liên kết "bỏ qua" trỏ tới <main>; không đổi id sẵn có vì các script khác dùng id đó.

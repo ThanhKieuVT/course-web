@@ -1,4 +1,4 @@
-import { loadCourse, currentCourseId, lessonUrl, loadJSON, loadText, md, escapeHtml, lessonRelations, conceptLink, getProgress, progressKey } from "./common.js";
+import { loadCourse, loadAll, currentCourseId, lessonUrl, loadJSON, loadText, md, escapeHtml, lessonLinks, conceptLink, getProgress, progressKey } from "./common.js";
 import { mountQuiz } from "./quiz.js";
 import { mountPlayground } from "./playground.js";
 
@@ -23,11 +23,12 @@ function goToAnchor(anchor) {
 
 function conceptChip(c, byLesson, here) {
   const href = conceptLink(c);
-  const where = !c.lesson ? "kiến thức nền · chưa có bài" : c.lesson === here ? "trong bài này" : byLesson[c.lesson]?.code;
+  const L = c.lessonKey ? byLesson[c.lessonKey] : null;
+  const where = !c.lessonKey ? "kiến thức nền · chưa có bài" : c.lessonKey === here ? "trong bài này" : `${L?.code || ""}${L && L.course !== here.split("/")[0] ? ` · ${L.courseTitle}` : ""}`;
   const inner = `<b>${escapeHtml(c.name)}</b><small>${where}</small>`;
   const tip = escapeHtml(c.summary || "");
   if (!href) return `<span class="cchip foundation" title="${tip}">${inner}</span>`;
-  if (c.lesson === here) return `<a class="cchip" href="#${c.anchor}" data-goto="${c.anchor}" title="${tip}">${inner}</a>`;
+  if (c.lessonKey === here) return `<a class="cchip" href="#${c.anchor}" data-goto="${c.anchor}" title="${tip}">${inner}</a>`;
   return `<a class="cchip other" href="${href}" title="${tip}">${inner}</a>`;
 }
 
@@ -42,6 +43,13 @@ async function main() {
   $("#title").textContent = L.title;
   $("#subtitle").textContent = L.subtitle || "";
   $("#sources").innerHTML = (L.sources || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+  const res = (L.resources || []).filter((r) => r.url);
+  const ICON = { summary: "📄", slide: "🖥️", reading: "📘", video: "🎬", code: "💻" };
+  if (res.length) {
+    $("#resources").hidden = false;
+    $("#resources").innerHTML = `<b>Tài liệu của bài:</b> ` + res.map((r) =>
+      `<a class="res" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">${ICON[r.type] || "🔗"} ${escapeHtml(r.label)}</a>`).join("");
+  }
 
   const [lessonMd, quiz, projectMd] = await Promise.all([
     loadText(`${L.path}/lesson.md`),
@@ -52,6 +60,12 @@ async function main() {
   // --- Bài học
   const body = $("#lesson-body");
   md(body, lessonMd);
+  // ảnh trong lesson.md ghi đường dẫn tương đối tính từ thư mục bài
+  body.querySelectorAll("img[src]").forEach((img) => {
+    const src = img.getAttribute("src");
+    if (!/^(https?:|data:|\/|\.\.\/)/.test(src)) img.src = `../content/${L.path}/${src}`;
+  });
+  setupLightbox(body);
   body.querySelectorAll(".playground").forEach(mountPlayground);
   // <a id="x"></a> đứng riêng trước tiêu đề → chuyển id sang tiêu đề
   body.querySelectorAll("p > a[id]:only-child").forEach((a) => {
@@ -86,22 +100,35 @@ async function main() {
         <br><small>Hoặc làm trực tiếp trong repo: <code>content/${L.path}/project/</code></small></div>`);
   } else $("#project").innerHTML = "<p>Bài này chưa có project.</p>";
 
-  // --- Liên kết kiến thức (semantic)
-  const rel = lessonRelations(lessonId, C);
+  // --- Liên kết kiến thức (semantic): dùng dữ liệu của mọi khoá, mọi bài
+  const All = await loadAll();
+  const key = `${courseId}/${lessonId}`;
+  const rel = lessonLinks(key, All);
   const quizByConcept = {};
   quiz?.questions.forEach((q, i) => (quizByConcept[q.concept] ??= []).push(i + 1));
+  const chip = (c) => conceptChip(c, All.byLesson, key);
+  const lessonCard = ({ lesson: X, concepts: cs }, dir) => `
+    <a class="lcard" href="${lessonUrl(X.course, X.id)}"><span class="code">${escapeHtml(X.code)}</span>
+      <b>${escapeHtml(X.title)}</b><small>${escapeHtml(X.courseTitle)}</small>
+      <span class="small muted">${dir}: ${cs.map((c) => escapeHtml(c.name)).join(", ")}</span></a>`;
   $("#links").innerHTML = `
-    <section><h3>Cần biết trước</h3><p class="muted">Khái niệm mà bài này dựa vào nhưng không dạy trong bài.</p>
-      <div class="chips">${rel.prereq.map((c) => conceptChip(c, C.byLesson, lessonId)).join("") || "<i>Không có</i>"}</div></section>
+    <section><h3>Bài này nằm ở đâu trong toàn bộ chương trình</h3>
+      <p class="muted">Tính trên <b>${All.lessons.length} bài</b> của <b>${All.catalog.courses.length} khoá</b> đang có trên web. Thêm bài mới và khai báo <code>requires</code> trong <code>concepts.json</code> thì các liên kết dưới đây tự cập nhật.</p>
+      <div class="flow">
+        <div><h4>⬅️ Học trước</h4>${rel.before.map((x) => lessonCard(x, "cần")).join("") || ""}
+          ${rel.foundation.length ? `<div class="chips">${rel.foundation.map(chip).join("")}</div><p class="small muted">Kiến thức nền chưa có bài riêng trên web.</p>` : ""}
+          ${!rel.before.length && !rel.foundation.length ? "<i>Không có</i>" : ""}</div>
+        <div class="here"><h4>📍 Bài này</h4><div class="lcard cur"><span class="code">${escapeHtml(L.code)}</span><b>${escapeHtml(L.title)}</b><small>${rel.own.length} khái niệm</small></div></div>
+        <div><h4>Học sau ➡️</h4>${rel.after.map((x) => lessonCard(x, "dùng")).join("") || "<i>Chưa có bài nào khác trên web dùng kiến thức của bài này.</i>"}</div>
+      </div></section>
     <section><h3>Khái niệm trong bài</h3>
       <table class="ctable"><thead><tr><th>Khái niệm</th><th>Dựa trên</th><th>Câu quiz</th></tr></thead><tbody>
-      ${rel.own.map((c) => `<tr><td>${conceptChip(c, C.byLesson, lessonId)}<div class="muted small">${escapeHtml(c.summary)}</div></td>
-        <td>${c.requires.map((r) => escapeHtml(C.concepts[r]?.name || r)).join(", ") || "—"}</td>
-        <td>${(quizByConcept[c.id] || []).map((n) => `<a href="#" data-quizq="${n}">Câu ${n}</a>`).join(", ") || "—"}</td></tr>`).join("")}
+      ${rel.own.map((c) => `<tr><td>${chip(c)}<div class="muted small">${escapeHtml(c.summary)}</div></td>
+        <td>${c.requires.map((r) => escapeHtml(All.concepts[r]?.name || r)).join(", ") || "—"}</td>
+        <td>${(quizByConcept[c.localId] || []).map((n) => `<a href="#" data-quizq="${n}">Câu ${n}</a>`).join(", ") || "—"}</td></tr>`).join("")}
       </tbody></table></section>
-    <section><h3>Bài sau dùng kiến thức này</h3>
-      <div class="chips">${rel.usedBy.map((c) => conceptChip(c, C.byLesson, lessonId)).join("") || "<i>Chưa có bài nào khác trên web dùng tới. Khi thêm bài mới và khai báo <code>requires</code> trong <code>concepts.json</code> của khoá, liên kết sẽ tự hiện ở đây.</i>"}</div></section>
-    <p><a class="btn" href="graph.html?c=${encodeURIComponent(courseId)}&focus=${encodeURIComponent(lessonId)}">Xem bản đồ kiến thức toàn khoá →</a></p>`;
+    <p><a class="btn" href="graph.html?view=lessons&focus=${encodeURIComponent(key)}">Bản đồ tất cả bài học →</a>
+       <a class="btn soft" href="graph.html?c=${encodeURIComponent(courseId)}&view=concepts&focus=${encodeURIComponent(key)}">Bản đồ khái niệm của khoá</a></p>`;
 
   // --- Điều hướng
   document.addEventListener("click", (e) => {
@@ -116,6 +143,25 @@ async function main() {
   });
   showTab(params.get("tab") || "lesson");
   if (location.hash) setTimeout(() => goToAnchor(location.hash.slice(1)), 50);
+}
+
+// Bấm vào ảnh để xem lớn; Esc hoặc bấm ra ngoài để đóng.
+function setupLightbox(root) {
+  const box = document.createElement("div");
+  box.className = "lightbox"; box.hidden = true;
+  box.innerHTML = `<figure><img alt=""><figcaption></figcaption></figure><button type="button" aria-label="Đóng">✕</button>`;
+  document.body.append(box);
+  const close = () => (box.hidden = true);
+  box.addEventListener("click", (e) => { if (e.target === box || e.target.tagName === "BUTTON") close(); });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+  root.addEventListener("click", (e) => {
+    const img = e.target.closest(".fig img");
+    if (!img) return;
+    box.querySelector("img").src = img.src;
+    box.querySelector("img").alt = img.alt;
+    box.querySelector("figcaption").innerHTML = img.closest("figure").querySelector("figcaption")?.innerHTML || "";
+    box.hidden = false;
+  });
 }
 
 main().catch((err) => {

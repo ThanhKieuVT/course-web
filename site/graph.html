@@ -10,16 +10,21 @@
   <header class="top">
     <div class="wrap">
       <nav class="crumb" id="crumb"><a href="index.html">Trang chủ</a> › Bản đồ kiến thức</nav>
-      <h1>🕸️ Bản đồ kiến thức của khoá</h1>
-      <p class="subtitle">Mũi tên đi từ khái niệm nền tới khái niệm dựa trên nó. Bấm vào một khái niệm để xem chuỗi kiến thức cần có và mở đúng mục trong bài.</p>
+      <h1 id="map-title">🕸️ Bản đồ kiến thức</h1>
+      <p class="subtitle" id="map-help"></p>
+      <nav class="tabs views" id="views" aria-label="Kiểu xem"></nav>
       <div id="legend" class="legend"></div>
     </div>
   </header>
   <main class="wrap graph-layout">
-    <div class="graph-scroll"><svg id="graph"></svg></div>
-    <aside id="detail" class="detail"><p class="muted">Chọn một khái niệm trên bản đồ.</p></aside>
+    <div><div class="graph-scroll"><svg id="graph"></svg></div><p class="muted small" id="stats"></p></div>
+    <aside id="detail" class="detail"><p class="muted">Bấm vào một ô trên bản đồ để xem liên kết.</p></aside>
   </main>
-  <script type="module" src="js/graph.js"></script>
+  <script type="module">
+    import("./js/graph.js").catch((err) => {
+      document.querySelector("main").innerHTML = `<div class="error"><b>Lỗi:</b> ${String(err.message).replace(/</g, "&lt;")}</div>`;
+    });
+  </script>
   <script src="js/decor.js"></script>
 </body>
 </html>

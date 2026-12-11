@@ -27,6 +27,8 @@ def err(msg: str) -> None:
 
 
 catalog = json.loads((ROOT / "catalog.json").read_text())
+cross: list[tuple[str, str, str]] = []  # (khoá, khái niệm, "khoá-khác:id")
+all_ids: set[str] = set()
 totals = {"courses": 0, "lessons": 0, "concepts": 0, "questions": 0}
 
 
@@ -50,7 +52,14 @@ def check_course(cid_course: str, base_dir: pathlib.Path) -> None:
         if not md.exists():
             err(f"[{cid_course}] {lid}: thiếu {md.relative_to(ROOT)}")
             continue
-        anchors[lid] = set(re.findall(r'<a id="([^"]+)"></a>', md.read_text()))
+        text = md.read_text()
+        anchors[lid] = set(re.findall(r'<a id="([^"]+)"></a>', text))
+        for src in re.findall(r'<img[^>]+src="([^"]+)"', text) + re.findall(r'!\[[^\]]*\]\(([^)\s]+)', text):
+            if not re.match(r"(https?:|data:|/)", src) and not (base / src).exists():
+                err(f"[{cid_course}] {lid}: ảnh '{src}' không tồn tại")
+        for r in lesson.get("resources", []):
+            if r.get("url") and not str(r["url"]).startswith("https://"):
+                err(f"[{cid_course}] {lid}: link tài liệu '{r.get('label')}' phải bắt đầu bằng https://")
         qf = base / "quiz.json"
         if not qf.exists():
             warnings.append(f"[{cid_course}] {lid}: chưa có quiz.json")
@@ -92,7 +101,9 @@ def check_course(cid_course: str, base_dir: pathlib.Path) -> None:
 
     for c in graph["concepts"]:
         for r in c["requires"]:
-            if r not in concepts:
+            if ":" in r:
+                cross.append((cid_course, c["id"], r))
+            elif r not in concepts:
                 err(f"[{cid_course}] concept {c['id']}: requires '{r}' không tồn tại")
         if c.get("lesson") is not None:
             if c["lesson"] not in lessons:
@@ -106,7 +117,7 @@ def check_course(cid_course: str, base_dir: pathlib.Path) -> None:
     def dfs(u: str, path: list[str]) -> None:
         state[u] = 1
         for v in concepts[u]["requires"]:
-            if v not in concepts:
+            if v not in concepts or ":" in v:
                 continue
             if state.get(v) == 1:
                 err(f"[{cid_course}] " + "concepts.json có chu trình: " + " -> ".join(path + [u, v]))
@@ -118,6 +129,7 @@ def check_course(cid_course: str, base_dir: pathlib.Path) -> None:
         if cid not in state:
             dfs(cid, [])
 
+    all_ids.update(f"{cid_course}:{k}" for k in concepts)
     n_q = sum(len(json.loads((base_dir / l["path"] / "quiz.json").read_text())["questions"])
               for l in lessons.values() if (base_dir / l["path"] / "quiz.json").exists())
     print(f"[{cid_course}] {len(lessons)} bài · {len(concepts)} khái niệm · {n_q} câu quiz")
@@ -136,6 +148,10 @@ for k in catalog["courses"]:
         err(f"[{k['id']}] thiếu {k['path']}/course.json")
         continue
     check_course(k["id"], d)
+
+for course_id, cid, r in cross:
+    if r not in all_ids:
+        err(f"[{course_id}] concept {cid}: requires '{r}' (khoá khác) không tồn tại")
 
 for w in warnings:
     print("⚠️ ", w)
