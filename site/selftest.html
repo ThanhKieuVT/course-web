@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Selftest — quiz</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <h1>Selftest quiz</h1>
+  <p class="muted">Tự động trả lời đúng rồi trả lời sai từng câu của mọi bài, kiểm tra cách chấm. Không ghi đè tiến độ thật (dùng lessonId giả).</p>
+  <pre id="result">Đang chạy…</pre>
+  <div id="host" hidden></div>
+</main>
+<script type="module">
+  import { loadCourse, loadJSON, resetLessonProgress } from "./js/common.js";
+  import { mountQuiz } from "./js/quiz.js";
+  const out = [];
+  let fail = 0;
+  const C = await loadCourse();
+  for (const L of C.lessons) {
+    const quiz = await loadJSON(`${L.path}/quiz.json`).catch(() => null);
+    if (!quiz) continue;
+    const fakeId = `__selftest__${L.id}`;
+    const host = document.getElementById("host");
+    for (const mode of ["right", "wrong"]) {
+      resetLessonProgress(fakeId);
+      mountQuiz(host, quiz, { lessonId: fakeId, concepts: C.concepts });
+      host.querySelectorAll(".q").forEach((li, i) => {
+        const q = quiz.questions[i];
+        if (q.type === "numeric") {
+          li.querySelector(".num input").value = String(mode === "right" ? q.answer : q.answer + 10 * (q.tolerance || 0) + 1);
+        } else {
+          li.querySelectorAll(".opts input").forEach((inp) => {
+            const o = q.options[+inp.value];
+            inp.checked = mode === "right" ? o.correct : !o.correct && inp === [...li.querySelectorAll(".opts input")].find((x) => !q.options[+x.value].correct);
+          });
+        }
+        li.querySelector('[data-act="check"]').click();
+        const v = li.querySelector(".verdict").className;
+        const ok = mode === "right" ? v.includes("ok") : v.includes("bad");
+        const explainShown = !li.querySelector(".explain").hidden;
+        const leak = mode === "wrong" && (explainShown || li.querySelector(".opts li.is-correct"));
+        if (!ok || leak) { fail++; out.push(`❌ ${L.code} ${q.id} (${mode}) verdict=${v} leak=${!!leak}`); }
+      });
+    }
+    resetLessonProgress(fakeId);
+    out.push(`${L.code}: ${quiz.questions.length} câu × 2 chế độ`);
+  }
+  out.push(fail ? `THẤT BẠI: ${fail}` : "PASS: mọi câu chấm đúng, trả lời sai không lộ đáp án");
+  document.getElementById("result").textContent = out.join("\n");
+  document.body.dataset.status = fail ? "fail" : "pass";
+</script>
+</body>
+</html>

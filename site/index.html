@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIO 2026 — Bài học tương tác</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1 id="course-title">AIO 2026 — Bài học tương tác</h1>
+      <p class="subtitle">Mỗi bài gồm: nội dung có sân chơi tương tác · quiz có giải thích từng phương án · project thực hành · liên kết kiến thức giữa các bài.</p>
+      <div class="tabs"><a class="btn" href="graph.html">🕸️ Bản đồ kiến thức toàn khóa</a></div>
+    </div>
+  </header>
+  <main class="wrap" id="modules"></main>
+  <script type="module">
+    import { loadCourse, getProgress, escapeHtml } from "./js/common.js";
+    try {
+      const C = await loadCourse();
+      const prog = getProgress();
+      const counts = {};
+      C.list.forEach((c) => c.lesson && (counts[c.lesson] = (counts[c.lesson] || 0) + 1));
+      document.getElementById("course-title").textContent = C.course.title;
+      document.getElementById("modules").innerHTML = C.course.modules.map((m) => `
+        <section class="module"><h2>${escapeHtml(m.title)}</h2><div class="cards">
+        ${m.lessons.map((l) => {
+          const done = Object.values(prog[l.id]?.quiz || {});
+          const ok = done.filter((d) => d.correct).length;
+          return `<a class="card" href="lesson.html?id=${encodeURIComponent(l.id)}">
+            <span class="code">${l.code}</span><h3>${escapeHtml(l.title)}</h3><p>${escapeHtml(l.subtitle || "")}</p>
+            <div class="meta"><span>${counts[l.id] || 0} khái niệm</span><span>Quiz: ${ok} câu đúng</span></div></a>`;
+        }).join("")}</div></section>`).join("");
+    } catch (err) {
+      document.getElementById("modules").innerHTML = `<div class="error"><b>Lỗi:</b> ${escapeHtml(err.message)}<br>
+        Hãy mở web qua máy chủ cục bộ: <code>python3 -m http.server 8000</code> (ở thư mục gốc repo) rồi vào <code>http://localhost:8000/site/</code></div>`;
+    }
+  </script>
+</body>
+</html>

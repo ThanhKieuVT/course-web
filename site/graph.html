@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ kiến thức</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <nav class="crumb"><a href="index.html">Khóa học</a> › Bản đồ kiến thức</nav>
+      <h1>🕸️ Bản đồ kiến thức</h1>
+      <p class="subtitle">Mũi tên đi từ khái niệm nền tới khái niệm dựa trên nó. Bấm vào một khái niệm để xem chuỗi kiến thức cần có và mở đúng mục trong bài.</p>
+      <div id="legend" class="legend"></div>
+    </div>
+  </header>
+  <main class="wrap graph-layout">
+    <div class="graph-scroll"><svg id="graph"></svg></div>
+    <aside id="detail" class="detail"><p class="muted">Chọn một khái niệm trên bản đồ.</p></aside>
+  </main>
+  <script type="module" src="js/graph.js"></script>
+</body>
+</html>

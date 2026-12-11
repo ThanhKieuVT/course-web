@@ -1,0 +1,127 @@
+// Tiện ích dùng chung: tải nội dung, render Markdown + KaTeX, lưu tiến độ, đồ thị khái niệm.
+const CONTENT = "../content";
+
+export async function loadJSON(path) {
+  const res = await fetch(`${CONTENT}/${path}`);
+  if (!res.ok) throw new Error(`Không tải được ${path} (${res.status})`);
+  return res.json();
+}
+
+export async function loadText(path) {
+  const res = await fetch(`${CONTENT}/${path}`);
+  if (!res.ok) throw new Error(`Không tải được ${path} (${res.status})`);
+  return res.text();
+}
+
+// Bảo vệ công thức toán khỏi Markdown parser rồi trả lại cho KaTeX.
+export function renderMarkdown(md) {
+  const store = [];
+  const keep = (s) => `@@MATH${store.push(s) - 1}@@`;
+  let src = md
+    .replace(/\$\$([\s\S]+?)\$\$/g, (m) => keep(m))
+    .replace(/(^|[^\\$])\$([^$\n]+?)\$/g, (m, pre, body) => pre + keep(`$${body}$`));
+  let html = window.marked.parse(src, { mangle: false, headerIds: false });
+  html = html.replace(/@@MATH(\d+)@@/g, (_, i) => escapeHtml(store[+i]));
+  return html;
+}
+
+export function typeset(el) {
+  if (!window.renderMathInElement) return;
+  window.renderMathInElement(el, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "$", right: "$", display: false },
+    ],
+    throwOnError: false,
+  });
+}
+
+export function md(el, text) {
+  el.innerHTML = renderMarkdown(text);
+  typeset(el);
+}
+
+export function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+// ---------- Tiến độ (localStorage, chỉ trên máy người học) ----------
+const KEY = "aio-course-progress-v1";
+export function getProgress() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
+}
+export function saveQuizResult(lessonId, qid, correct) {
+  const p = getProgress();
+  p[lessonId] ??= { quiz: {} };
+  p[lessonId].quiz[qid] = { correct, at: new Date().toISOString() };
+  localStorage.setItem(KEY, JSON.stringify(p));
+}
+export function resetLessonProgress(lessonId) {
+  const p = getProgress();
+  delete p[lessonId];
+  localStorage.setItem(KEY, JSON.stringify(p));
+}
+
+// ---------- Đồ thị khái niệm ----------
+export async function loadCourse() {
+  const [course, graph] = await Promise.all([loadJSON("course.json"), loadJSON("concepts.json")]);
+  const lessons = course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m })));
+  const byLesson = Object.fromEntries(lessons.map((l) => [l.id, l]));
+  const concepts = Object.fromEntries(graph.concepts.map((c) => [c.id, c]));
+  return { course, lessons, byLesson, concepts, list: graph.concepts };
+}
+
+export function conceptLink(c, byLesson) {
+  if (!c.lesson) return null;
+  return `lesson.html?id=${encodeURIComponent(c.lesson)}#${c.anchor || ""}`;
+}
+
+// Quan hệ giữa một bài và phần còn lại của khóa học.
+export function lessonRelations(lessonId, { list, concepts }) {
+  const own = list.filter((c) => c.lesson === lessonId);
+  const ownIds = new Set(own.map((c) => c.id));
+  const prereq = new Map();
+  own.forEach((c) => c.requires.forEach((r) => { if (!ownIds.has(r)) prereq.set(r, concepts[r]); }));
+  const usedBy = list.filter((c) => c.lesson !== lessonId && c.requires.some((r) => ownIds.has(r)));
+  return { own, prereq: [...prereq.values()], usedBy };
+}
+
+// Xếp tầng DAG: level = đường dài nhất từ gốc.
+export function layerConcepts(list) {
+  const byId = Object.fromEntries(list.map((c) => [c.id, c]));
+  const level = {};
+  const visit = (id, stack = new Set()) => {
+    if (level[id] !== undefined) return level[id];
+    if (stack.has(id)) throw new Error(`Đồ thị có chu trình tại ${id}`);
+    stack.add(id);
+    const reqs = byId[id].requires.filter((r) => byId[r]);
+    level[id] = reqs.length ? 1 + Math.max(...reqs.map((r) => visit(r, stack))) : 0;
+    stack.delete(id);
+    return level[id];
+  };
+  list.forEach((c) => visit(c.id));
+  const layers = [];
+  list.forEach((c) => (layers[level[c.id]] ??= []).push(c.id));
+  // vài vòng barycenter để giảm cắt cạnh
+  const pos = {};
+  const setPos = () => layers.forEach((L) => L.forEach((id, i) => (pos[id] = i / Math.max(1, L.length - 1))));
+  setPos();
+  for (let it = 0; it < 4; it++) {
+    for (let k = 1; k < layers.length; k++) {
+      const bc = (id) => {
+        const r = byId[id].requires.filter((x) => pos[x] !== undefined);
+        return r.length ? r.reduce((s, x) => s + pos[x], 0) / r.length : pos[id];
+      };
+      layers[k].sort((a, b) => bc(a) - bc(b));
+      setPos();
+    }
+  }
+  return { layers, level };
+}
+
+export function lessonColor(lessonId, lessons) {
+  if (!lessonId) return "var(--c-foundation)";
+  const i = lessons.findIndex((l) => l.id === lessonId);
+  const palette = ["#2f7d4f", "#2b6cb0", "#b7791f", "#9b2c8f", "#c05621", "#276749"];
+  return palette[i % palette.length];
+}

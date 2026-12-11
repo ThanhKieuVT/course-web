@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "note": "Đồ thị ngữ nghĩa giữa các khái niệm. 'lesson' = id bài dạy khái niệm đó (null = kiến thức nền, chưa có bài trên web). 'requires' = khái niệm cần biết trước. 'anchor' = id mục trong lesson.md. Khi thêm bài mới, chỉ cần gán lesson cho khái niệm nền tương ứng hoặc thêm khái niệm mới.",
+  "concepts": [
+    { "id": "derivative", "name": "Đạo hàm", "lesson": null, "requires": [], "summary": "Độ dốc của hàm một biến tại một điểm; dấu của đạo hàm cho biết nên đi sang trái hay phải." },
+    { "id": "chain-rule", "name": "Quy tắc chuỗi", "lesson": null, "requires": ["derivative"], "summary": "Đạo hàm của hàm hợp g(f(x)) = g'(f)·f'(x); nền tảng của backpropagation." },
+    { "id": "loss-function", "name": "Hàm mất mát", "lesson": null, "requires": [], "summary": "Hàm f(W) đo mức sai của mô hình; huấn luyện là tìm W làm f nhỏ nhất." },
+    { "id": "backprop", "name": "Backpropagation", "lesson": null, "requires": ["chain-rule", "loss-function"], "summary": "Tính gradient của loss theo từng tham số bằng quy tắc chuỗi." },
+    { "id": "overfitting", "name": "Overfitting & Regularization", "lesson": null, "requires": ["loss-function"], "summary": "Mô hình khớp quá sát tập huấn luyện; regularization giữ trọng số nhỏ để tổng quát hóa tốt hơn." },
+
+    { "id": "gradient", "name": "Gradient & điều kiện tối ưu", "lesson": "m06w02-optimizers", "anchor": "toi-uu-khong-rang-buoc", "requires": ["derivative", "loss-function"], "summary": "Vector đạo hàm riêng, chỉ hướng f tăng nhanh nhất; tại cực tiểu ∇f = 0." },
+    { "id": "loss-landscape", "name": "Bề mặt loss: local min, saddle, curvature", "lesson": "m06w02-optimizers", "anchor": "boi-canh", "requires": ["loss-function"], "summary": "Ba trở ngại: cực tiểu cục bộ, điểm yên ngựa, độ cong chênh lệch giữa các hướng." },
+    { "id": "descent-direction", "name": "Hướng đi xuống", "lesson": "m06w02-optimizers", "anchor": "phuong-phap-descent", "requires": ["gradient"], "summary": "ΔW là hướng đi xuống nếu ∇f(W)ᵀΔW < 0." },
+    { "id": "line-search", "name": "Line search", "lesson": "m06w02-optimizers", "anchor": "line-search", "requires": ["descent-direction"], "summary": "Chọn độ dài bước α dọc theo hướng đi: exact hoặc backtracking." },
+    { "id": "gradient-descent", "name": "Gradient Descent", "lesson": "m06w02-optimizers", "anchor": "gradient-descent", "requires": ["descent-direction"], "summary": "W ← W − α∇f(W); đi theo hướng dốc nhất với một learning rate chung." },
+    { "id": "learning-rate", "name": "Learning rate", "lesson": "m06w02-optimizers", "anchor": "learning-rate", "requires": ["gradient-descent"], "summary": "Quá nhỏ thì chậm, quá lớn thì dao động hoặc phân kỳ." },
+    { "id": "condition-number", "name": "Độ cong & condition number", "lesson": "m06w02-optimizers", "anchor": "learning-rate", "requires": ["learning-rate", "loss-landscape"], "summary": "κ = độ cong lớn nhất / nhỏ nhất; κ lớn làm GD đi zigzag và chậm." },
+    { "id": "lr-schedule", "name": "Learning rate decay", "lesson": "m06w02-optimizers", "anchor": "lr-decay", "requires": ["learning-rate"], "summary": "Giảm learning rate theo lịch: step decay, exponential decay." },
+    { "id": "newton", "name": "Phương pháp Newton & Hessian", "lesson": "m06w02-optimizers", "anchor": "newton", "requires": ["gradient-descent", "condition-number"], "summary": "Chia gradient cho độ cong (Hessian); hội tụ nhanh nhưng tốn n² bộ nhớ, n³ phép tính." },
+    { "id": "sgd", "name": "SGD & mini-batch", "lesson": "m06w02-optimizers", "anchor": "sgd", "requires": ["gradient-descent", "backprop"], "summary": "Ước lượng gradient trên m mẫu; nhiễu nhưng rẻ; iteration vs epoch." },
+    { "id": "ewa", "name": "Trung bình trượt (EMA)", "lesson": "m06w02-optimizers", "anchor": "ewa", "requires": [], "summary": "V ← βV + (1−β)·giá trị mới; nhớ khoảng 1/(1−β) bước gần nhất." },
+    { "id": "momentum", "name": "Momentum", "lesson": "m06w02-optimizers", "anchor": "momentum", "requires": ["gradient-descent", "ewa", "condition-number"], "summary": "Thay gradient bằng trung bình trượt của gradient; giảm zigzag, vượt vùng phẳng." },
+    { "id": "nesterov", "name": "Nesterov Momentum", "lesson": "m06w02-optimizers", "anchor": "nesterov", "requires": ["momentum"], "summary": "Tính gradient tại điểm nhìn trước W + μv để hãm dao động sớm hơn." },
+    { "id": "adagrad", "name": "AdaGrad", "lesson": "m06w02-optimizers", "anchor": "adagrad", "requires": ["gradient-descent", "condition-number"], "summary": "Chia gradient cho căn tổng bình phương gradient; learning rate hiệu dụng giảm dần về 0." },
+    { "id": "rmsprop", "name": "RMSProp", "lesson": "m06w02-optimizers", "anchor": "rmsprop", "requires": ["adagrad", "ewa"], "summary": "Thay tổng bằng trung bình trượt của bình phương gradient; chỉ nhớ quá khứ gần." },
+    { "id": "bias-correction", "name": "Bias correction", "lesson": "m06w02-optimizers", "anchor": "bias-correction", "requires": ["ewa"], "summary": "Chia cho 1 − βᵗ để bù việc trung bình trượt khởi tạo bằng 0." },
+    { "id": "adam", "name": "Adam", "lesson": "m06w02-optimizers", "anchor": "adam", "requires": ["momentum", "rmsprop", "bias-correction"], "summary": "Momentum + RMSProp + bias correction; bước đầu mỗi tham số dịch đúng α." },
+    { "id": "weight-decay", "name": "L2 regularization vs weight decay", "lesson": "m06w02-optimizers", "anchor": "l2-weight-decay", "requires": ["gradient-descent", "overfitting"], "summary": "Với GD thuần hai cách tương đương (λ = αλ′); với Adam thì không." },
+    { "id": "adamw", "name": "AdamW", "lesson": "m06w02-optimizers", "anchor": "adamw", "requires": ["adam", "weight-decay"], "summary": "Tách weight decay khỏi phần thích nghi: mọi tham số co cùng tỉ lệ (1 − αλ)." }
+  ]
+}
