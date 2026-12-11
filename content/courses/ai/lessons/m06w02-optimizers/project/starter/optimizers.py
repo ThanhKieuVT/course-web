@@ -59,7 +59,7 @@ class Momentum(Optimizer):
 
 
 class HeavyBall(Optimizer):
-    """v_t = μv_{t-1} - η dW_t ; W_t = W_{t-1} + v_t   (dạng PyTorch)"""
+    """Dạng PyTorch: v_t = β·v_{t-1} - lr·dW_t ; W_t = W_{t-1} + v_t  (tham số `mu` là β). Trùng công thức (14) khi lr = α(1-β)."""
 
     def __init__(self, lr: float, mu: float = 0.9):
         super().__init__(lr)
@@ -77,7 +77,7 @@ class HeavyBall(Optimizer):
 
 
 class Nesterov(HeavyBall):
-    """v_t = μv_{t-1} - η∇f(W_{t-1} + μv_{t-1}) ; W_t = W_{t-1} + v_t"""
+    """v_t = β·v_{t-1} - lr·∇f(W_{t-1} + β·v_{t-1}) ; W_t = W_{t-1} + v_t  (`mu` là β). Trùng công thức (15) khi lr = α(1-β)."""
 
     def step(self, w, grad_fn):
         self.t += 1
@@ -104,7 +104,7 @@ class AdaGrad(Optimizer):
 
 
 class RMSProp(Optimizer):
-    """S_t = γS_{t-1} + (1-γ)dW_t² ; W_t = W_{t-1} - α/√(S_t + ε)·dW_t"""
+    """S_t = βS_{t-1} + (1-β)dW_t² ; W_t = W_{t-1} - α/√(S_t + ε)·dW_t   (tham số `gamma` là β)"""
 
     def __init__(self, lr: float, gamma: float = 0.9, eps: float = 1e-8):
         super().__init__(lr)
@@ -123,7 +123,7 @@ class RMSProp(Optimizer):
 
 
 class Adam(Optimizer):
-    """Adam (công thức 17–20) + tùy chọn:
+    """Adam (công thức 18–19) + tùy chọn:
     - l2 > 0           : cộng l2·W vào gradient TRƯỚC khi tính V, S (Adam + L2)
     - weight_decay > 0 : trừ thêm α·λ·W_{t-1} NGOÀI phép chia (AdamW)
     - bias_correction=False : bỏ bước chia 1-β^t

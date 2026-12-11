@@ -3,7 +3,7 @@
 
 const FUNCS = {
   ellipse: {
-    name: "Hàm (5): 0.1·w₁² + 2·w₂²",
+    name: "Hàm (6): 0.1·w₁² + 2·w₂²",
     f: (x, y) => 0.1 * x * x + 2 * y * y,
     g: (x, y) => [0.2 * x, 4 * y],
     box: [-6, 6, -3, 3], start: [-5, -2], min: [[0, 0]],
@@ -25,9 +25,9 @@ const FUNCS = {
 const OPTS = {
   gd:       { label: "GD",       color: "#e53e3e", params: { lr: 0.4 } },
   momentum: { label: "Momentum", color: "#dd6b20", params: { lr: 0.6, beta: 0.5 } },
-  nesterov: { label: "Nesterov", color: "#38a169", params: { lr: 0.3, mu: 0.5 } },
+  nesterov: { label: "Nesterov", color: "#38a169", params: { lr: 0.6, beta: 0.5 } },
   adagrad:  { label: "AdaGrad",  color: "#805ad5", params: { lr: 0.3 } },
-  rmsprop:  { label: "RMSProp",  color: "#3182ce", params: { lr: 0.3, gamma: 0.9 } },
+  rmsprop:  { label: "RMSProp",  color: "#3182ce", params: { lr: 0.3, beta: 0.9 } },
   adam:     { label: "Adam",     color: "#2c7a7b", params: { lr: 0.2, beta1: 0.9, beta2: 0.999 } },
   adamw:    { label: "AdamW",    color: "#b83280", params: { lr: 0.2, beta1: 0.9, beta2: 0.999, wd: 0.1 } },
 };
@@ -36,7 +36,7 @@ const PRESETS = {
   ellipse:  { fn: "ellipse", on: ["gd"], steps: 30,
               note: "Kéo learning rate của GD qua 0.1 → 0.4 → 0.52 để thấy: chậm → zigzag → phân kỳ (ngưỡng 0.5)." },
   momentum: { fn: "ellipse", on: ["gd", "momentum", "nesterov"], steps: 15,
-              note: "Momentum (α=0.6, β=0.5) tương đương heavy ball μ=0.5, η=0.3. Nesterov hãm dao động theo w₂ sớm hơn." },
+              note: "Momentum và Nesterov cùng α=0.6, β=0.5. Nesterov tính gradient ở điểm nhìn trước nên hãm dao động theo w₂ sớm hơn." },
   adaptive: { fn: "ellipse", on: ["adagrad", "rmsprop", "adam", "adamw"], steps: 30,
               note: "AdaGrad chậm dần theo w₁; RMSProp lấy lại tốc độ; AdamW bị kéo thêm về gốc so với Adam." },
 };
@@ -53,10 +53,11 @@ function makeStepper(kind, p) {
       return w.map((x, i) => x - p.lr * V[i]);
     }
     if (kind === "nesterov") {
-      const look = w.map((x, i) => x + p.mu * V[i]);
+      // công thức (15): gradient tại điểm nhìn trước W - α·β·V
+      const look = w.map((x, i) => x - p.lr * p.beta * V[i]);
       const g = grad(...look);
-      V = V.map((v, i) => p.mu * v - p.lr * g[i]);
-      return w.map((x, i) => x + V[i]);
+      V = V.map((v, i) => p.beta * v + (1 - p.beta) * g[i]);
+      return w.map((x, i) => x - p.lr * V[i]);
     }
     if (kind === "adagrad") {
       const g = grad(...w);
@@ -65,7 +66,7 @@ function makeStepper(kind, p) {
     }
     if (kind === "rmsprop") {
       const g = grad(...w);
-      S = S.map((s, i) => p.gamma * s + (1 - p.gamma) * g[i] * g[i]);
+      S = S.map((s, i) => p.beta * s + (1 - p.beta) * g[i] * g[i]);
       return w.map((x, i) => x - (p.lr / Math.sqrt(S[i] + eps)) * g[i]);
     }
     // adam / adamw
@@ -108,10 +109,10 @@ export function mountPlayground(host) {
       <div class="pg-ctrl">
         <label>Hàm <select data-k="fn">${Object.entries(FUNCS).map(([k, f]) => `<option value="${k}">${f.name}</option>`).join("")}</select></label>
         <label>Số bước <input type="range" min="1" max="200" data-k="steps"><output></output></label>
-        <table class="pg-opts"><thead><tr><th></th><th>Optimizer</th><th>lr</th><th>β / μ / γ</th></tr></thead><tbody>
+        <table class="pg-opts"><thead><tr><th></th><th>Optimizer</th><th>α</th><th>β (β₁)</th></tr></thead><tbody>
         ${Object.entries(OPTS).map(([k, o]) => {
           const p = state.opts[k];
-          const second = "beta" in p ? "beta" : "mu" in p ? "mu" : "gamma" in p ? "gamma" : "beta1" in p ? "beta1" : null;
+          const second = "beta" in p ? "beta" : "beta1" in p ? "beta1" : null;
           return `<tr><td><input type="checkbox" data-o="${k}" data-p="on"></td>
             <td><span class="dot" style="background:${o.color}"></span>${o.label}${k === "adamw" ? ` <small>λ=${p.wd}</small>` : ""}</td>
             <td><input type="number" step="0.01" min="0.001" data-o="${k}" data-p="lr"></td>

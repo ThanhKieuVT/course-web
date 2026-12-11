@@ -6,7 +6,7 @@ Mọi optimizer dùng chung giao diện:
     w = opt.step(w, grad_fn)   # grad_fn(w) -> gradient tại w (np.ndarray)
 
 Dùng grad_fn thay vì truyền sẵn gradient vì Nesterov cần gradient tại điểm nhìn trước.
-Ký hiệu bám theo bài đọc: V_t (moment bậc 1), S_t (moment bậc 2), R_t (tổng AdaGrad).
+Ký hiệu bám theo bài học: V_t (moment bậc 1), S_t (moment bậc 2), R_t (tổng AdaGrad).
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class Optimizer:
 
 
 class GD(Optimizer):
-    """W_t = W_{t-1} - α dW_t  (công thức 4)."""
+    """W_t = W_{t-1} - α dW_t  (công thức 5)."""
 
     def step(self, w, grad_fn):
         self.t += 1
@@ -40,7 +40,7 @@ class GD(Optimizer):
 
 
 class Momentum(Optimizer):
-    """Dạng trung bình trượt (công thức 12): V_t = βV_{t-1} + (1-β)dW_t ; W_t = W_{t-1} - αV_t."""
+    """Dạng trung bình trượt (công thức 14): V_t = βV_{t-1} + (1-β)dW_t ; W_t = W_{t-1} - αV_t."""
 
     def __init__(self, lr: float, beta: float = 0.9):
         super().__init__(lr)
@@ -61,7 +61,7 @@ class Momentum(Optimizer):
 
 
 class HeavyBall(Optimizer):
-    """Dạng heavy ball / PyTorch: v_t = μv_{t-1} - η dW_t ; W_t = W_{t-1} + v_t."""
+    """Dạng PyTorch: v_t = β·v_{t-1} - lr·dW_t ; W_t = W_{t-1} + v_t  (tham số `mu` là β). Trùng công thức (14) khi lr = α(1-β)."""
 
     def __init__(self, lr: float, mu: float = 0.9):
         super().__init__(lr)
@@ -81,7 +81,7 @@ class HeavyBall(Optimizer):
 
 
 class Nesterov(HeavyBall):
-    """v_t = μv_{t-1} - η∇f(W_{t-1} + μv_{t-1}) ; W_t = W_{t-1} + v_t  (công thức 14)."""
+    """v_t = β·v_{t-1} - lr·∇f(W_{t-1} + β·v_{t-1}) ; W_t = W_{t-1} + v_t  (`mu` là β). Trùng công thức (15) khi lr = α(1-β)."""
 
     def step(self, w, grad_fn):
         self.t += 1
@@ -93,7 +93,7 @@ class Nesterov(HeavyBall):
 
 
 class AdaGrad(Optimizer):
-    """R_t = R_{t-1} + dW_t² ; W_t = W_{t-1} - α/(√R_t + ε) · dW_t  (công thức 15)."""
+    """R_t = R_{t-1} + dW_t² ; W_t = W_{t-1} - α/(√R_t + ε) · dW_t  (công thức 16)."""
 
     def __init__(self, lr: float, eps: float = 1e-8):
         super().__init__(lr)
@@ -114,7 +114,7 @@ class AdaGrad(Optimizer):
 
 
 class RMSProp(Optimizer):
-    """S_t = γS_{t-1} + (1-γ)dW_t² ; W_t = W_{t-1} - α/√(S_t + ε) · dW_t  (công thức 16)."""
+    """S_t = βS_{t-1} + (1-β)dW_t² ; W_t = W_{t-1} - α/√(S_t + ε) · dW_t  (công thức 17; tham số `gamma` là β)."""
 
     def __init__(self, lr: float, gamma: float = 0.9, eps: float = 1e-8):
         super().__init__(lr)
@@ -136,11 +136,11 @@ class RMSProp(Optimizer):
 
 
 class Adam(Optimizer):
-    """Công thức 17–20, có thêm tùy chọn l2 (công thức 22) và weight_decay tách riêng (công thức 23).
+    """Công thức (18)–(19), có thêm tùy chọn l2 (công thức 22) và weight_decay tách riêng (công thức 23).
 
     - l2 > 0           : Adam + L2 — cộng l2·W vào gradient trước khi tính moment.
     - weight_decay > 0 : AdamW — trừ thêm α·λ·W_{t-1} ngoài phần thích nghi.
-    - bias_correction=False: "Simpler version of Adam" trong slide.
+    - bias_correction=False: Adam bản đơn giản, không hiệu chỉnh độ lệch.
     """
 
     def __init__(

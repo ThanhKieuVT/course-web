@@ -1,13 +1,13 @@
 # Project M06W02 — Optimizer Lab: tự viết optimizer từ đầu
 
-**Mục tiêu:** tự viết GD, Momentum, Nesterov, AdaGrad, RMSProp, Adam và AdamW bằng NumPy (không dùng `torch.optim`). Kiểm chứng từng thuật toán bằng chính các ví dụ tính tay trong bài đọc, rồi dùng chúng để huấn luyện một mạng nơ-ron nhỏ.
+**Mục tiêu:** tự viết GD, Momentum, Nesterov, AdaGrad, RMSProp, Adam và AdamW bằng NumPy (không dùng `torch.optim`). Kiểm chứng từng thuật toán bằng chính các ví dụ tính tay trong bài học, rồi dùng chúng để huấn luyện một mạng nơ-ron nhỏ.
 
 **Thời lượng gợi ý:** 4–6 giờ · **Yêu cầu:** Python 3.10+, `numpy`; `matplotlib` không bắt buộc (chỉ dùng để vẽ hình).
 
 ```
 project/
 ├── starter/optimizers.py   ← BẠN LÀM Ở ĐÂY (7 chỗ TODO)
-├── tests/test_optimizers.py← test tự chấm, giá trị lấy từ bài đọc và slide
+├── tests/test_optimizers.py← test tự chấm, giá trị lấy từ ví dụ trong bài học
 ├── experiments.py          ← thí nghiệm Phần 2–4
 └── solution/               ← lời giải tham khảo (giảng viên có thể gỡ trước khi phát đề)
 ```
@@ -16,15 +16,17 @@ project/
 
 Hoàn thành `starter/optimizers.py`. Mọi optimizer dùng chung giao diện `w_new = opt.step(w, grad_fn)`.
 
-| TODO | Thuật toán | Công thức trong bài đọc |
+| TODO | Thuật toán | Công thức trong bài học |
 |---|---|---|
-| 1 | `GD` | (4) |
-| 2 | `Momentum` (dạng trung bình trượt) | (12) |
-| 3 | `HeavyBall` (dạng PyTorch) | Mục VI.2 |
-| 4 | `Nesterov` | (14) |
-| 5 | `AdaGrad` | (15) |
-| 6 | `RMSProp` | (16) |
-| 7 | `Adam`, gồm các tùy chọn `l2`, `weight_decay`, `bias_correction` | (17)–(20), (22), (23) |
+| 1 | `GD` | (5) |
+| 2 | `Momentum` (dạng trung bình trượt) | (14) |
+| 3 | `HeavyBall` (dạng PyTorch, `lr` $=\alpha(1-\beta)$) | ghi chú PyTorch ngay dưới (14) |
+| 4 | `Nesterov` (dạng PyTorch, `lr` $=\alpha(1-\beta)$) | (15) |
+| 5 | `AdaGrad` | (16) |
+| 6 | `RMSProp` | (17) |
+| 7 | `Adam`, gồm các tùy chọn `l2`, `weight_decay`, `bias_correction` | (18), (19), (22), (23) |
+
+Trong code, tham số `mu` (HeavyBall, Nesterov) và `gamma` (RMSProp) chính là $\beta$ trong bài; đặt tên như vậy để khớp thói quen của PyTorch.
 
 Kiểm tra bài làm:
 
@@ -39,7 +41,7 @@ Bộ test có 19 test, mỗi test bám vào một con số trong bài. Ví dụ:
 - Bước đầu của AdaGrad là $(-4.7, -1.7)$.
 - Momentum và Nesterov sau 2 bước có $w_2 = 1.12$ và $-0.32$.
 - Bước đầu của Adam dịch đúng $\alpha$.
-- Adam + L2 trùng với Adam trên hàm (5).
+- Adam + L2 trùng với Adam trên hàm (6).
 - Bước đầu của AdamW là $(-4.7, -1.76)$.
 
 > **⚠️ Lưu ý:** Không được sửa file test để test chạy qua.
@@ -62,7 +64,7 @@ Chạy `python experiments.py`, rồi mở `outputs/part2_f5.png` và `outputs/p
 
 ## Phần 4 — Adam + L2 hay AdamW? (15 điểm)
 
-Thí nghiệm tái hiện Hình 20 (bên phải) của bài đọc:
+Thí nghiệm tái hiện Hình 12 (bên phải) trong bài học:
 
 - Tham số khởi tạo bằng 1 và chỉ nhận gradient là nhiễu trung bình 0, với độ lớn 0.01, 1 hoặc 10.
 - Thiết lập: 500 lần chạy, 3000 bước, $\alpha = 0.01$, $\lambda' = \lambda = 0.1$.
@@ -84,6 +86,6 @@ Câu hỏi:
 
 ## Mở rộng (không bắt buộc)
 
-- Thêm **learning rate scheduler** (step decay, exponential decay) như trong slide, rồi so sánh với AdaGrad.
+- Thêm **learning rate scheduler** (step decay, exponential decay) như Mục 3.2 của bài học, rồi so sánh với AdaGrad.
 - Chạy lại Phần 3 bằng PyTorch với `torch.optim.Adam` và `torch.optim.AdamW`, rồi so với bản tự viết.
 - Cài **backtracking line search** (Mục II.3) cho GD.

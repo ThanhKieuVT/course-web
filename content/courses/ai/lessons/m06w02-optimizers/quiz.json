@@ -125,18 +125,18 @@
       "type": "numeric",
       "level": "dễ",
       "concept": "gradient-descent",
-      "prompt": "Ví dụ trong slide: $f(x) = x^2$, $x_0 = 70$, $\\eta = 0.1$. Tính $x_4$.",
+      "prompt": "$f(w) = w^2$, $w_0 = 70$, $\\alpha = 0.1$. Tính $w_4$.",
       "answer": 28.672,
       "tolerance": 0.001,
-      "hint": "$x \\leftarrow x - 0.1\\cdot 2x = 0.8x$.",
-      "explanation": "$x_4 = 70 \\cdot 0.8^4 = 28.672$ (đi qua $56 \\to 44.8 \\to 35.84 \\to 28.672$)."
+      "hint": "$w \\leftarrow w - 0.1\\cdot 2w = 0.8w$.",
+      "explanation": "$w_4 = 70 \\cdot 0.8^4 = 28.672$ (đi qua $56 \\to 44.8 \\to 35.84 \\to 28.672$)."
     },
     {
       "id": "q05",
       "type": "single",
       "level": "trung bình",
       "concept": "learning-rate",
-      "prompt": "Chạy GD với $\\eta = 0.1$ trên $f(x) = 20x^2$, xuất phát từ $x_0 = 2$. Điều gì xảy ra?",
+      "prompt": "Chạy GD với $\\alpha = 0.1$ trên $f(w) = 20w^2$, xuất phát từ $w_0 = 2$. Điều gì xảy ra?",
       "options": [
         {
           "text": "Hội tụ đều về 0",
@@ -146,20 +146,20 @@
         {
           "text": "Dao động đổi dấu nhưng vẫn hội tụ",
           "correct": false,
-          "why": "Như vậy chỉ đúng khi $|\\text{hệ số}|<1$, ví dụ với $9x^2$ thì hệ số là $-0.8$."
+          "why": "Như vậy chỉ đúng khi $|\\text{hệ số}|<1$, ví dụ với $9w^2$ thì hệ số là $-0.8$."
         },
         {
           "text": "Phân kỳ: $2 \\to -6 \\to 18 \\to -54 \\to 162$",
           "correct": true,
-          "why": "$x \\leftarrow -3x$, nên độ lớn tăng gấp 3 mỗi bước."
+          "why": "$w \\leftarrow -3w$, nên độ lớn tăng gấp 3 mỗi bước."
         },
         {
-          "text": "Dừng tại $x = 2$ vì đạo hàm bằng 0",
+          "text": "Dừng tại $w = 2$ vì đạo hàm bằng 0",
           "correct": false,
           "why": "$f'(2) = 80 \\neq 0$."
         }
       ],
-      "explanation": "Với $f = c x^2$: $x \\leftarrow (1 - 2c\\eta)x$. GD hội tụ khi $|1-2c\\eta|<1$, tức $\\eta < 1/c$. Với $c = 20$, cần $\\eta < 0.05$. Learning rate phù hợp phụ thuộc vào **độ cong**."
+      "explanation": "Với $f = c w^2$: $w \\leftarrow (1 - 2c\\alpha)w$. GD hội tụ khi $|1-2c\\alpha|<1$, tức $\\alpha < 1/c$. Với $c = 20$, cần $\\alpha < 0.05$. Learning rate phù hợp phụ thuộc vào **độ cong**."
     },
     {
       "id": "q06",
@@ -354,18 +354,18 @@
       "type": "numeric",
       "level": "trung bình",
       "concept": "momentum",
-      "prompt": "Momentum dạng bài đọc dùng $\\alpha = 0.6$, $\\beta = 0.5$. Ở dạng **heavy ball** ($v_t = \\mu v_{t-1} - \\eta\\, dW_t$), learning rate tương đương $\\eta$ bằng bao nhiêu?",
+      "prompt": "Momentum theo công thức (14) với $\\alpha = 0.6$, $\\beta = 0.5$. Trong PyTorch, `torch.optim.SGD(momentum=0.5)` không nhân $(1-\\beta)$ vào gradient mới. Phải đặt `lr` bằng bao nhiêu để có **cùng quỹ đạo**?",
       "answer": 0.3,
       "tolerance": 0.0001,
-      "hint": "Đặt $v_t = -\\alpha V_t$ rồi so sánh hai công thức.",
-      "explanation": "$v_t = \\beta v_{t-1} - \\alpha(1-\\beta)dW_t$, nên $\\mu = \\beta = 0.5$ và $\\eta = \\alpha(1-\\beta) = 0.3$. Cùng một con số learning rate có ý nghĩa khác nhau ở hai dạng. `torch.optim.SGD(momentum=…)` dùng dạng không có $(1-\\beta)$."
+      "hint": "Biến PyTorch lưu là $B_t = \\beta B_{t-1} + dW_t$. So sánh $B_t$ với $V_t$.",
+      "explanation": "Chia (14) cho $(1-\\beta)$: $B_t = V_t/(1-\\beta)$. PyTorch cập nhật $W_t = W_{t-1} - \\text{lr}\\cdot B_t$, nên khớp với $W_t = W_{t-1} - \\alpha V_t$ khi $\\text{lr} = \\alpha(1-\\beta) = 0.3$. Cùng một con số learning rate có ý nghĩa khác nhau ở hai cách viết."
     },
     {
       "id": "q15",
       "type": "single",
       "level": "khó",
       "concept": "nesterov",
-      "prompt": "Trên trục $w_2$ của hàm (5) ($\\partial f/\\partial w_2 = 4w_2$), heavy ball với $\\mu=0.5$, $\\eta=0.3$, $w_2$ xuất phát từ $-2$. Sau bước 1, cả Momentum lẫn Nesterov đều có $w_2 = 0.4$ và $v_1 = 2.4$. Sau bước 2, Nesterov đưa $w_2$ về bao nhiêu?",
+      "prompt": "Trên trục $w_2$ của hàm (6) ($\\partial f/\\partial w_2 = 4w_2$), dùng $\\alpha=0.6$, $\\beta=0.5$, $w_2$ xuất phát từ $-2$. Sau bước 1, cả Momentum lẫn Nesterov đều có $V_1 = -4$ và $w_2 = 0.4$. Sau bước 2, Nesterov đưa $w_2$ về bao nhiêu?",
       "options": [
         {
           "text": "$1.12$",
@@ -375,12 +375,12 @@
         {
           "text": "$-0.32$",
           "correct": true,
-          "why": "Điểm nhìn trước là $0.4 + 0.5\\cdot2.4 = 1.6$, gradient $= 6.4$, $v_2 = 1.2 - 1.92 = -0.72$, nên $w_2 = -0.32$."
+          "why": "Điểm nhìn trước là $0.4 - 0.6\\cdot0.5\\cdot(-4) = 1.6$, gradient $= 6.4$, $V_2 = 0.5\\cdot(-4) + 0.5\\cdot6.4 = 1.2$, nên $w_2 = 0.4 - 0.6\\cdot1.2 = -0.32$."
         },
         {
           "text": "$0.0$",
           "correct": false,
-          "why": "Thử tính lại: $v_2 = 0.5\\cdot 2.4 - 0.3\\cdot 6.4$."
+          "why": "Thử tính lại: $V_2 = 0.5\\cdot(-4) + 0.5\\cdot 6.4$, rồi $w_2 = 0.4 - 0.6\\,V_2$."
         },
         {
           "text": "$1.6$",
@@ -395,7 +395,7 @@
       "type": "single",
       "level": "trung bình",
       "concept": "adagrad",
-      "prompt": "AdaGrad với $\\alpha = 0.3$ trên hàm (5), $W_0 = (-5,-2)$, bỏ qua $\\epsilon$. $W_1$ bằng bao nhiêu?",
+      "prompt": "AdaGrad với $\\alpha = 0.3$ trên hàm (6), $W_0 = (-5,-2)$, bỏ qua $\\epsilon$. $W_1$ bằng bao nhiêu?",
       "options": [
         {
           "text": "$(-4.7, -1.7)$",
@@ -448,18 +448,18 @@
           "why": "RMSProp cũng không có bias correction. Đó là phần Adam thêm vào."
         }
       ],
-      "explanation": "Với gradient cỡ $g$ không đổi, $R_t \\approx t g^2$, nên bước đi chỉ còn khoảng $\\alpha/\\sqrt t$. RMSProp dùng $S_t = \\gamma S_{t-1} + (1-\\gamma)dW_t^2$, chỉ phản ánh khoảng $1/(1-\\gamma)$ bước gần đây."
+      "explanation": "Với gradient cỡ $g$ không đổi, $R_t \\approx t g^2$, nên bước đi chỉ còn khoảng $\\alpha/\\sqrt t$. RMSProp dùng $S_t = \\beta S_{t-1} + (1-\\beta)dW_t^2$, chỉ phản ánh khoảng $1/(1-\\beta)$ bước gần đây."
     },
     {
       "id": "q18",
       "type": "numeric",
       "level": "trung bình",
       "concept": "rmsprop",
-      "prompt": "RMSProp trên $f(x) = x^2$ với $x_0 = 9$, $\\eta = 0.1$, $\\rho = 0.9$, $s_0 = 0$, $\\epsilon = 10^{-7}$. Tính $x_1$ (làm tròn 4 chữ số thập phân).",
+      "prompt": "RMSProp trên $f(w) = w^2$ với $w_0 = 9$, $\\alpha = 0.1$, $\\beta = 0.9$, $S_0 = 0$, $\\epsilon = 10^{-7}$. Tính $w_1$ (làm tròn 4 chữ số thập phân).",
       "answer": 8.6838,
       "tolerance": 0.0005,
-      "hint": "$g_1 = f'(9)$, $s_1 = 0.9\\cdot0 + 0.1\\cdot g_1^2$.",
-      "explanation": "$g_1 = 18$, $s_1 = 32.4$, $\\sqrt{32.4} \\approx 5.6921$, nên $x_1 = 9 - 0.1\\cdot18/5.6921 \\approx 9 - 0.3162 = 8.6838$."
+      "hint": "$dW_1 = f'(9)$, $S_1 = 0.9\\cdot0 + 0.1\\cdot dW_1^2$.",
+      "explanation": "$dW_1 = 18$, $S_1 = 32.4$, $\\sqrt{32.4} \\approx 5.6921$, nên $w_1 = 9 - 0.1\\cdot18/5.6921 \\approx 9 - 0.3162 = 8.6838$."
     },
     {
       "id": "q19",
@@ -477,7 +477,7 @@
       "type": "single",
       "level": "trung bình",
       "concept": "adam",
-      "prompt": "Adam với $\\alpha = 0.2$ trên hàm (5), $W_0 = (-5,-2)$. Sau **bước đầu tiên**, $W_1$ bằng bao nhiêu?",
+      "prompt": "Adam với $\\alpha = 0.2$ trên hàm (6), $W_0 = (-5,-2)$. Sau **bước đầu tiên**, $W_1$ bằng bao nhiêu?",
       "options": [
         {
           "text": "$(-4.8, -1.8)$",
@@ -602,7 +602,7 @@
       "type": "single",
       "level": "trung bình",
       "concept": "adamw",
-      "prompt": "AdamW với $\\alpha = 0.2$, $\\lambda=0.1$ trên hàm (5), $W_0 = (-5,-2)$. Tính $W_1$.",
+      "prompt": "AdamW với $\\alpha = 0.2$, $\\lambda=0.1$ trên hàm (6), $W_0 = (-5,-2)$. Tính $W_1$.",
       "options": [
         {
           "text": "$(-4.8, -1.8)$",
@@ -655,14 +655,14 @@
           "why": "Đây là AdaGrad với L2."
         }
       ],
-      "explanation": "`torch.optim.Adam` chỉ thực hiện decoupled weight decay khi bật `decoupled_weight_decay=True` (theo tài liệu PyTorch 2.9 trích trong bài đọc). Muốn dùng AdamW thì gọi thẳng `torch.optim.AdamW`."
+      "explanation": "`torch.optim.Adam` chỉ thực hiện decoupled weight decay khi bật `decoupled_weight_decay=True` (theo tài liệu PyTorch 2.9). Muốn dùng AdamW thì gọi thẳng `torch.optim.AdamW`."
     },
     {
       "id": "q26",
       "type": "single",
       "level": "dễ",
       "concept": "lr-schedule",
-      "prompt": "Exponential decay $\\eta = \\eta_0 \\lambda^{s/k}$ với $\\eta_0 = 0.2$, $\\lambda = 0.9$, $k=1$. Learning rate tại bước $s = 2$ là bao nhiêu?",
+      "prompt": "Exponential decay $\\alpha_t = \\alpha_0\\, d^{\\,t/k}$ với $\\alpha_0 = 0.2$, $d = 0.9$, $k=1$. Learning rate tại bước $t = 2$ là bao nhiêu?",
       "options": [
         {
           "text": "$0.162$",
@@ -672,7 +672,7 @@
         {
           "text": "$0.18$",
           "correct": false,
-          "why": "Đó là tại $s=1$."
+          "why": "Đó là tại $t=1$."
         },
         {
           "text": "$0.1$",

@@ -50,7 +50,7 @@ def part2(rows):
     configs = {
         "GD α=0.4": opt.GD(lr=0.4),
         "Momentum α=0.6 β=0.5": opt.Momentum(lr=0.6, beta=0.5),
-        "Nesterov η=0.3 μ=0.5": opt.Nesterov(lr=0.3, mu=0.5),
+        "Nesterov α=0.6 β=0.5": opt.Nesterov(lr=0.3, mu=0.5),  # lr = α(1-β)
         "AdaGrad α=0.3": opt.AdaGrad(lr=0.3),
         "RMSProp α=0.3": opt.RMSProp(lr=0.3),
         "Adam α=0.2": opt.Adam(lr=0.2),
@@ -133,7 +133,7 @@ def part3(rows, epochs=60, batch=32):
     model = MLP()
     configs = {
         "SGD lr=0.5": opt.GD(lr=0.5),
-        "Momentum(heavy ball) lr=0.1 μ=0.9": opt.HeavyBall(lr=0.1, mu=0.9),
+        "Momentum(PyTorch) lr=0.1 β=0.9": opt.HeavyBall(lr=0.1, mu=0.9),
         "RMSProp lr=0.01": opt.RMSProp(lr=0.01),
         "Adam lr=0.01": opt.Adam(lr=0.01),
         "AdamW lr=0.01 λ=0.01": opt.AdamW(lr=0.01, weight_decay=0.01),
@@ -158,7 +158,7 @@ def part3(rows, epochs=60, batch=32):
 
 # ---------------------------------------------------------------- Phần 4
 def part4(rows, steps=3000, runs=500, lr=0.01, lam=0.1):
-    """Tham số khởi tạo 1, gradient là nhiễu trung bình 0 với độ lớn khác nhau (Hình 20 phải)."""
+    """Tham số khởi tạo 1, gradient là nhiễu trung bình 0 với độ lớn khác nhau (Hình 12 bên phải trong bài học)."""
     rng = np.random.default_rng(SEED)
     results = {}
     for scale in (0.01, 1.0, 10.0):
@@ -192,7 +192,7 @@ def plot(paths, saddle, curves, decay):
     for name, p in paths.items():
         ax.plot(p[:, 0], p[:, 1], ".-", label=name, ms=3)
     ax.plot(0, 0, "k*", ms=12)
-    ax.set(title="Phần 2 — 30 bước trên hàm (5)", xlabel="w1", ylabel="w2")
+    ax.set(title="Phần 2 — 30 bước trên hàm (6)", xlabel="w1", ylabel="w2")
     ax.legend(fontsize=8)
     fig.savefig(OUT / "part2_f5.png", dpi=130, bbox_inches="tight")
 

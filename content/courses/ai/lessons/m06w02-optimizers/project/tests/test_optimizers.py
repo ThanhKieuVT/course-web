@@ -3,7 +3,7 @@
 Mặc định kiểm tra bản của học viên (starter/). Kiểm tra lời giải mẫu:
     OPT_IMPL=solution python -m unittest discover -s tests -v
 
-Mọi giá trị kỳ vọng lấy từ ví dụ tính tay trong bài đọc và slide M06W02.
+Mọi giá trị kỳ vọng lấy từ ví dụ tính tay trong bài học M06W02.
 """
 import importlib.util
 import os
@@ -20,7 +20,7 @@ _spec.loader.exec_module(opt)
 
 
 def grad_f5(w):
-    """Hàm (5): f = 0.1 w1² + 2 w2²."""
+    """Hàm (6): f = 0.1 w1² + 2 w2²."""
     return np.array([0.2 * w[0], 4.0 * w[1]])
 
 
@@ -32,7 +32,7 @@ class TestGD(unittest.TestCase):
         path = opt.run(opt.GD(lr=0.25), [5.0], lambda w: 2 * (w - 3), 3)
         np.testing.assert_allclose(path[:, 0], [5, 4, 3.5, 3.25])
 
-    def test_slide_square_function(self):
+    def test_square_function(self):
         path = opt.run(opt.GD(lr=0.1), [70.0], lambda x: 2 * x, 4)
         np.testing.assert_allclose(path[-1], [28.672])
 
@@ -58,7 +58,7 @@ class TestMomentum(unittest.TestCase):
         np.testing.assert_allclose(m[1:, 1], [0.4, 1.12], atol=1e-12)
         np.testing.assert_allclose(n[1:, 1], [0.4, -0.32], atol=1e-12)
 
-    def test_slide_momentum_overshoot(self):
+    def test_momentum_overshoot(self):
         path = opt.run(opt.HeavyBall(lr=0.1, mu=0.9), [90.0], lambda x: 2 * x, 4)
         np.testing.assert_allclose(path[:, 0], [90, 72, 41.4, 5.58, -27.774], atol=1e-9)
 
@@ -75,7 +75,7 @@ class TestAdaptive(unittest.TestCase):
         np.testing.assert_allclose(path[1], [-4.7, -1.7], atol=1e-6)
         np.testing.assert_allclose(path[2], [-4.4945, -1.5057], atol=1e-4)
 
-    def test_rmsprop_slide(self):
+    def test_rmsprop_square_function(self):
         path = opt.run(opt.RMSProp(lr=0.1, gamma=0.9, eps=1e-7), [9.0], lambda x: 2 * x, 3)
         np.testing.assert_allclose(path[1:, 0], [8.6838, 8.4583, 8.2715], atol=1e-4)
 
