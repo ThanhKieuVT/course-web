@@ -741,6 +741,162 @@
         "hypothesis-test"
       ],
       "summary": "n tỉ lệ 1/MDE²; một chỉ số chính; không dừng sớm khi thấy p < 0,05; SRM là lỗi kỹ thuật."
+    },
+    {
+      "id": "tool-choice",
+      "name": "Chọn quy tắc, ML, LLM, RAG hay fine-tune",
+      "lesson": "c2-llm",
+      "anchor": "chon-cong-cu",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "Đi từ giải pháp đơn giản nhất; RAG để biết thêm, fine-tune để làm khác đi; quyết định lớn cần người duyệt."
+    },
+    {
+      "id": "tokens-context",
+      "name": "Token và cửa sổ ngữ cảnh",
+      "lesson": "c2-llm",
+      "anchor": "token",
+      "requires": [],
+      "summary": "Ngữ cảnh gồm cả đầu vào và đầu ra; attention O(n²); lost in the middle; tiếng Việt thường tốn token hơn."
+    },
+    {
+      "id": "gen-params",
+      "name": "Tham số sinh và đầu ra có cấu trúc",
+      "lesson": "c2-llm",
+      "anchor": "tham-so",
+      "requires": [
+        "tokens-context"
+      ],
+      "summary": "temperature, top-p, max_tokens cắt cụt JSON; structured output; luôn validate."
+    },
+    {
+      "id": "prompting",
+      "name": "Viết prompt",
+      "lesson": "c2-llm",
+      "anchor": "prompt",
+      "requires": [
+        "gen-params"
+      ],
+      "summary": "Rõ nhiệm vụ, ví dụ, tách chỉ dẫn và dữ liệu, cho phép nói không biết, suy nghĩ từng bước."
+    },
+    {
+      "id": "llm-lifecycle",
+      "name": "Vòng đời LLM và ảo giác",
+      "lesson": "c2-llm",
+      "anchor": "vong-doi",
+      "requires": [],
+      "summary": "Pretraining, SFT, RLHF/DPO; ảo giác và cách giảm."
+    },
+    {
+      "id": "peft",
+      "name": "Fine-tune hiệu quả: LoRA, QLoRA",
+      "lesson": "c2-llm",
+      "anchor": "fine-tune",
+      "requires": [
+        "llm-lifecycle"
+      ],
+      "summary": "Chỉ học ΔW = BA hạng thấp; QLoRA trên mô hình 4-bit; cần dữ liệu chất lượng và bộ đánh giá."
+    },
+    {
+      "id": "inference-perf",
+      "name": "Lượng tử hoá và hiệu năng suy luận",
+      "lesson": "c2-llm",
+      "anchor": "hieu-nang",
+      "requires": [
+        "tokens-context"
+      ],
+      "summary": "INT8/INT4, batching, distillation, streaming; bộ nhớ = tham số × byte + KV cache."
+    },
+    {
+      "id": "llm-cache",
+      "name": "Cache cho ứng dụng LLM",
+      "lesson": "c2-llm",
+      "anchor": "cache",
+      "requires": [
+        "gen-params"
+      ],
+      "summary": "Exact, semantic (trúng sai), prompt caching; khoá gồm phiên bản và quyền; xoá khi dữ liệu đổi."
+    },
+    {
+      "id": "rag-pipeline",
+      "name": "Pipeline RAG",
+      "lesson": "c3-rag-agent",
+      "anchor": "pipeline",
+      "requires": [
+        "tool-choice"
+      ],
+      "summary": "Nạp tài liệu (làm sạch, chia đoạn, metadata, embed) và trả lời (viết lại câu hỏi, truy xuất, rerank, sinh có trích dẫn)."
+    },
+    {
+      "id": "chunking",
+      "name": "Chia đoạn",
+      "lesson": "c3-rag-agent",
+      "anchor": "chunking",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Quá lớn thì loãng, quá nhỏ thì mất ngữ cảnh; overlap; chia theo cấu trúc; small-to-big."
+    },
+    {
+      "id": "hybrid-rrf",
+      "name": "Truy xuất lai và RRF",
+      "lesson": "c3-rag-agent",
+      "anchor": "hybrid",
+      "requires": [
+        "chunking"
+      ],
+      "summary": "Vector mạnh về đồng nghĩa, BM25 mạnh về mã hiếm; RRF = Σ 1/(k + hạng)."
+    },
+    {
+      "id": "rerank",
+      "name": "Rerank",
+      "lesson": "c3-rag-agent",
+      "anchor": "rerank",
+      "requires": [
+        "hybrid-rrf"
+      ],
+      "summary": "Bi-encoder lọc nhanh, cross-encoder xếp lại chính xác hơn."
+    },
+    {
+      "id": "rag-ops",
+      "name": "Metadata, quyền, index lại",
+      "lesson": "c3-rag-agent",
+      "anchor": "van-hanh-rag",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Lọc quyền ở bước truy xuất; đổi embedding model thì embed lại; xoá tài liệu cũ khỏi chỉ mục."
+    },
+    {
+      "id": "rag-eval",
+      "name": "Đánh giá RAG",
+      "lesson": "c3-rag-agent",
+      "anchor": "danh-gia",
+      "requires": [
+        "hybrid-rrf"
+      ],
+      "summary": "Recall@k, Precision@k, MRR, nDCG; faithfulness; recall thấp sửa truy xuất, recall cao mà sai sửa khâu sinh."
+    },
+    {
+      "id": "agents",
+      "name": "Agent và gọi công cụ",
+      "lesson": "c3-rag-agent",
+      "anchor": "agent",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Mô hình đề xuất, code chạy; giới hạn bước; kiểm tra tham số; idempotent; log."
+    },
+    {
+      "id": "hitl",
+      "name": "Con người duyệt, quyền tối thiểu",
+      "lesson": "c3-rag-agent",
+      "anchor": "hitl",
+      "requires": [
+        "agents"
+      ],
+      "summary": "Hành động không đảo ngược được, giá trị lớn, không chắc chắn thì cần người duyệt; quyền tối thiểu."
     }
   ]
 }

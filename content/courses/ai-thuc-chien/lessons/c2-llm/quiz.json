@@ -1,0 +1,527 @@
+{
+  "schema_version": 1,
+  "lesson": "c2-llm",
+  "title": "LLM & Generative AI",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "tool-choice",
+      "prompt": "Cần kiểm tra mã số thuế doanh nghiệp có đúng định dạng 10 hoặc 13 chữ số hay không. Giải pháp phù hợp nhất?",
+      "options": [
+        {
+          "text": "Quy tắc / regex",
+          "correct": true,
+          "why": "Định dạng cố định, cần chính xác, chi phí gần như bằng 0."
+        },
+        {
+          "text": "Gọi LLM cho từng mã",
+          "correct": false,
+          "why": "Tốn tiền, chậm, có thể sai với tác vụ quy tắc đơn giản."
+        },
+        {
+          "text": "Fine-tune một mô hình",
+          "correct": false,
+          "why": "Quá mức cần thiết."
+        },
+        {
+          "text": "RAG",
+          "correct": false,
+          "why": "Không cần tra cứu tài liệu."
+        }
+      ],
+      "explanation": "Đi từ giải pháp đơn giản nhất đáp ứng được yêu cầu."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "tool-choice",
+      "prompt": "Chatbot cần trả lời khách về chính sách bảo hành, chính sách đổi gần như hằng tháng. Cách nào hợp lý nhất?",
+      "options": [
+        {
+          "text": "RAG trên kho tài liệu chính sách, cập nhật tài liệu khi chính sách đổi",
+          "correct": true,
+          "why": "Kiến thức hay đổi → RAG; có thể trích nguồn."
+        },
+        {
+          "text": "Fine-tune mô hình trên tài liệu chính sách mỗi tháng",
+          "correct": false,
+          "why": "Tốn kém, chậm, mô hình vẫn có thể nhớ sai hoặc trộn chính sách cũ."
+        },
+        {
+          "text": "Viết tất cả chính sách vào system prompt mãi mãi",
+          "correct": false,
+          "why": "Có thể dùng khi ít tài liệu, nhưng khó mở rộng và dễ vượt ngữ cảnh."
+        },
+        {
+          "text": "Dùng mô hình lớn nhất để nó tự biết chính sách",
+          "correct": false,
+          "why": "Mô hình không biết chính sách nội bộ."
+        }
+      ],
+      "explanation": "RAG để biết thêm; fine-tune để làm khác đi."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "tool-choice",
+      "prompt": "Dự đoán khách hàng nào sẽ rời bỏ dịch vụ từ bảng dữ liệu 40 cột (số ngày dùng, số lần khiếu nại…), có 2 năm nhãn lịch sử. Lựa chọn đầu tiên nên thử?",
+      "options": [
+        {
+          "text": "Mô hình ML trên dữ liệu bảng như gradient boosting",
+          "correct": true,
+          "why": "Hiệu quả, rẻ, dễ giải thích hơn với dữ liệu bảng có nhãn."
+        },
+        {
+          "text": "Gửi từng dòng dữ liệu cho LLM và hỏi \"khách này có rời bỏ không\"",
+          "correct": false,
+          "why": "Tốn kém, khó hiệu chỉnh, thường kém hơn ML trên dữ liệu bảng."
+        },
+        {
+          "text": "RAG",
+          "correct": false,
+          "why": "Không phải bài toán tra cứu kiến thức."
+        },
+        {
+          "text": "Quy tắc viết tay",
+          "correct": false,
+          "why": "Có thể làm mốc so sánh, nhưng dữ liệu có nhãn nhiều thì ML thường tốt hơn."
+        }
+      ],
+      "explanation": "Dữ liệu bảng có nhãn → ML truyền thống là mốc mạnh."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "tokens-context",
+      "prompt": "Mô hình có cửa sổ ngữ cảnh 8.000 token. Prompt đã dài 7.800 token. Điều gì xảy ra?",
+      "options": [
+        {
+          "text": "Chỉ còn khoảng 200 token cho câu trả lời, dễ bị cắt cụt",
+          "correct": true,
+          "why": "Ngữ cảnh gồm cả đầu vào và đầu ra."
+        },
+        {
+          "text": "Không sao, đầu ra không tính vào ngữ cảnh",
+          "correct": false,
+          "why": "Đầu ra cũng nằm trong cửa sổ ngữ cảnh."
+        },
+        {
+          "text": "Mô hình tự mở rộng ngữ cảnh",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Câu trả lời sẽ chính xác hơn vì có nhiều thông tin",
+          "correct": false,
+          "why": "Không chắc, và còn bị thiếu chỗ cho đầu ra."
+        }
+      ],
+      "explanation": "Chừa chỗ cho đầu ra khi thiết kế prompt."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "tokens-context",
+      "prompt": "Tăng ngữ cảnh từ 4K lên 16K token. Phần **tính toán attention** tăng khoảng bao nhiêu lần?",
+      "options": [
+        {
+          "text": "Khoảng 16 lần",
+          "correct": true,
+          "why": "Attention $O(n^2)$: $4^2 = 16$."
+        },
+        {
+          "text": "Khoảng 4 lần",
+          "correct": false,
+          "why": "4 lần là mức tăng của bộ nhớ KV cache (tuyến tính)."
+        },
+        {
+          "text": "Khoảng 2 lần",
+          "correct": false,
+          "why": "Không đúng."
+        },
+        {
+          "text": "Không đổi",
+          "correct": false,
+          "why": "Không đúng."
+        }
+      ],
+      "explanation": "Attention tăng theo bình phương; KV cache tăng tuyến tính."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "tokens-context",
+      "prompt": "Đội nhồi 50 tài liệu dài vào prompt để mô hình \"có đủ thông tin\", nhưng câu trả lời lại tệ đi. Giải thích hợp lý nhất?",
+      "options": [
+        {
+          "text": "Thông tin quan trọng bị chìm giữa ngữ cảnh dài (lost in the middle) và bị nhiễu bởi tài liệu không liên quan",
+          "correct": true,
+          "why": "Chọn lọc và xếp hạng lại tài liệu thường tốt hơn."
+        },
+        {
+          "text": "Mô hình bị lỗi",
+          "correct": false,
+          "why": "Hiện tượng phổ biến, không phải lỗi."
+        },
+        {
+          "text": "Nhiều tài liệu luôn tốt hơn",
+          "correct": false,
+          "why": "Không đúng."
+        },
+        {
+          "text": "Do temperature quá thấp",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Dùng rerank để chọn vài đoạn liên quan nhất."
+    },
+    {
+      "id": "q07",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "gen-params",
+      "prompt": "Đầu ra JSON của mô hình thỉnh thoảng không parse được. Biện pháp nào **hợp lý**? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Kiểm tra đầu ra có bị cắt cụt do `max_tokens` quá nhỏ",
+          "correct": true,
+          "why": "Lý do dừng cho biết đầu ra có bị cắt không."
+        },
+        {
+          "text": "Dùng tính năng structured output / JSON schema nếu nhà cung cấp hỗ trợ",
+          "correct": true,
+          "why": "Ràng buộc định dạng ngay khi sinh."
+        },
+        {
+          "text": "Validate bằng schema, sai thì gửi lại kèm thông báo lỗi, giới hạn số lần thử",
+          "correct": true,
+          "why": "Luôn kiểm tra đầu ra bằng code."
+        },
+        {
+          "text": "Tăng temperature lên 1,5 để mô hình linh hoạt hơn",
+          "correct": false,
+          "why": "Tăng ngẫu nhiên, dễ sai định dạng hơn."
+        }
+      ],
+      "explanation": "Trích xuất có cấu trúc: temperature thấp, schema, validate."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "gen-params",
+      "prompt": "Đặt temperature = 0. Phát biểu nào **đúng**?",
+      "options": [
+        {
+          "text": "Kết quả ổn định hơn nhiều nhưng không được đảm bảo giống hệt nhau giữa mọi lần gọi",
+          "correct": true,
+          "why": "Không nên dựa vào tính tất định tuyệt đối."
+        },
+        {
+          "text": "Kết quả luôn giống hệt nhau từng ký tự",
+          "correct": false,
+          "why": "Không được đảm bảo."
+        },
+        {
+          "text": "Mô hình không còn ảo giác",
+          "correct": false,
+          "why": "Temperature không loại bỏ ảo giác."
+        },
+        {
+          "text": "Mô hình sinh câu trả lời dài hơn",
+          "correct": false,
+          "why": "Không liên quan tới độ dài."
+        }
+      ],
+      "explanation": "Temperature thấp cho tác vụ trích xuất, phân loại."
+    },
+    {
+      "id": "q09",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "prompting",
+      "prompt": "Cách viết prompt nào giúp **giảm bịa đặt** khi trả lời theo tài liệu? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Yêu cầu chỉ dựa trên tài liệu được cung cấp và trích dẫn đoạn liên quan",
+          "correct": true,
+          "why": "Buộc câu trả lời có căn cứ."
+        },
+        {
+          "text": "Cho phép trả lời \"không tìm thấy thông tin\" khi tài liệu không có",
+          "correct": true,
+          "why": "Mô hình không bị ép phải trả lời."
+        },
+        {
+          "text": "Tách tài liệu vào thẻ riêng và nói rõ đó là dữ liệu",
+          "correct": true,
+          "why": "Giúp mô hình phân biệt chỉ dẫn và nội dung."
+        },
+        {
+          "text": "Yêu cầu \"luôn đưa ra câu trả lời chắc chắn\"",
+          "correct": false,
+          "why": "Ép mô hình trả lời cả khi không có căn cứ."
+        }
+      ],
+      "explanation": "Có căn cứ, có lối thoát \"không biết\", tách chỉ dẫn và dữ liệu."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "dễ",
+      "concept": "llm-lifecycle",
+      "prompt": "Giai đoạn nào dạy mô hình **làm theo hướng dẫn** bằng các cặp yêu cầu và câu trả lời mẫu do người viết?",
+      "options": [
+        {
+          "text": "Supervised fine-tuning (SFT)",
+          "correct": true,
+          "why": "Học có giám sát trên dữ liệu hướng dẫn."
+        },
+        {
+          "text": "Pretraining",
+          "correct": false,
+          "why": "Pretraining học đoán token tiếp theo trên văn bản thô."
+        },
+        {
+          "text": "Lượng tử hoá",
+          "correct": false,
+          "why": "Kỹ thuật nén, không phải huấn luyện hành vi."
+        },
+        {
+          "text": "RAG",
+          "correct": false,
+          "why": "RAG không huấn luyện mô hình."
+        }
+      ],
+      "explanation": "Pretraining → SFT → căn chỉnh theo sở thích (RLHF/DPO)."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "llm-lifecycle",
+      "prompt": "Điểm khác chính của DPO so với RLHF kiểu cổ điển?",
+      "options": [
+        {
+          "text": "DPO tối ưu trực tiếp trên các cặp câu trả lời được chọn / bị loại, không cần huấn luyện mô hình thưởng riêng",
+          "correct": true,
+          "why": "Đơn giản hơn về quy trình."
+        },
+        {
+          "text": "DPO không cần dữ liệu sở thích của con người",
+          "correct": false,
+          "why": "DPO vẫn dùng dữ liệu cặp sở thích."
+        },
+        {
+          "text": "DPO là một kỹ thuật lượng tử hoá",
+          "correct": false,
+          "why": "Không phải."
+        },
+        {
+          "text": "DPO thay thế pretraining",
+          "correct": false,
+          "why": "Không phải."
+        }
+      ],
+      "explanation": "Cả hai đều căn chỉnh theo sở thích con người."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "llm-lifecycle",
+      "prompt": "Biện pháp nào **không** giải quyết được tận gốc ảo giác?",
+      "options": [
+        {
+          "text": "Chỉ hạ temperature xuống 0",
+          "correct": true,
+          "why": "Giảm ngẫu nhiên nhưng mô hình vẫn có thể tự tin sinh nội dung sai."
+        },
+        {
+          "text": "RAG kèm yêu cầu trích dẫn",
+          "correct": false,
+          "why": "Giúp đáng kể."
+        },
+        {
+          "text": "Kiểm tra từng nhận định với tài liệu sau khi sinh",
+          "correct": false,
+          "why": "Bắt được phần không có căn cứ."
+        },
+        {
+          "text": "Cho phép trả lời \"không biết\"",
+          "correct": false,
+          "why": "Giảm việc bịa khi thiếu thông tin."
+        }
+      ],
+      "explanation": "Ảo giác đến từ việc mô hình sinh văn bản \"hợp lý\", không kiểm chứng sự thật."
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "peft",
+      "prompt": "Ma trận trọng số $1024 \\times 1024$. LoRA hạng $r = 8$ cần huấn luyện bao nhiêu tham số cho ma trận này?",
+      "answer": 16384,
+      "tolerance": 0,
+      "explanation": "$r(d + k) = 8 \\times 2048 = 16\\,384$, so với $1\\,048\\,576$ tham số gốc (khoảng 1,6%)."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "peft",
+      "prompt": "Nhóm có 300 ví dụ chất lượng, muốn mô hình luôn trả lời theo giọng văn thương hiệu và định dạng cố định, nhưng ngân sách GPU hạn chế. Cách hợp lý?",
+      "options": [
+        {
+          "text": "Thử prompt tốt trước; nếu chưa đạt thì fine-tune LoRA/QLoRA và so sánh trên một bộ đánh giá",
+          "correct": true,
+          "why": "Tiết kiệm, có đo lường."
+        },
+        {
+          "text": "Fine-tune toàn bộ mô hình 70B",
+          "correct": false,
+          "why": "Quá tốn kém."
+        },
+        {
+          "text": "Pretraining lại từ đầu",
+          "correct": false,
+          "why": "Không khả thi và không cần."
+        },
+        {
+          "text": "RAG trên tài liệu giọng văn",
+          "correct": false,
+          "why": "RAG bổ sung kiến thức, ít hiệu quả cho việc cố định phong cách."
+        }
+      ],
+      "explanation": "LoRA: rẻ, có thể lưu nhiều bộ cho nhiều tác vụ."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "dễ",
+      "concept": "inference-perf",
+      "prompt": "Lượng tử hoá mô hình từ FP16 xuống INT4 có tác dụng chính là gì?",
+      "options": [
+        {
+          "text": "Giảm bộ nhớ trọng số khoảng 4 lần, đổi lại chất lượng có thể giảm nhẹ",
+          "correct": true,
+          "why": "2 byte → 0,5 byte mỗi tham số."
+        },
+        {
+          "text": "Tăng số tham số",
+          "correct": false,
+          "why": "Số tham số không đổi."
+        },
+        {
+          "text": "Tăng độ chính xác",
+          "correct": false,
+          "why": "Thường giảm nhẹ."
+        },
+        {
+          "text": "Tăng độ dài ngữ cảnh tối đa",
+          "correct": false,
+          "why": "Ngữ cảnh tối đa do mô hình quyết định."
+        }
+      ],
+      "explanation": "Luôn đo lại chất lượng trên tác vụ của mình sau khi lượng tử hoá."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "inference-perf",
+      "prompt": "Server tăng batch size từ 1 lên 32. Điều gì **thường** xảy ra?",
+      "options": [
+        {
+          "text": "Thông lượng (request/giây) tăng, nhưng độ trễ của từng request có thể tăng",
+          "correct": true,
+          "why": "Đánh đổi thông lượng và độ trễ."
+        },
+        {
+          "text": "Cả thông lượng và độ trễ đều tốt hơn trong mọi trường hợp",
+          "correct": false,
+          "why": "Thường phải đánh đổi."
+        },
+        {
+          "text": "Bộ nhớ dùng giảm",
+          "correct": false,
+          "why": "KV cache tăng theo batch."
+        },
+        {
+          "text": "Chất lượng câu trả lời tăng",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Batch lớn tận dụng GPU tốt hơn."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "khó",
+      "concept": "llm-cache",
+      "prompt": "Semantic cache với ngưỡng cosine 0,9 trả lời câu \"Làm sao để **không bị** khoá tài khoản?\" bằng câu trả lời của \"Làm sao để khoá tài khoản?\". Đây là lỗi gì và xử lý thế nào?",
+      "options": [
+        {
+          "text": "Trúng cache sai do hai câu có embedding gần nhau nhưng ý ngược; nâng ngưỡng, kiểm tra thêm trước khi dùng lại, hạn chế loại câu được cache",
+          "correct": true,
+          "why": "Rủi ro đặc trưng của semantic cache."
+        },
+        {
+          "text": "Cache stampede; thêm TTL ngẫu nhiên",
+          "correct": false,
+          "why": "Stampede là nhiều request cùng tính lại khi cache hết hạn."
+        },
+        {
+          "text": "Không phải lỗi; hai câu hỏi giống nhau",
+          "correct": false,
+          "why": "Ý nghĩa ngược nhau."
+        },
+        {
+          "text": "Lỗi do temperature",
+          "correct": false,
+          "why": "Câu trả lời lấy từ cache, không sinh mới."
+        }
+      ],
+      "explanation": "Embedding gần nhau không có nghĩa là cùng ý."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "llm-cache",
+      "prompt": "Chính sách đổi trả đổi từ 7 ngày lên 15 ngày, nhưng chatbot vẫn trả lời \"7 ngày\" cho nhiều khách. Nguyên nhân hợp lý nhất?",
+      "options": [
+        {
+          "text": "Câu trả lời cũ còn trong cache vì khoá cache không có phiên bản tài liệu và cache không bị xoá khi chính sách đổi",
+          "correct": true,
+          "why": "Cache phải gắn với phiên bản dữ liệu."
+        },
+        {
+          "text": "Mô hình bị ảo giác",
+          "correct": false,
+          "why": "Có thể, nhưng hiện tượng lặp lại đúng câu cũ gợi ý cache."
+        },
+        {
+          "text": "Temperature quá cao",
+          "correct": false,
+          "why": "Không giải thích việc lặp lại đúng thông tin cũ."
+        },
+        {
+          "text": "Embedding model quá nhỏ",
+          "correct": false,
+          "why": "Không liên quan trực tiếp."
+        }
+      ],
+      "explanation": "Khoá cache gồm phiên bản tài liệu/prompt; xoá cache khi nguồn đổi."
+    }
+  ]
+}

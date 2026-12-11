@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "lesson": "c3-rag-agent",
+  "title": "RAG & Agent",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "hybrid-rrf",
+      "prompt": "Người dùng hỏi về mã lỗi `ERR-4012` nhưng hệ thống RAG chỉ dùng tìm kiếm vector không trả về đúng tài liệu, dù tài liệu đó có chứa mã. Cải tiến nào trực tiếp nhất?",
+      "options": [
+        {
+          "text": "Thêm tìm kiếm từ khoá (BM25) và gộp với vector (hybrid)",
+          "correct": true,
+          "why": "BM25 khớp chính xác chuỗi hiếm."
+        },
+        {
+          "text": "Tăng temperature",
+          "correct": false,
+          "why": "Không ảnh hưởng truy xuất."
+        },
+        {
+          "text": "Dùng LLM lớn hơn",
+          "correct": false,
+          "why": "Tài liệu chưa được lấy về thì LLM không thấy."
+        },
+        {
+          "text": "Tăng kích thước đoạn lên gấp 10",
+          "correct": false,
+          "why": "Làm embedding loãng hơn."
+        }
+      ],
+      "explanation": "Vector yếu với mã hiếm, số hiệu, tên riêng."
+    },
+    {
+      "id": "q02",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "hybrid-rrf",
+      "prompt": "Gộp hai danh sách bằng RRF với $k = 60$: danh sách 1 là `A, B, C`, danh sách 2 là `C, A, D`. Tài liệu **C** có điểm bao nhiêu? Làm tròn 5 chữ số.",
+      "answer": 0.03227,
+      "tolerance": 1e-05,
+      "explanation": "C hạng 3 ở danh sách 1, hạng 1 ở danh sách 2: $1/63 + 1/61 \\approx 0{,}03227$. A ($1/61 + 1/62 \\approx 0{,}03252$) đứng đầu."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "hybrid-rrf",
+      "prompt": "Vì sao khi gộp kết quả vector và BM25, người ta thường dùng RRF thay vì cộng thẳng điểm số?",
+      "options": [
+        {
+          "text": "Điểm hai cách không cùng thang đo; RRF chỉ dùng hạng nên không cần chuẩn hoá điểm",
+          "correct": true,
+          "why": "Cosine và BM25 có phạm vi rất khác nhau."
+        },
+        {
+          "text": "RRF luôn cho độ chính xác 100%",
+          "correct": false,
+          "why": "Không có phương pháp nào như vậy."
+        },
+        {
+          "text": "Cộng điểm chạy chậm hơn",
+          "correct": false,
+          "why": "Không phải lý do."
+        },
+        {
+          "text": "RRF không cần chỉ mục",
+          "correct": false,
+          "why": "Vẫn cần các danh sách xếp hạng từ chỉ mục."
+        }
+      ],
+      "explanation": "RRF: gộp theo hạng, đơn giản và ổn định."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "chunking",
+      "prompt": "Đoạn văn được chia quá nhỏ (khoảng 1 câu). Vấn đề hay gặp nhất là gì?",
+      "options": [
+        {
+          "text": "Mất ngữ cảnh: một đoạn như \"Mức phạt là 5%\" không cho biết phạt cho việc gì",
+          "correct": true,
+          "why": "Cần overlap, chia theo cấu trúc hoặc small-to-big."
+        },
+        {
+          "text": "Embedding bị pha loãng vì quá nhiều ý",
+          "correct": false,
+          "why": "Đó là vấn đề của đoạn quá lớn."
+        },
+        {
+          "text": "Tốn quá nhiều token mỗi đoạn",
+          "correct": false,
+          "why": "Đoạn nhỏ ít token."
+        },
+        {
+          "text": "Không thể tạo embedding",
+          "correct": false,
+          "why": "Vẫn tạo được."
+        }
+      ],
+      "explanation": "Small-to-big: tìm trên đoạn nhỏ, đưa đoạn cha vào prompt."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rerank",
+      "prompt": "Pipeline lấy 50 ứng viên bằng vector, rồi dùng cross-encoder chấm lại và giữ 5. Vì sao không dùng cross-encoder để tìm trực tiếp trong 2 triệu đoạn?",
+      "options": [
+        {
+          "text": "Cross-encoder phải chạy mô hình cho từng cặp (câu hỏi, đoạn), quá chậm với 2 triệu đoạn",
+          "correct": true,
+          "why": "Bi-encoder embed sẵn tài liệu nên tìm nhanh."
+        },
+        {
+          "text": "Cross-encoder kém chính xác hơn bi-encoder",
+          "correct": false,
+          "why": "Thường chính xác hơn."
+        },
+        {
+          "text": "Cross-encoder không đọc được tiếng Việt",
+          "correct": false,
+          "why": "Tuỳ mô hình, không phải lý do."
+        },
+        {
+          "text": "Cross-encoder cần GPU nên bị cấm",
+          "correct": false,
+          "why": "Không phải lý do."
+        }
+      ],
+      "explanation": "Lọc nhanh bằng bi-encoder, xếp lại chính xác bằng cross-encoder."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rag-ops",
+      "prompt": "Đội đổi sang mô hình embedding mới, chỉ embed câu hỏi bằng mô hình mới còn giữ nguyên vector tài liệu cũ. Kết quả tìm kiếm tệ hẳn. Vì sao?",
+      "options": [
+        {
+          "text": "Vector của hai mô hình nằm ở hai không gian khác nhau; phải embed lại toàn bộ kho",
+          "correct": true,
+          "why": "So sánh vector khác không gian là vô nghĩa."
+        },
+        {
+          "text": "Mô hình mới kém hơn",
+          "correct": false,
+          "why": "Ngay cả mô hình tốt hơn cũng cho kết quả vô nghĩa nếu trộn không gian."
+        },
+        {
+          "text": "Cần tăng top-k",
+          "correct": false,
+          "why": "Không sửa được gốc."
+        },
+        {
+          "text": "Do cache",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Đổi embedding model → re-index."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "khó",
+      "concept": "rag-ops",
+      "prompt": "Chatbot nội bộ trả lời câu hỏi của nhân viên phòng kinh doanh bằng nội dung từ bảng lương của phòng nhân sự, dù prompt dặn \"không tiết lộ thông tin lương\". Cách sửa đúng gốc?",
+      "options": [
+        {
+          "text": "Lọc theo quyền truy cập của người hỏi ngay ở bước truy xuất, dựa trên metadata của tài liệu",
+          "correct": true,
+          "why": "Dữ liệu không được phép thì không bao giờ vào ngữ cảnh."
+        },
+        {
+          "text": "Viết prompt nghiêm khắc hơn",
+          "correct": false,
+          "why": "Mô hình không phải ranh giới bảo mật."
+        },
+        {
+          "text": "Hạ temperature",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Xoá bảng lương khỏi công ty",
+          "correct": false,
+          "why": "Không thực tế."
+        }
+      ],
+      "explanation": "Kiểm tra quyền bằng code, trước khi dữ liệu tới mô hình."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "rag-eval",
+      "prompt": "Câu hỏi có 4 tài liệu liên quan {P, Q, R, S}. Hệ thống trả về `X, P, Y, Q, Z`. Tính Recall@5.",
+      "answer": 0.5,
+      "tolerance": 0.001,
+      "explanation": "Có P và Q trong top-5: 2/4 = 0,5."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "rag-eval",
+      "prompt": "Cùng ví dụ trên (trả về `X, P, Y, Q, Z`, liên quan {P, Q, R, S}). Tính Precision@5.",
+      "answer": 0.4,
+      "tolerance": 0.001,
+      "explanation": "2 trong 5 kết quả liên quan: 2/5 = 0,4."
+    },
+    {
+      "id": "q10",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "rag-eval",
+      "prompt": "Ba câu hỏi, tài liệu liên quan đầu tiên lần lượt ở hạng 3, hạng 1, hạng 2. Tính MRR. Làm tròn 3 chữ số.",
+      "answer": 0.611,
+      "tolerance": 0.002,
+      "explanation": "$(1/3 + 1 + 1/2)/3 = 11/18 \\approx 0{,}611$."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "rag-eval",
+      "prompt": "Mức liên quan: A = 2, B = 1. Hệ thống trả về `B, A`. Tính nDCG@2. Làm tròn 3 chữ số.",
+      "answer": 0.86,
+      "tolerance": 0.002,
+      "explanation": "DCG $= 1/\\log_2 2 + 2/\\log_2 3 \\approx 1 + 1{,}262 = 2{,}262$. IDCG $= 2 + 1/\\log_2 3 \\approx 2{,}631$. Tỉ số $\\approx 0{,}860$."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rag-eval",
+      "prompt": "Đánh giá cho thấy Recall@5 của truy xuất đạt 0,95, nhưng 30% câu trả lời vẫn chứa thông tin không có trong tài liệu. Nên tập trung sửa ở đâu?",
+      "options": [
+        {
+          "text": "Khâu sinh: yêu cầu bám nguồn và trích dẫn, rerank để bớt đoạn nhiễu, kiểm tra faithfulness",
+          "correct": true,
+          "why": "Tài liệu đúng đã có trong ngữ cảnh; lỗi nằm ở cách dùng."
+        },
+        {
+          "text": "Đổi mô hình embedding",
+          "correct": false,
+          "why": "Truy xuất đã tốt."
+        },
+        {
+          "text": "Tăng số đoạn lấy về lên 50",
+          "correct": false,
+          "why": "Thêm nhiễu, có thể còn tệ hơn."
+        },
+        {
+          "text": "Chia đoạn nhỏ hơn",
+          "correct": false,
+          "why": "Không giải quyết lỗi ở khâu sinh."
+        }
+      ],
+      "explanation": "Tách lỗi truy xuất và lỗi sinh để sửa đúng chỗ."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rag-eval",
+      "prompt": "Chỉ số **faithfulness** đo điều gì?",
+      "options": [
+        {
+          "text": "Các nhận định trong câu trả lời có được ngữ cảnh truy xuất hỗ trợ không",
+          "correct": true,
+          "why": "Đo mức bám nguồn, phát hiện bịa."
+        },
+        {
+          "text": "Câu trả lời có lịch sự không",
+          "correct": false,
+          "why": "Không phải."
+        },
+        {
+          "text": "Tài liệu liên quan có ở top-k không",
+          "correct": false,
+          "why": "Đó là recall."
+        },
+        {
+          "text": "Thời gian trả lời",
+          "correct": false,
+          "why": "Không phải."
+        }
+      ],
+      "explanation": "Faithfulness ≈ không bịa ngoài tài liệu."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "dễ",
+      "concept": "agents",
+      "prompt": "Trong cơ chế gọi công cụ (tool calling) của LLM, ai thật sự **thực thi** hàm, ví dụ truy vấn cơ sở dữ liệu?",
+      "options": [
+        {
+          "text": "Code của ứng dụng; mô hình chỉ đề xuất tên hàm và tham số",
+          "correct": true,
+          "why": "Vì vậy mọi kiểm soát đặt ở code."
+        },
+        {
+          "text": "Mô hình tự chạy hàm trên máy chủ của nhà cung cấp",
+          "correct": false,
+          "why": "Với công cụ do ứng dụng định nghĩa, ứng dụng chạy hàm."
+        },
+        {
+          "text": "Người dùng cuối",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Cơ sở dữ liệu tự quyết định",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "Mô hình đề xuất, code thực thi và trả kết quả lại."
+    },
+    {
+      "id": "q15",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "agents",
+      "prompt": "Agent đặt lịch hẹn liên tục gọi `search_slots` với cùng tham số, không dừng. Biện pháp nào **nên có**? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Giới hạn số bước và ngân sách token cho mỗi phiên",
+          "correct": true,
+          "why": "Chặn vòng lặp vô hạn và chi phí."
+        },
+        {
+          "text": "Phát hiện lời gọi lặp lại và dừng, báo lỗi rõ ràng",
+          "correct": true,
+          "why": "Không để agent quay vòng."
+        },
+        {
+          "text": "Ghi log từng bước để tìm nguyên nhân",
+          "correct": true,
+          "why": "Cần để gỡ lỗi."
+        },
+        {
+          "text": "Bỏ giới hạn để agent tự tìm ra cách",
+          "correct": false,
+          "why": "Tốn tiền và không đảm bảo dừng."
+        }
+      ],
+      "explanation": "Agent cần giới hạn bước, thời gian, ngân sách."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "agents",
+      "prompt": "Mô hình gọi công cụ `refund(order_id, amount)` với `amount = -500000`. Cách phòng đúng?",
+      "options": [
+        {
+          "text": "Kiểm tra tham số bằng schema/quy tắc trong code trước khi chạy, trả lỗi để mô hình sửa",
+          "correct": true,
+          "why": "Không tin tham số do mô hình điền."
+        },
+        {
+          "text": "Dặn trong prompt \"số tiền phải dương\"",
+          "correct": false,
+          "why": "Có ích nhưng không đủ; phải kiểm tra bằng code."
+        },
+        {
+          "text": "Tăng temperature",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Chạy lệnh và sửa sau",
+          "correct": false,
+          "why": "Hành động tài chính phải chặn trước."
+        }
+      ],
+      "explanation": "Validate mọi tham số ở phía code."
+    },
+    {
+      "id": "q17",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "hitl",
+      "prompt": "Với agent chăm sóc khách hàng, hành động nào **nên** cần con người duyệt? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Hoàn tiền 5 triệu đồng",
+          "correct": true,
+          "why": "Giá trị lớn, liên quan tiền."
+        },
+        {
+          "text": "Xoá tài khoản khách hàng",
+          "correct": true,
+          "why": "Không đảo ngược được."
+        },
+        {
+          "text": "Tra cứu trạng thái đơn hàng của chính khách đang chat",
+          "correct": false,
+          "why": "Chỉ đọc, phạm vi của chính khách."
+        },
+        {
+          "text": "Gửi email thông báo cho toàn bộ khách hàng",
+          "correct": true,
+          "why": "Ảnh hưởng nhiều người, không thu hồi được."
+        }
+      ],
+      "explanation": "Duyệt khi không đảo ngược được, giá trị lớn, hoặc ảnh hưởng rộng."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "hitl",
+      "prompt": "Agent tra cứu đơn hàng đang dùng một tài khoản cơ sở dữ liệu có quyền quản trị toàn bộ hệ thống. Rủi ro và cách sửa?",
+      "options": [
+        {
+          "text": "Vi phạm quyền tối thiểu; chỉ cấp quyền đọc bảng đơn hàng, giới hạn theo khách đang chat",
+          "correct": true,
+          "why": "Nếu agent bị lợi dụng (prompt injection), thiệt hại bị giới hạn."
+        },
+        {
+          "text": "Không có rủi ro vì agent chỉ đọc",
+          "correct": false,
+          "why": "Quyền quản trị cho phép nhiều hơn đọc."
+        },
+        {
+          "text": "Rủi ro duy nhất là chậm",
+          "correct": false,
+          "why": "Rủi ro bảo mật mới là chính."
+        },
+        {
+          "text": "Cần thêm quyền ghi để agent linh hoạt",
+          "correct": false,
+          "why": "Ngược với quyền tối thiểu."
+        }
+      ],
+      "explanation": "Mỗi công cụ chỉ đúng quyền cần thiết."
+    }
+  ]
+}

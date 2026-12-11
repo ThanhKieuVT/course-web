@@ -122,6 +122,40 @@
             "module": "metrics",
             "snippet": "m = load_student()   # file metrics.py của bạn\n\ny_true = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0]\ny_pred = [1, 0, 1, 0, 0, 1, 1, 0, 1, 0]\nprint(m.confusion_counts(y_true, y_pred))   # mong đợi: {'tp': 4, 'fp': 1, 'fn': 1, 'tn': 4}\nprint(m.f1(y_true, y_pred))                 # mong đợi: 0.8\n"
           }
+        },
+        {
+          "id": "c2-llm",
+          "code": "C2",
+          "title": "LLM & Generative AI",
+          "subtitle": "Chọn công cụ, token, tham số sinh, prompt, ảo giác, LoRA, lượng tử hoá và cache",
+          "path": "lessons/c2-llm",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
+        },
+        {
+          "id": "c3-rag-agent",
+          "code": "C3",
+          "title": "RAG & Agent",
+          "subtitle": "Chunking, hybrid và RRF, rerank, Recall@k, MRR, nDCG, gọi công cụ và con người duyệt",
+          "path": "lessons/c3-rag-agent",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/retrieval.py",
+            "support": [
+              "tests/test_retrieval.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "retrieval",
+            "snippet": "r = load_student()   # file retrieval.py của bạn\n\nprint(r.rrf([[\"D3\", \"D1\", \"D7\", \"D2\"], [\"D1\", \"D9\", \"D3\", \"D4\"]])[:2])   # D1 rồi D3\nprint(r.recall_at_k([\"D4\", \"D2\", \"D9\", \"D1\", \"D5\"], {\"D1\", \"D2\", \"D8\"}, 5))  # mong đợi: 0.666...\n"
+          }
         }
       ]
     },
