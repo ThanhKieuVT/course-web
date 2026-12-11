@@ -363,3 +363,46 @@ kbd { font: .75rem ui-monospace, monospace; border: 1px solid var(--line); borde
 .hard-meta { display: flex; align-items: center; gap: 8px; font-size: .82rem; }
 .hard-meta .meter { flex: 0 0 90px; height: 7px; }
 .shortcuts { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Widget tương tác trong bài (js/widgets.js) ---------- */
+.widget { border: 1px solid var(--brand-3); border-radius: var(--radius); padding: 16px; margin: 1.5em 0; background: #fafbf7; }
+.wg-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.wg-tag { font-size: .78rem; color: var(--muted); }
+.wg-body { display: grid; gap: 16px; align-items: start; }
+.wg-cm { grid-template-columns: 1fr; } .wg-cm .wg-grid { max-width: 380px; }
+.wg-br { grid-template-columns: minmax(220px, 300px) 1fr; }
+.wg-m { font-weight: 400; line-height: 1.3; }
+.wg-th { grid-template-columns: minmax(0, 1fr) 220px; }
+@media (max-width: 760px) { .wg-br, .wg-th { grid-template-columns: 1fr; } }
+.wg-grid { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px; align-items: stretch; font-size: .82rem; }
+.wg-colh, .wg-rowh { color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.25; }
+.wg-rowh { align-items: flex-end; text-align: right; padding-right: 4px; }
+.wg-cell { display: grid; gap: 2px; justify-items: center; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+.wg-cell input { width: 80px; text-align: center; font-size: 1.05rem; font-weight: 600; padding: 4px; }
+.wg-cell small { color: var(--muted); }
+.wg-tp, .wg-tn { background: var(--ok-bg); } .wg-fp, .wg-fn { background: var(--bad-bg); }
+.wg-table { width: 100%; border-collapse: collapse; font-size: .86rem; display: table; margin: 0 0 10px; }
+.wg-table th, .wg-table td { border: 0; border-bottom: 1px solid var(--line); padding: 5px 6px; background: none; text-align: left; }
+.wg-f { font-family: ui-monospace, monospace; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.wg-v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.wg-ctrl label, .wg-slider { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; font-size: .86rem; margin-bottom: 10px; }
+.wg-ctrl input[type=range], .wg-slider input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--brand); }
+.wg-ctrl output, .wg-slider output { font-weight: 700; font-variant-numeric: tabular-nums; grid-row: 1; grid-column: 2; }
+.wg-big { font-size: 1.05rem; margin: 6px 0; } .wg-big b { font-size: 1.6rem; color: var(--brand-d); margin-right: 4px; }
+.wg-stack { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; background: var(--line); }
+.wg-stack span { display: block; min-width: 0; }
+.s-ok { background: var(--brand); } .s-bad { background: var(--accent); }
+.key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; }
+.key.pos { background: var(--brand); border-radius: 50%; } .key.neg { border: 2px solid var(--accent); }
+.wg-line { width: 100%; height: auto; display: block; }
+.wg-line text, .wg-roc text { font-size: 11px; fill: var(--muted); }
+.wg-line .ax, .wg-roc .ax { stroke: #c9c4b6; stroke-width: 1; }
+.th-zone { fill: rgba(92,103,72,.08); } .th-line { stroke: var(--brand-d); stroke-width: 2; stroke-dasharray: 4 3; }
+.pt { transition: opacity .15s; opacity: .45; }
+.pt.pos { fill: var(--brand); stroke: #fff; stroke-width: 2; }
+.pt.neg { fill: #fff; stroke: var(--accent); stroke-width: 2.5; }
+.pt.on { opacity: 1; }
+.wg-roc svg { width: 100%; max-width: 220px; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.wg-roc .diag { stroke: #d8d3c6; stroke-dasharray: 3 3; }
+.wg-roc .roc { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.wg-roc .roc-pt { fill: var(--accent); stroke: #fff; stroke-width: 2; }

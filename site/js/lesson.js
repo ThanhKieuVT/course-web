@@ -3,6 +3,7 @@ import { mountQuiz } from "./quiz.js";
 import { authReady, trackLesson, state } from "./auth.js";
 import { mountCodeLab } from "./codelab.js";
 import { mountPlayground } from "./playground.js";
+import { mountWidget } from "./widgets.js";
 
 const params = new URLSearchParams(location.search);
 const lessonId = params.get("id");
@@ -70,6 +71,7 @@ async function main() {
   });
   setupLightbox(body);
   body.querySelectorAll(".playground").forEach(mountPlayground);
+  body.querySelectorAll(".widget").forEach(mountWidget);
   // <a id="x"></a> đứng riêng trước tiêu đề → chuyển id sang tiêu đề
   body.querySelectorAll("p > a[id]:only-child").forEach((a) => {
     const p = a.parentElement, next = p.nextElementSibling;
@@ -95,12 +97,12 @@ async function main() {
   if (projectMd) {
     const base = `../content/${L.path}/project/`;
     md($("#project"), projectMd);
+    // File cho tải về: khai báo "downloads" trong course.json; không có thì lấy file của trình chạy code.
+    const files = L.downloads || (L.codelab ? [L.codelab.edit, ...(L.codelab.support || [])] : []);
     $("#project").insertAdjacentHTML("afterbegin", `
-      <div class="callout"><b>Tải file:</b>
-        <a href="${base}starter/optimizers.py" download>starter/optimizers.py</a> ·
-        <a href="${base}tests/test_optimizers.py" download>tests/test_optimizers.py</a> ·
-        <a href="${base}experiments.py" download>experiments.py</a>
-        <br><small>Hoặc làm trực tiếp trong repo: <code>content/${L.path}/project/</code></small></div>`);
+      <div class="callout">${files.length ? `<b>Tải file:</b>
+        ${files.map((f) => `<a href="${base}${escapeHtml(f)}" download>${escapeHtml(f)}</a>`).join(" · ")}<br>` : ""}
+        <small>Hoặc làm trực tiếp trong repo: <code>content/${L.path}/project/</code></small></div>`);
     if (L.codelab) {
       const box = document.createElement("div");
       $("#project .callout").after(box);

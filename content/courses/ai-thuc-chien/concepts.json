@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "concepts": [
+    {
+      "id": "ml-task-types",
+      "name": "Các loại bài toán ML",
+      "lesson": "c1-ml-metrics",
+      "anchor": "loai-bai-toan",
+      "requires": [],
+      "summary": "Supervised, unsupervised, semi/self-supervised, reinforcement; nhận ra classification hay regression từ đầu ra."
+    },
+    {
+      "id": "data-split",
+      "name": "Train / validation / test, cross-validation",
+      "lesson": "c1-ml-metrics",
+      "anchor": "chia-du-lieu",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "Test chỉ dùng một lần để báo cáo; chọn mô hình và ngưỡng trên validation; chuỗi thời gian chia theo thời gian."
+    },
+    {
+      "id": "data-leakage",
+      "name": "Rò rỉ dữ liệu",
+      "lesson": "c1-ml-metrics",
+      "anchor": "ro-ri",
+      "requires": [
+        "data-split"
+      ],
+      "summary": "Mô hình thấy thông tin không có lúc dự đoán thật: target leakage, fit tiền xử lý trên cả test, oversample trước khi chia."
+    },
+    {
+      "id": "bias-variance",
+      "name": "Overfitting, underfitting",
+      "lesson": "c1-ml-metrics",
+      "anchor": "bias-variance",
+      "requires": [
+        "data-split"
+      ],
+      "summary": "Train tốt mà validation kém là overfit; cả hai kém là underfit."
+    },
+    {
+      "id": "regularization",
+      "name": "Regularization L1/L2",
+      "lesson": "c1-ml-metrics",
+      "anchor": "regularization",
+      "requires": [
+        "bias-variance"
+      ],
+      "summary": "Phạt trọng số lớn để giảm overfitting; L1 tạo nhiều trọng số bằng 0, L2 làm nhỏ đều."
+    },
+    {
+      "id": "ensemble",
+      "name": "Ensemble: bagging, boosting, stacking",
+      "lesson": "c1-ml-metrics",
+      "anchor": "ensemble",
+      "requires": [
+        "bias-variance"
+      ],
+      "summary": "Bagging chạy song song, giảm variance; boosting chạy tuần tự, giảm bias."
+    },
+    {
+      "id": "confusion-matrix",
+      "name": "Confusion matrix",
+      "lesson": "c1-ml-metrics",
+      "anchor": "confusion-matrix",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "Bốn ô TP, FP, FN, TN là gốc của mọi metric phân loại."
+    },
+    {
+      "id": "precision-recall",
+      "name": "Precision, Recall, F1, F-beta",
+      "lesson": "c1-ml-metrics",
+      "anchor": "precision-recall",
+      "requires": [
+        "confusion-matrix"
+      ],
+      "summary": "Precision nhìn cột dự đoán, recall nhìn hàng thực tế; F1 là trung bình điều hoà."
+    },
+    {
+      "id": "accuracy-paradox",
+      "name": "Nghịch lý accuracy và tỉ lệ nền",
+      "lesson": "c1-ml-metrics",
+      "anchor": "nghich-ly-accuracy",
+      "requires": [
+        "precision-recall"
+      ],
+      "summary": "Dữ liệu mất cân bằng làm accuracy cao giả; lớp càng hiếm, precision của báo động càng thấp (Bayes)."
+    },
+    {
+      "id": "threshold",
+      "name": "Ngưỡng và chi phí lỗi",
+      "lesson": "c1-ml-metrics",
+      "anchor": "nguong",
+      "requires": [
+        "precision-recall",
+        "data-split"
+      ],
+      "summary": "Hạ ngưỡng tăng recall, giảm precision; chọn ngưỡng trên validation theo chi phí FP và FN."
+    },
+    {
+      "id": "roc-auc",
+      "name": "ROC-AUC và PR-AUC",
+      "lesson": "c1-ml-metrics",
+      "anchor": "roc-auc",
+      "requires": [
+        "threshold"
+      ],
+      "summary": "AUC là xác suất positive được chấm điểm cao hơn negative; không phụ thuộc ngưỡng."
+    },
+    {
+      "id": "multiclass-metrics",
+      "name": "Macro, micro, weighted F1",
+      "lesson": "c1-ml-metrics",
+      "anchor": "nhieu-lop",
+      "requires": [
+        "precision-recall"
+      ],
+      "summary": "Macro coi mọi lớp như nhau; micro F1 bằng accuracy khi mỗi mẫu có một nhãn."
+    },
+    {
+      "id": "regression-metrics",
+      "name": "MAE, RMSE, R²",
+      "lesson": "c1-ml-metrics",
+      "anchor": "hoi-quy",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "RMSE phạt nặng sai số lớn và luôn ≥ MAE; R² có thể âm."
+    },
+    {
+      "id": "metric-choice",
+      "name": "Chọn metric theo bài toán",
+      "lesson": "c1-ml-metrics",
+      "anchor": "chon-metric",
+      "requires": [
+        "accuracy-paradox",
+        "threshold",
+        "regression-metrics",
+        "multiclass-metrics"
+      ],
+      "summary": "Chọn metric theo chi phí của từng loại lỗi và nối với metric kinh doanh."
+    }
+  ]
+}

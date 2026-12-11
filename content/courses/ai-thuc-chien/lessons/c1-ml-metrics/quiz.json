@@ -1,0 +1,602 @@
+{
+ "schema_version": 1,
+ "lesson": "c1-ml-metrics",
+ "title": "Quiz C1 — Machine Learning & Metrics",
+ "questions": [
+  {
+   "id": "q01",
+   "type": "single",
+   "level": "dễ",
+   "concept": "ml-task-types",
+   "prompt": "Một chuỗi cửa hàng muốn dự đoán **số đơn hàng ngày mai** của từng cửa hàng. Đây là loại bài toán gì?",
+   "options": [
+    {
+     "text": "Regression (hồi quy)",
+     "correct": true,
+     "why": "Đầu ra là một con số liên tục (số đơn hàng), nên là hồi quy."
+    },
+    {
+     "text": "Classification (phân loại)",
+     "correct": false,
+     "why": "Phân loại khi đầu ra là một nhóm, ví dụ \"ngày mai đông/vắng\". Ở đây cần con số cụ thể."
+    },
+    {
+     "text": "Clustering (phân cụm)",
+     "correct": false,
+     "why": "Phân cụm không có nhãn mục tiêu. Ở đây có nhãn rõ ràng: số đơn hàng thực tế."
+    },
+    {
+     "text": "Reinforcement learning",
+     "correct": false,
+     "why": "Không có tác tử hành động rồi nhận phần thưởng; chỉ là dự đoán một giá trị từ dữ liệu lịch sử."
+    }
+   ],
+   "explanation": "Nhìn vào **đầu ra**: con số liên tục → regression; một nhóm → classification."
+  },
+  {
+   "id": "q02",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "ml-task-types",
+   "prompt": "Giai đoạn pretraining của GPT học bằng cách đoán **token tiếp theo** trên văn bản thô, không cần người gán nhãn. Cách học này gọi là gì?",
+   "options": [
+    {
+     "text": "Self-supervised learning",
+     "correct": true,
+     "why": "Nhãn (token tiếp theo) được tạo ra từ chính dữ liệu, không cần người gán nhãn."
+    },
+    {
+     "text": "Unsupervised learning thuần tuý, vì không có nhãn",
+     "correct": false,
+     "why": "Vẫn có một tín hiệu giám sát rõ ràng là token tiếp theo; chỉ là tín hiệu đó tự sinh từ dữ liệu."
+    },
+    {
+     "text": "Reinforcement learning",
+     "correct": false,
+     "why": "RL (ví dụ RLHF) đến ở giai đoạn sau, dùng phần thưởng, không phải pretraining."
+    },
+    {
+     "text": "Semi-supervised learning",
+     "correct": false,
+     "why": "Semi-supervised trộn một ít dữ liệu có nhãn do người gán với nhiều dữ liệu không nhãn. Pretraining không dùng nhãn do người gán."
+    }
+   ],
+   "explanation": "Self-supervised: tự tạo bài toán có nhãn từ dữ liệu (đoán token tiếp theo, đoán từ bị che)."
+  },
+  {
+   "id": "q03",
+   "type": "multi",
+   "level": "trung bình",
+   "concept": "data-leakage",
+   "prompt": "Tình huống nào **gây rò rỉ dữ liệu**? (chọn tất cả)",
+   "options": [
+    {
+     "text": "Fit `StandardScaler` trên toàn bộ dữ liệu rồi mới chia train/test",
+     "correct": true,
+     "why": "Trung bình và độ lệch chuẩn đã \"nhìn\" cả tập test."
+    },
+    {
+     "text": "Dùng SMOTE nhân bản mẫu hiếm rồi mới chia train/test",
+     "correct": true,
+     "why": "Mẫu tổng hợp sinh từ cùng một điểm có thể rơi vào cả train và test."
+    },
+    {
+     "text": "Dự đoán khách rời bỏ tháng sau, có dùng cột \"ngày hủy dịch vụ\"",
+     "correct": true,
+     "why": "Đây là target leakage: thông tin này chỉ có sau khi khách đã rời bỏ."
+    },
+    {
+     "text": "Chia dữ liệu trước, fit scaler trên train rồi dùng chính scaler đó để transform test",
+     "correct": false,
+     "why": "Đây là cách làm đúng: test chỉ được biến đổi, không đóng góp vào việc fit."
+    }
+   ],
+   "explanation": "Nguyên tắc: chia dữ liệu **trước**, chỉ fit mọi bước tiền xử lý trên train, và chỉ dùng thông tin có sẵn tại thời điểm dự đoán."
+  },
+  {
+   "id": "q04",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "data-split",
+   "prompt": "Có dữ liệu doanh số theo ngày trong 2 năm. Cách chia train/test nào đúng?",
+   "options": [
+    {
+     "text": "Train trên các ngày trước một mốc thời gian, test trên các ngày sau mốc đó",
+     "correct": true,
+     "why": "Mô phỏng đúng tình huống thật: dùng quá khứ để dự báo tương lai."
+    },
+    {
+     "text": "Xáo trộn ngẫu nhiên các ngày rồi chia 80/20",
+     "correct": false,
+     "why": "Mô hình sẽ thấy cả ngày sau để đoán ngày trước: rò rỉ tương lai, kết quả đẹp giả."
+    },
+    {
+     "text": "Dùng k-fold thường với các fold chọn ngẫu nhiên",
+     "correct": false,
+     "why": "K-fold ngẫu nhiên cũng trộn tương lai vào train. Với chuỗi thời gian dùng time-series split."
+    },
+    {
+     "text": "Lấy các ngày cuối tuần làm test, ngày thường làm train",
+     "correct": false,
+     "why": "Hai tập có phân phối khác nhau và vẫn trộn thời gian; không phản ánh việc dự báo tương lai."
+    }
+   ],
+   "explanation": "Chuỗi thời gian luôn chia theo thời gian (backtesting): train quá khứ, kiểm tra tương lai."
+  },
+  {
+   "id": "q05",
+   "type": "single",
+   "level": "dễ",
+   "concept": "bias-variance",
+   "prompt": "Mô hình đạt accuracy 99% trên train nhưng chỉ 71% trên validation. Hướng xử lý nào **phù hợp nhất**?",
+   "options": [
+    {
+     "text": "Thêm dữ liệu, tăng regularization hoặc dùng early stopping",
+     "correct": true,
+     "why": "Đây là overfitting; các cách này giảm variance."
+    },
+    {
+     "text": "Dùng mô hình lớn hơn và train lâu hơn",
+     "correct": false,
+     "why": "Sẽ làm overfitting nặng hơn. Đây là cách chữa underfitting."
+    },
+    {
+     "text": "Giảm regularization",
+     "correct": false,
+     "why": "Giảm regularization cho mô hình thêm tự do để học thuộc, càng overfit."
+    },
+    {
+     "text": "Báo cáo 99% vì đó là con số cao nhất",
+     "correct": false,
+     "why": "Kết quả trên train không phản ánh khả năng tổng quát hoá."
+    }
+   ],
+   "explanation": "Khoảng cách lớn giữa train và validation là dấu hiệu **overfitting** (variance cao)."
+  },
+  {
+   "id": "q06",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "regularization",
+   "prompt": "Muốn mô hình tuyến tính **tự loại bớt** các đặc trưng không quan trọng (nhiều trọng số bằng đúng 0), nên dùng gì?",
+   "options": [
+    {
+     "text": "L1 regularization (Lasso)",
+     "correct": true,
+     "why": "Khoản phạt $|w|$ có xu hướng đẩy nhiều trọng số về đúng 0."
+    },
+    {
+     "text": "L2 regularization (Ridge)",
+     "correct": false,
+     "why": "L2 làm trọng số nhỏ lại đều đều nhưng hiếm khi bằng đúng 0."
+    },
+    {
+     "text": "Tăng learning rate",
+     "correct": false,
+     "why": "Learning rate ảnh hưởng tốc độ và ổn định khi tối ưu, không tạo ra trọng số bằng 0."
+    },
+    {
+     "text": "Dropout",
+     "correct": false,
+     "why": "Dropout tắt ngẫu nhiên neuron khi train mạng nơ-ron; không làm trọng số bằng 0 vĩnh viễn."
+    }
+   ],
+   "explanation": "L1 tạo **sparsity** nên còn dùng để chọn đặc trưng; L2 giữ mọi trọng số nhỏ."
+  },
+  {
+   "id": "q07",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "ensemble",
+   "prompt": "Phát biểu nào **đúng** về bagging và boosting?",
+   "options": [
+    {
+     "text": "Random Forest dùng bagging, chủ yếu giảm variance; boosting train tuần tự để sửa lỗi của mô hình trước",
+     "correct": true,
+     "why": "Đúng bản chất của hai họ phương pháp."
+    },
+    {
+     "text": "Boosting train các mô hình song song và độc lập",
+     "correct": false,
+     "why": "Boosting tuần tự: mô hình sau phụ thuộc lỗi của mô hình trước."
+    },
+    {
+     "text": "Bagging chủ yếu để giảm bias của mô hình đơn giản",
+     "correct": false,
+     "why": "Bagging trung bình nhiều mô hình nên chủ yếu giảm variance."
+    },
+    {
+     "text": "XGBoost là một dạng bagging",
+     "correct": false,
+     "why": "XGBoost là gradient boosting."
+    }
+   ],
+   "explanation": "Bagging: song song, giảm variance (Random Forest). Boosting: tuần tự, giảm bias (AdaBoost, XGBoost, LightGBM)."
+  },
+  {
+   "id": "q08",
+   "type": "numeric",
+   "level": "dễ",
+   "concept": "precision-recall",
+   "prompt": "Một mô hình phát hiện bệnh có $TP = 30$, $FP = 10$, $FN = 20$, $TN = 40$. Tính **precision** (số thập phân, ví dụ 0.5).",
+   "answer": 0.75,
+   "tolerance": 0.001,
+   "explanation": "$P = TP/(TP+FP) = 30/40 = 0.75$.",
+   "hint": "Mẫu số là số lần mô hình *báo* có bệnh."
+  },
+  {
+   "id": "q09",
+   "type": "numeric",
+   "level": "dễ",
+   "concept": "precision-recall",
+   "prompt": "Một mô hình phát hiện bệnh có $TP = 30$, $FP = 10$, $FN = 20$, $TN = 40$. Tính **recall**.",
+   "answer": 0.6,
+   "tolerance": 0.001,
+   "explanation": "$R = TP/(TP+FN) = 30/50 = 0.6$.",
+   "hint": "Mẫu số là số người *thật sự* có bệnh."
+  },
+  {
+   "id": "q10",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "precision-recall",
+   "prompt": "Một mô hình phát hiện bệnh có $TP = 30$, $FP = 10$, $FN = 20$, $TN = 40$. Tính **F1** (làm tròn 3 chữ số).",
+   "answer": 0.667,
+   "tolerance": 0.002,
+   "explanation": "$F_1 = 2TP/(2TP + FP + FN) = 60/90 \\approx 0.667$. Kiểm tra lại: $2 \\cdot 0.75 \\cdot 0.6 / 1.35 \\approx 0.667$."
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "level": "dễ",
+   "concept": "precision-recall",
+   "prompt": "Câu nào mô tả đúng **recall**?",
+   "options": [
+    {
+     "text": "Trong những mẫu thật sự positive, mô hình bắt được bao nhiêu phần trăm",
+     "correct": true,
+     "why": "Recall $= TP/(TP+FN)$, mẫu số là hàng thực tế positive."
+    },
+    {
+     "text": "Trong những mẫu mô hình báo positive, bao nhiêu phần trăm đúng",
+     "correct": false,
+     "why": "Đó là precision."
+    },
+    {
+     "text": "Tỉ lệ dự đoán đúng trên toàn bộ dữ liệu",
+     "correct": false,
+     "why": "Đó là accuracy."
+    },
+    {
+     "text": "Trong những mẫu thật sự negative, mô hình nhận đúng bao nhiêu",
+     "correct": false,
+     "why": "Đó là specificity."
+    }
+   ],
+   "explanation": "Precision nhìn **cột dự đoán**, recall nhìn **hàng thực tế**."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "accuracy-paradox",
+   "prompt": "Có 1.000 giao dịch, 10 giao dịch gian lận. Mô hình luôn trả lời \"bình thường\". Kết luận nào đúng?",
+   "options": [
+    {
+     "text": "Accuracy 99% nhưng recall của lớp gian lận bằng 0",
+     "correct": true,
+     "why": "990 giao dịch đúng / 1.000, nhưng không bắt được giao dịch gian lận nào."
+    },
+    {
+     "text": "Accuracy 99% nên mô hình đủ tốt để triển khai",
+     "correct": false,
+     "why": "Mô hình vô dụng với đúng mục tiêu là bắt gian lận."
+    },
+    {
+     "text": "Precision của lớp gian lận bằng 99%",
+     "correct": false,
+     "why": "Mô hình không báo gian lận lần nào nên precision không xác định (quy ước 0)."
+    },
+    {
+     "text": "Accuracy bằng 1%",
+     "correct": false,
+     "why": "Mô hình đúng với 990 giao dịch bình thường, nên accuracy là 99%."
+    }
+   ],
+   "explanation": "Dữ liệu mất cân bằng làm accuracy cao giả. Hãy nhìn recall, precision, F1 hoặc PR-AUC của lớp hiếm."
+  },
+  {
+   "id": "q13",
+   "type": "numeric",
+   "level": "khó",
+   "concept": "accuracy-paradox",
+   "prompt": "Một hệ thống chống gian lận có recall 95% và specificity 90%. Tỉ lệ giao dịch gian lận thật là 2%. Khi hệ thống **gắn cờ** một giao dịch, xác suất giao dịch đó thật sự gian lận là bao nhiêu? (số thập phân, làm tròn 2 chữ số)",
+   "answer": 0.16,
+   "tolerance": 0.01,
+   "explanation": "Theo (8): $P = \\dfrac{0.95 \\cdot 0.02}{0.95 \\cdot 0.02 + 0.10 \\cdot 0.98} = \\dfrac{0.019}{0.117} \\approx 0.16$. Cứ khoảng 6 lần gắn cờ mới có 1 lần đúng, dù recall và specificity đều cao.",
+   "hint": "Tưởng tượng 10.000 giao dịch: bao nhiêu gian lận bị gắn cờ, bao nhiêu giao dịch thường bị gắn cờ nhầm?"
+  },
+  {
+   "id": "q14",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "threshold",
+   "prompt": "Hạ ngưỡng quyết định từ 0.5 xuống 0.3 (dự đoán positive khi $s \\ge t$). Điều gì **chắc chắn** xảy ra?",
+   "options": [
+    {
+     "text": "Recall không giảm",
+     "correct": true,
+     "why": "Mọi mẫu đã được báo positive ở ngưỡng 0.5 vẫn được báo positive ở 0.3, nên TP không giảm."
+    },
+    {
+     "text": "Precision chắc chắn giảm",
+     "correct": false,
+     "why": "Precision thường giảm nhưng không bắt buộc: nếu các mẫu mới thêm vào toàn là positive thì precision có thể tăng."
+    },
+    {
+     "text": "Accuracy chắc chắn tăng",
+     "correct": false,
+     "why": "Accuracy có thể tăng hoặc giảm tuỳ số FP mới phát sinh."
+    },
+    {
+     "text": "Số FP giảm",
+     "correct": false,
+     "why": "Hạ ngưỡng chỉ làm số dự đoán positive tăng hoặc giữ nguyên, nên FP không giảm."
+    }
+   ],
+   "explanation": "Hạ ngưỡng: báo positive nhiều hơn → TP và FP không giảm → recall không giảm; precision *thường* giảm."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "threshold",
+   "prompt": "Hệ thống tự động **khoá tài khoản** khi nghi gian lận. Khoá nhầm khách thật gây thiệt hại lớn hơn nhiều so với để lọt một ca. Nên điều chỉnh ngưỡng thế nào?",
+   "options": [
+    {
+     "text": "Tăng ngưỡng, chọn ngưỡng tối ưu chi phí trên tập validation",
+     "correct": true,
+     "why": "FP đắt nên cần báo ít hơn nhưng chắc hơn; chọn theo công thức chi phí (9) trên validation."
+    },
+    {
+     "text": "Giảm ngưỡng để bắt hết gian lận",
+     "correct": false,
+     "why": "Sẽ khoá nhầm nhiều khách thật hơn, đúng loại lỗi đắt nhất."
+    },
+    {
+     "text": "Giữ 0.5 vì đó là ngưỡng chuẩn",
+     "correct": false,
+     "why": "0.5 chỉ là mặc định, không gắn với chi phí lỗi của bài toán."
+    },
+    {
+     "text": "Chọn ngưỡng cho accuracy cao nhất trên tập test",
+     "correct": false,
+     "why": "Không chọn bất cứ thứ gì trên tập test, và accuracy không phản ánh chi phí lỗi."
+    }
+   ],
+   "explanation": "Ngưỡng tốt nhất phụ thuộc chi phí FP và FN. FP đắt → tăng ngưỡng. Luôn chọn trên validation."
+  },
+  {
+   "id": "q16",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "roc-auc",
+   "prompt": "Ba mẫu positive có điểm 0.9, 0.6, 0.4; hai mẫu negative có điểm 0.7, 0.3. Tính **ROC-AUC** (làm tròn 3 chữ số).",
+   "answer": 0.667,
+   "tolerance": 0.002,
+   "explanation": "Có $3 \\times 2 = 6$ cặp. Positive cao hơn negative ở: (0.9, 0.7), (0.9, 0.3), (0.6, 0.3), (0.4, 0.3) = 4 cặp. AUC $= 4/6 \\approx 0.667$.",
+   "hint": "AUC là tỉ lệ cặp (positive, negative) mà positive được chấm điểm cao hơn."
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "level": "khó",
+   "concept": "roc-auc",
+   "prompt": "Bài toán phát hiện lỗi sản phẩm có tỉ lệ lỗi 0.1%. Mô hình có ROC-AUC = 0.98 nhưng khi triển khai, phần lớn cảnh báo là báo nhầm. Giải thích nào hợp lý nhất?",
+   "options": [
+    {
+     "text": "FPR chia cho số mẫu negative rất lớn nên nhỏ, trong khi số FP tuyệt đối vẫn lấn át TP; nên xem PR-AUC và precision",
+     "correct": true,
+     "why": "Với lớp rất hiếm, ROC-AUC có thể cao trong khi precision thấp. PR-AUC phản ánh điều này rõ hơn."
+    },
+    {
+     "text": "ROC-AUC = 0.98 chứng tỏ mô hình bị overfitting",
+     "correct": false,
+     "why": "AUC cao không phải dấu hiệu overfitting; cần so train và validation để kết luận."
+    },
+    {
+     "text": "ROC-AUC phụ thuộc ngưỡng, nên chọn sai ngưỡng làm AUC sai",
+     "correct": false,
+     "why": "ROC-AUC không phụ thuộc ngưỡng; nó tổng hợp mọi ngưỡng."
+    },
+    {
+     "text": "AUC cao nghĩa là precision cũng phải cao, nên chắc chắn code bị lỗi",
+     "correct": false,
+     "why": "Không có quan hệ đó khi lớp positive rất hiếm."
+    }
+   ],
+   "explanation": "ROC-AUC đo khả năng xếp hạng và không nhạy với tỉ lệ nền. Lớp rất hiếm → xem thêm PR-AUC, precision tại ngưỡng sử dụng."
+  },
+  {
+   "id": "q18",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "multiclass-metrics",
+   "prompt": "Bài toán phân loại 5 lớp, mỗi mẫu có **đúng một** nhãn. Micro F1 bằng đại lượng nào?",
+   "options": [
+    {
+     "text": "Accuracy",
+     "correct": true,
+     "why": "Mỗi lỗi vừa là một FP của lớp này vừa là một FN của lớp kia, nên micro precision = micro recall = accuracy."
+    },
+    {
+     "text": "Macro F1",
+     "correct": false,
+     "why": "Macro F1 lấy trung bình đều F1 các lớp, thường khác micro F1 khi dữ liệu mất cân bằng."
+    },
+    {
+     "text": "Weighted F1",
+     "correct": false,
+     "why": "Weighted F1 trung bình F1 từng lớp theo số mẫu; nói chung khác accuracy."
+    },
+    {
+     "text": "Không bằng đại lượng nào khác",
+     "correct": false,
+     "why": "Với bài toán một nhãn, micro F1 luôn bằng accuracy."
+    }
+   ],
+   "explanation": "Micro F1 = accuracy chỉ đúng với bài toán **một nhãn**; với multi-label thì không."
+  },
+  {
+   "id": "q19",
+   "type": "multi",
+   "level": "khó",
+   "concept": "multiclass-metrics",
+   "prompt": "Phát biểu nào **đúng** về macro F1 và weighted F1? (chọn tất cả)",
+   "options": [
+    {
+     "text": "Macro F1 coi lớp 10 mẫu quan trọng ngang lớp 10.000 mẫu",
+     "correct": true,
+     "why": "Macro lấy trung bình cộng đều các lớp."
+    },
+    {
+     "text": "Khi lớp hiếm bị dự đoán kém, macro F1 thường thấp hơn weighted F1",
+     "correct": true,
+     "why": "Lớp hiếm có trọng số nhỏ trong weighted nhưng bằng các lớp khác trong macro."
+    },
+    {
+     "text": "Weighted F1 luôn bằng accuracy",
+     "correct": false,
+     "why": "Weighted F1 là trung bình F1 theo số mẫu, không phải accuracy."
+    },
+    {
+     "text": "Hai cách cho cùng kết quả khi các lớp có số mẫu bằng nhau",
+     "correct": true,
+     "why": "Trọng số bằng nhau thì trung bình có trọng số chính là trung bình cộng."
+    }
+   ],
+   "explanation": "Ví dụ trong bài: macro F1 ≈ 0.757, weighted F1 ≈ 0.789 vì lớp B (F1 thấp) chỉ có 10 mẫu trên 40."
+  },
+  {
+   "id": "q20",
+   "type": "numeric",
+   "level": "dễ",
+   "concept": "regression-metrics",
+   "prompt": "Giá trị thật $y = (10, 20, 30)$, dự đoán $\\hat y = (12, 18, 33)$. Tính **MAE** (làm tròn 2 chữ số).",
+   "answer": 2.33,
+   "tolerance": 0.01,
+   "explanation": "Sai số tuyệt đối $(2, 2, 3)$, MAE $= 7/3 \\approx 2.33$."
+  },
+  {
+   "id": "q21",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "regression-metrics",
+   "prompt": "Giá trị thật $y = (10, 20, 30)$, dự đoán $\\hat y = (12, 18, 33)$. Tính **RMSE** (làm tròn 2 chữ số).",
+   "answer": 2.38,
+   "tolerance": 0.01,
+   "explanation": "MSE $= (4 + 4 + 9)/3 = 17/3$, RMSE $= \\sqrt{17/3} \\approx 2.38$. RMSE $\\ge$ MAE như mọi khi."
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "regression-metrics",
+   "prompt": "Mô hình hồi quy có $R^2 = -0.3$ trên tập test. Điều này nghĩa là gì?",
+   "options": [
+    {
+     "text": "Mô hình còn tệ hơn việc luôn đoán bằng giá trị trung bình",
+     "correct": true,
+     "why": "Theo (13), $R^2 < 0$ khi tổng bình phương sai số lớn hơn tổng bình phương quanh trung bình."
+    },
+    {
+     "text": "Không thể xảy ra, chắc chắn tính sai",
+     "correct": false,
+     "why": "$R^2$ có thể âm trên dữ liệu mới."
+    },
+    {
+     "text": "Mô hình giải thích được 30% phương sai theo chiều ngược lại",
+     "correct": false,
+     "why": "$R^2$ không có cách hiểu \"ngược chiều\"; âm đơn giản là tệ hơn đường cơ sở."
+    },
+    {
+     "text": "Mô hình đang underfit nhẹ nhưng vẫn tốt hơn đoán trung bình",
+     "correct": false,
+     "why": "Muốn tốt hơn đoán trung bình thì $R^2$ phải dương."
+    }
+   ],
+   "explanation": "$R^2$ so mô hình với đường cơ sở \"luôn đoán trung bình\". Âm nghĩa là thua đường cơ sở."
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "metric-choice",
+   "prompt": "Hệ thống **tự động chuyển** email vào thư mục spam, người dùng hiếm khi kiểm tra thư mục đó. Metric nào nên ưu tiên?",
+   "options": [
+    {
+     "text": "Precision của lớp spam",
+     "correct": true,
+     "why": "Chuyển nhầm thư quan trọng vào spam (FP) rất đắt; precision kiểm soát loại lỗi này."
+    },
+    {
+     "text": "Recall của lớp spam",
+     "correct": false,
+     "why": "Recall cao nhưng precision thấp nghĩa là nhiều thư thật bị chặn nhầm."
+    },
+    {
+     "text": "Accuracy",
+     "correct": false,
+     "why": "Accuracy bị lớp đông chi phối và không nói gì về loại lỗi đắt."
+    },
+    {
+     "text": "RMSE",
+     "correct": false,
+     "why": "RMSE dành cho hồi quy."
+    }
+   ],
+   "explanation": "Chọn metric theo loại lỗi đắt nhất: chặn nhầm (FP) đắt → precision."
+  },
+  {
+   "id": "q24",
+   "type": "single",
+   "level": "khó",
+   "concept": "metric-choice",
+   "prompt": "Dự báo doanh số tuần cho 5.000 sản phẩm, nhiều sản phẩm có tuần bán 0 hoặc 1 cái. Báo cáo cho bộ phận kinh doanh nên dùng metric nào?",
+   "options": [
+    {
+     "text": "WAPE $= \\sum|y - \\hat y| / \\sum|y|$",
+     "correct": true,
+     "why": "Tính trên tổng nên không bị chia cho 0, và vẫn ra phần trăm dễ hiểu."
+    },
+    {
+     "text": "MAPE",
+     "correct": false,
+     "why": "MAPE chia cho từng $y_i$; tuần bán 0 cái làm MAPE không xác định, bán 1 cái làm MAPE phình to."
+    },
+    {
+     "text": "Accuracy",
+     "correct": false,
+     "why": "Đây là bài toán hồi quy, không có accuracy theo nghĩa phân loại."
+    },
+    {
+     "text": "ROC-AUC",
+     "correct": false,
+     "why": "ROC-AUC dành cho phân loại nhị phân."
+    }
+   ],
+   "explanation": "MAPE hỏng khi $y$ gần 0. WAPE (hoặc MAE theo đơn vị sản phẩm) phù hợp hơn cho dự báo nhiều sản phẩm."
+  },
+  {
+   "id": "q25",
+   "type": "numeric",
+   "level": "khó",
+   "concept": "threshold",
+   "prompt": "Ba mẫu positive có điểm 0.9, 0.7, 0.4; hai mẫu negative có điểm 0.8, 0.3. Chi phí một lần báo nhầm là 1, một lần bỏ sót là 4. Chỉ xét các ngưỡng là một trong các điểm số trên (dự đoán positive khi $s \\ge t$). Ngưỡng nào cho **tổng chi phí nhỏ nhất**?",
+   "answer": 0.4,
+   "tolerance": 0.001,
+   "explanation": "Theo (9): $t = 0.9$: FN 2 → 8; $t = 0.8$: FP 1, FN 2 → 9; $t = 0.7$: FP 1, FN 1 → 5; $t = 0.4$: FP 1 → **1**; $t = 0.3$: FP 2 → 2. Ngưỡng tốt nhất là 0.4.",
+   "hint": "Lập bảng FP, FN cho từng ngưỡng rồi tính $1 \\cdot FP + 4 \\cdot FN$."
+  }
+ ]
+}

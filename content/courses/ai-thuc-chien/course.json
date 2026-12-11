@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "ai-thuc-chien",
+  "title": "AI Thực Chiến",
+  "modules": [
+    {
+      "id": "C",
+      "title": "Phần C — Kiến thức AI & tư duy sản phẩm",
+      "lessons": [
+        {
+          "id": "c1-ml-metrics",
+          "code": "C1",
+          "title": "Machine Learning & Metrics",
+          "subtitle": "Chia dữ liệu, overfitting, confusion matrix, ngưỡng, ROC-AUC và metric hồi quy",
+          "path": "lessons/c1-ml-metrics",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/metrics.py",
+            "support": [
+              "tests/test_metrics.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "metrics",
+            "snippet": "m = load_student()   # file metrics.py của bạn\n\ny_true = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0]\ny_pred = [1, 0, 1, 0, 0, 1, 1, 0, 1, 0]\nprint(m.confusion_counts(y_true, y_pred))   # mong đợi: {'tp': 4, 'fp': 1, 'fn': 1, 'tn': 4}\nprint(m.f1(y_true, y_pred))                 # mong đợi: 0.8\n"
+          }
+        }
+      ]
+    }
+  ]
+}

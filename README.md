@@ -52,6 +52,7 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 ├── exam-admin.html                 # soạn bài kiểm tra, xem kết quả (Giáo viên)
 ├── js/config.js                    # URL + khoá publishable của Supabase (để trống = tắt đăng nhập)
 ├── js/examui.js                    # hiển thị câu hỏi, đồng hồ, CSV cho bài kiểm tra
+├── js/widgets.js                   # hình tương tác trong bài (confusion matrix, tỉ lệ nền, kéo ngưỡng + ROC)
 └── js/codelab.js, js/pyworker.js   # trình chạy Python (Pyodide) trong tab Project
 supabase/schema.sql                 # bảng, luật RLS, hàm gán vai trò, bài kiểm tra — dán vào SQL Editor
 supabase/tests/run_local.sh         # chạy test_policies.sql + test_exams.sql trên Postgres cục bộ
@@ -100,6 +101,8 @@ Trang chủ sẽ tự hiện khoá mới.
   ```
   `type` là `summary`, `slide`, `reading`, `video` hoặc `code`. Mục chưa có link thì để `"url": null`.
 
+- Hình tương tác: chèn `<div class="widget" data-widget="confusion"></div>` vào `lesson.md`. Có sẵn `confusion`, `baserate`, `threshold` (xem `site/js/widgets.js`).
+
 `validate_content.py` báo lỗi nếu ảnh trong `lesson.md` không tồn tại hoặc `requires` trỏ tới khái niệm không có.
 
 ### Định dạng câu hỏi (`quiz.json`)
@@ -135,10 +138,21 @@ Bài có mục `codelab` trong `course.json` sẽ có trình chạy Python ở t
 - `edit`: file học viên sửa. `support`: file chỉ đọc, chép kèm. Đường dẫn tính từ `project/`.
 - `packages`: gói Pyodide cần nạp. `tests`: thư mục chạy `unittest discover`.
 - `module`: tên module mà `load_student()` nạp. `snippet`: code mẫu cho ô thử nhanh.
+- Nút tải file ở tab Project mặc định là `edit` + `support`. Muốn liệt kê khác thì thêm `"downloads": [...]` vào bài (đường dẫn tính từ `project/`).
 
 Code của học viên chỉ lưu trong localStorage của trình duyệt. Kết quả test không được ghi điểm.
 
+## Project của bài C1 (Khoá AI Thực Chiến)
+
+```bash
+cd content/courses/ai-thuc-chien/lessons/c1-ml-metrics/project
+python3 -m unittest discover -s tests -v                          # chấm starter/ (chưa làm: 1/26)
+METRICS_IMPL=solution python3 -m unittest discover -s tests -v    # lời giải mẫu: 26/26
+```
+
 ## Nguồn nội dung
+
+Khoá **AI Thực Chiến** là tài liệu ôn tập tự soạn, tổng hợp từ tài liệu ôn riêng và các sổ tay ôn thi do cộng đồng chia sẻ. Đây **không phải** tài liệu chính thức của kỳ thi. Câu hỏi được viết mới, không chép từ ngân hàng đề; mọi con số trong bài và quiz đã được tính lại bằng code.
 
 Bài M06W02 được biên soạn lại từ tài liệu AIO2026:
 

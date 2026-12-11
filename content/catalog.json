@@ -7,6 +7,12 @@
       "title": "Khoá AI",
       "subtitle": "AIO 2026 — All-in-One: Machine Learning & Deep Learning",
       "path": "courses/ai"
+    },
+    {
+      "id": "ai-thuc-chien",
+      "title": "AI Thực Chiến",
+      "subtitle": "Ôn bài qua tình huống thực tế",
+      "path": "courses/ai-thuc-chien"
     }
   ]
 }

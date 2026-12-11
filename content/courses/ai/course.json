@@ -34,6 +34,11 @@
               "url": null
             }
           ],
+          "downloads": [
+            "starter/optimizers.py",
+            "tests/test_optimizers.py",
+            "experiments.py"
+          ],
           "codelab": {
             "edit": "starter/optimizers.py",
             "support": [
