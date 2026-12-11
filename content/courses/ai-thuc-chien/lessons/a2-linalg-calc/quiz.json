@@ -1,0 +1,377 @@
+{
+  "schema_version": 1,
+  "lesson": "a2-linalg-calc",
+  "title": "Đại số tuyến tính & giải tích cho AI",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "dot-cosine",
+      "prompt": "Tính cosine giữa $\\mathbf{u} = (3, 4)$ và $\\mathbf{v} = (4, 3)$.",
+      "answer": 0.96,
+      "tolerance": 0.001,
+      "explanation": "$\\mathbf{u}\\cdot\\mathbf{v} = 24$, $\\lVert\\mathbf{u}\\rVert = \\lVert\\mathbf{v}\\rVert = 5$ → $24/25 = 0{,}96$."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "dễ",
+      "concept": "dot-cosine",
+      "prompt": "Hai embedding có cosine bằng 0. Điều này nghĩa là gì?",
+      "options": [
+        {
+          "text": "Hai vector vuông góc: theo độ đo này, chúng không liên quan",
+          "correct": true,
+          "why": "cos = 0 ⟺ vuông góc."
+        },
+        {
+          "text": "Hai vector giống hệt nhau",
+          "correct": false,
+          "why": "Giống hệt thì cos = 1."
+        },
+        {
+          "text": "Hai vector ngược nghĩa hoàn toàn",
+          "correct": false,
+          "why": "Ngược hướng thì cos = −1."
+        },
+        {
+          "text": "Một trong hai vector bằng 0",
+          "correct": false,
+          "why": "Vector 0 thì cosine không xác định."
+        }
+      ],
+      "explanation": "Cosine ∈ [−1, 1]: 1 cùng hướng, 0 vuông góc, −1 ngược hướng."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "dot-cosine",
+      "prompt": "Mọi embedding trong kho đã được chuẩn hoá về độ dài 1. Xếp hạng tài liệu theo tích vô hướng so với theo cosine thì:",
+      "options": [
+        {
+          "text": "Cho cùng thứ tự, vì khi đó tích vô hướng bằng cosine",
+          "correct": true,
+          "why": "Chia cho tích độ dài bằng 1 không đổi gì."
+        },
+        {
+          "text": "Khác nhau hoàn toàn",
+          "correct": false,
+          "why": "Chỉ khác khi các vector có độ dài khác nhau."
+        },
+        {
+          "text": "Tích vô hướng ưu tiên tài liệu dài hơn",
+          "correct": false,
+          "why": "Đúng khi chưa chuẩn hoá; ở đây mọi độ dài đã bằng 1."
+        },
+        {
+          "text": "Không so sánh được",
+          "correct": false,
+          "why": "So sánh được."
+        }
+      ],
+      "explanation": "Đó là lý do hệ thống vector thường chuẩn hoá trước rồi dùng tích vô hướng."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "matmul",
+      "prompt": "$A$ có shape $(32, 512)$, $W$ có shape $(512, 1024)$. Kết quả $AW$ có shape gì?",
+      "options": [
+        {
+          "text": "$(32, 1024)$",
+          "correct": true,
+          "why": "$(M \\times K)(K \\times N) = M \\times N$."
+        },
+        {
+          "text": "$(512, 512)$",
+          "correct": false,
+          "why": "Chiều chung 512 bị \"triệt tiêu\"."
+        },
+        {
+          "text": "$(1024, 32)$",
+          "correct": false,
+          "why": "Thứ tự là hàng của A, cột của W."
+        },
+        {
+          "text": "Không nhân được",
+          "correct": false,
+          "why": "Số cột của A bằng số hàng của W."
+        }
+      ],
+      "explanation": "Chiều ở giữa phải khớp và biến mất trong kết quả."
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "matmul",
+      "prompt": "Lớp `nn.Linear(512, 1024)` (có bias) có bao nhiêu tham số?",
+      "answer": 525312,
+      "tolerance": 0,
+      "explanation": "$512 \\times 1024 + 1024 = 525\\,312$."
+    },
+    {
+      "id": "q06",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "matmul",
+      "prompt": "Cũng lớp `Linear(512, 1024)` đó, xử lý một batch 16 mẫu cần bao nhiêu **phép nhân** (bỏ qua bias)?",
+      "answer": 8388608,
+      "tolerance": 0,
+      "explanation": "$B \\times D_{in} \\times D_{out} = 16 \\times 512 \\times 1024 = 8\\,388\\,608$."
+    },
+    {
+      "id": "q07",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "determinant",
+      "prompt": "Tính định thức của $\\begin{pmatrix} 3 & 1 \\\\ 2 & 4 \\end{pmatrix}$.",
+      "answer": 10,
+      "tolerance": 0.001,
+      "explanation": "$3 \\cdot 4 - 1 \\cdot 2 = 10$."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "determinant",
+      "prompt": "Ma trận $A$ cấp 3 có $\\det A = 5$. Tính $\\det(2A)$.",
+      "answer": 40,
+      "tolerance": 0.001,
+      "explanation": "$\\det(2A) = 2^3 \\det A = 8 \\cdot 5 = 40$. Bẫy: không phải $2 \\cdot 5$."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "determinant",
+      "prompt": "Với giá trị nào của $k$ thì $\\begin{pmatrix} k & 6 \\\\ 2 & 4 \\end{pmatrix}$ **không** khả nghịch?",
+      "answer": 3,
+      "tolerance": 0.001,
+      "explanation": "$4k - 12 = 0 \\Rightarrow k = 3$."
+    },
+    {
+      "id": "q10",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "determinant",
+      "prompt": "Gói A gồm 2 giờ GPU và 1 GB lưu trữ giá 80 nghìn; gói B gồm 1 giờ GPU và 3 GB lưu trữ giá 90 nghìn. Giá 1 giờ GPU là bao nhiêu **nghìn đồng**?",
+      "answer": 30,
+      "tolerance": 0.001,
+      "explanation": "$2x + y = 80$, $x + 3y = 90$ → $x = 30$, $y = 20$."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "eigen-pca",
+      "prompt": "Ma trận $\\begin{pmatrix} 6 & 2 \\\\ 2 & 3 \\end{pmatrix}$ có hai trị riêng là:",
+      "options": [
+        {
+          "text": "7 và 2",
+          "correct": true,
+          "why": "Vết 9 = 7 + 2; định thức 14 = 7 · 2."
+        },
+        {
+          "text": "6 và 3",
+          "correct": false,
+          "why": "Đó là các phần tử đường chéo, chỉ là trị riêng khi ma trận chéo."
+        },
+        {
+          "text": "9 và 14",
+          "correct": false,
+          "why": "Đó là vết và định thức."
+        },
+        {
+          "text": "8 và 1",
+          "correct": false,
+          "why": "Tổng đúng là 9 nhưng tích 8 ≠ 14."
+        }
+      ],
+      "explanation": "Dùng tổng = vết, tích = định thức."
+    },
+    {
+      "id": "q12",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "eigen-pca",
+      "prompt": "PCA cho các trị riêng 6, 2, 1, 1. Cần ít nhất bao nhiêu thành phần để giữ **ít nhất 90%** phương sai?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "Tích luỹ: 60%, 80%, 90%, 100% → 3 thành phần."
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "eigen-pca",
+      "prompt": "Lớp có ma trận trọng số $4096 \\times 11008$. Áp dụng LoRA hạng $r = 16$. Số tham số cần huấn luyện là bao nhiêu?",
+      "answer": 241664,
+      "tolerance": 0,
+      "explanation": "$r(d + k) = 16 \\times (4096 + 11008) = 241\\,664$, so với $45\\,088\\,768$ tham số gốc (khoảng 0,54%)."
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "derivative",
+      "prompt": "Cho $f(x, y) = x^2 y + 3y$. Tính $\\partial f / \\partial y$ tại điểm $(2, 1)$.",
+      "answer": 7,
+      "tolerance": 0.001,
+      "explanation": "$\\partial f/\\partial y = x^2 + 3 = 4 + 3 = 7$."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "derivative",
+      "prompt": "Vì sao mạng sâu dùng nhiều lớp sigmoid dễ bị vanishing gradient?",
+      "options": [
+        {
+          "text": "Đạo hàm sigmoid tối đa chỉ 0,25, nhân qua nhiều lớp làm gradient rất nhỏ",
+          "correct": true,
+          "why": "Quy tắc chuỗi nhân các đạo hàm với nhau."
+        },
+        {
+          "text": "Sigmoid không khả vi",
+          "correct": false,
+          "why": "Sigmoid khả vi mọi nơi."
+        },
+        {
+          "text": "Sigmoid cho đầu ra âm",
+          "correct": false,
+          "why": "Đầu ra trong (0, 1)."
+        },
+        {
+          "text": "Sigmoid làm tăng learning rate",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Dùng ReLU, kết nối tắt, chuẩn hoá để giảm vấn đề."
+    },
+    {
+      "id": "q16",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "gradient-descent",
+      "prompt": "$L(w) = w^2$, bắt đầu $w_0 = 5$, learning rate $\\eta = 0{,}25$. Giá trị $w$ sau **2** bước gradient descent là bao nhiêu?",
+      "answer": 1.25,
+      "tolerance": 0.001,
+      "explanation": "$L' = 2w$; mỗi bước $w \\leftarrow w - 0{,}25 \\cdot 2w = 0{,}5w$: 5 → 2,5 → 1,25."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "gradient-descent",
+      "prompt": "Khi train, loss giảm vài bước rồi tăng vọt và thành `NaN`. Nguyên nhân hợp lý nhất và cách xử lý đầu tiên?",
+      "options": [
+        {
+          "text": "Learning rate quá lớn; giảm learning rate hoặc dùng gradient clipping",
+          "correct": true,
+          "why": "Bước nhảy quá xa làm phân kỳ."
+        },
+        {
+          "text": "Learning rate quá nhỏ; tăng learning rate",
+          "correct": false,
+          "why": "Quá nhỏ thì loss giảm chậm, không bùng nổ."
+        },
+        {
+          "text": "Dữ liệu quá nhiều; bớt dữ liệu",
+          "correct": false,
+          "why": "Không gây NaN."
+        },
+        {
+          "text": "Mô hình underfit; thêm lớp",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Với hàm bậc hai độ cong λ, cần η < 2/λ."
+    },
+    {
+      "id": "q18",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "softmax-ce",
+      "prompt": "Phát biểu nào **đúng** về temperature $T$ trong softmax? (chọn tất cả)",
+      "options": [
+        {
+          "text": "$T$ nhỏ làm phân phối nhọn hơn, đầu ra ổn định hơn",
+          "correct": true,
+          "why": "Chia logits cho số nhỏ làm khoảng cách lớn hơn."
+        },
+        {
+          "text": "$T$ lớn làm phân phối phẳng hơn, đầu ra đa dạng hơn",
+          "correct": true,
+          "why": "Logits bị co lại gần nhau."
+        },
+        {
+          "text": "Thay đổi $T$ làm đổi thứ tự các xác suất",
+          "correct": false,
+          "why": "Thứ tự không đổi vì chia cùng một số dương."
+        },
+        {
+          "text": "Cộng cùng một hằng số vào mọi logit không đổi kết quả softmax",
+          "correct": true,
+          "why": "Hằng số triệt tiêu ở tử và mẫu."
+        }
+      ],
+      "explanation": "Muốn trích xuất JSON ổn định thì dùng T thấp; muốn sáng tạo thì T cao hơn."
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "softmax-ce",
+      "prompt": "Logits là $(\\ln 5, \\ln 3, \\ln 2)$. Xác suất softmax của lớp đầu tiên là bao nhiêu?",
+      "answer": 0.5,
+      "tolerance": 0.001,
+      "explanation": "$e^{z} = (5, 3, 2)$, tổng 10 → $5/10 = 0{,}5$."
+    },
+    {
+      "id": "q20",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "softmax-ce",
+      "prompt": "Mô hình gán xác suất 0,25 cho lớp đúng. Cross-entropy (log tự nhiên) của mẫu này là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 1.386,
+      "tolerance": 0.002,
+      "explanation": "$-\\ln 0{,}25 = \\ln 4 \\approx 1{,}386$."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "linear-regression",
+      "prompt": "Trong hồi quy giá nhà, thêm cột \"diện tích (feet²)\" bên cạnh \"diện tích (m²)\" thì hệ số trở nên rất lớn và đổi dấu thất thường. Nguyên nhân?",
+      "options": [
+        {
+          "text": "Đa cộng tuyến: hai cột gần như tỉ lệ với nhau nên $X^TX$ gần suy biến",
+          "correct": true,
+          "why": "Có vô số cách chia hệ số giữa hai cột cho cùng một dự đoán."
+        },
+        {
+          "text": "Dữ liệu quá ít cột",
+          "correct": false,
+          "why": "Ngược lại, thêm cột thừa."
+        },
+        {
+          "text": "Learning rate quá lớn",
+          "correct": false,
+          "why": "Phương trình chuẩn không có learning rate."
+        },
+        {
+          "text": "Cần thêm nhiều cột đơn vị khác",
+          "correct": false,
+          "why": "Càng tệ hơn."
+        }
+      ],
+      "explanation": "Bỏ cột trùng thông tin hoặc dùng ridge."
+    }
+  ]
+}

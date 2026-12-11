@@ -18,6 +18,30 @@
           ],
           "status": "ready",
           "resources": []
+        },
+        {
+          "id": "a2-linalg-calc",
+          "code": "A2",
+          "title": "Đại số tuyến tính & giải tích cho AI",
+          "subtitle": "Cosine, nhân ma trận, định thức, trị riêng, PCA, LoRA, gradient descent, softmax và cross-entropy",
+          "path": "lessons/a2-linalg-calc",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
+        },
+        {
+          "id": "a3-prob-stats",
+          "code": "A3",
+          "title": "Xác suất & thống kê",
+          "subtitle": "Có điều kiện, Bayes với tỉ lệ nền, phân phối, phân vị, khoảng tin cậy, p-value và A/B test",
+          "path": "lessons/a3-prob-stats",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
         }
       ]
     },

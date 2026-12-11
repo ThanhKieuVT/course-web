@@ -1,0 +1,427 @@
+{
+  "schema_version": 1,
+  "lesson": "a3-prob-stats",
+  "title": "Xác suất & thống kê",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "conditional-prob",
+      "prompt": "Trong 1.000 người dùng: 400 dùng app (120 người mua hàng), 600 dùng web (90 người mua hàng). Tính $P(\\text{mua} \\mid \\text{web})$.",
+      "answer": 0.15,
+      "tolerance": 0.001,
+      "explanation": "Mẫu số là 600 người dùng web: 90/600 = 0,15."
+    },
+    {
+      "id": "q02",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "conditional-prob",
+      "prompt": "Trong 1.000 người dùng: 400 dùng app (120 người mua hàng), 600 dùng web (90 người mua hàng). Trong số người **đã mua hàng**, tỉ lệ dùng app là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.571,
+      "tolerance": 0.002,
+      "explanation": "Mẫu số là 210 người mua: 120/210 ≈ 0,571. Đây là $P(\\text{app} \\mid \\text{mua})$, khác $P(\\text{mua} \\mid \\text{app}) = 0{,}3$."
+    },
+    {
+      "id": "q03",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "conditional-prob",
+      "prompt": "Trong 150 lượt dùng thử, 75 người hoàn thành bước 1; 45 người hoàn thành cả bước 1 và bước 2. Xác suất hoàn thành bước 2 **biết rằng** đã hoàn thành bước 1?",
+      "answer": 0.6,
+      "tolerance": 0.001,
+      "explanation": "45/75 = 0,6. (45/150 = 0,3 là xác suất hoàn thành cả hai.)"
+    },
+    {
+      "id": "q04",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "bayes",
+      "prompt": "1% giao dịch là gian lận. Mô hình bắt được 90% giao dịch gian lận và gắn cờ nhầm 5% giao dịch hợp lệ. Một giao dịch bị gắn cờ: xác suất nó thật sự gian lận là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.154,
+      "tolerance": 0.002,
+      "explanation": "Trên 10.000 giao dịch: gian lận bị gắn cờ $100 \\times 0{,}9 = 90$; hợp lệ bị gắn cờ $9900 \\times 0{,}05 = 495$ → $90/585 \\approx 0{,}154$."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "bayes",
+      "prompt": "Theo kết quả câu trên, đội sản phẩm muốn **tự động khoá** mọi giao dịch bị gắn cờ. Góp ý hợp lý nhất?",
+      "options": [
+        {
+          "text": "Khoảng 85% giao dịch bị khoá là hợp lệ; nên xác minh thêm (OTP, người xem xét) thay vì khoá ngay",
+          "correct": true,
+          "why": "Precision chỉ khoảng 15%."
+        },
+        {
+          "text": "Đồng ý, vì mô hình bắt được 90% gian lận",
+          "correct": false,
+          "why": "Recall cao không có nghĩa là cảnh báo đáng tin."
+        },
+        {
+          "text": "Đồng ý, vì chỉ 5% giao dịch hợp lệ bị gắn cờ",
+          "correct": false,
+          "why": "5% của số rất lớn vẫn nhiều hơn số gian lận thật."
+        },
+        {
+          "text": "Tắt mô hình vì quá kém",
+          "correct": false,
+          "why": "Mô hình vẫn hữu ích như một bước sàng lọc."
+        }
+      ],
+      "explanation": "Tỉ lệ nền thấp: hành động sau cảnh báo phải tính tới tỉ lệ báo nhầm."
+    },
+    {
+      "id": "q06",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "independence",
+      "prompt": "Mỗi lần gọi API thành công với xác suất 0,2 (mạng rất kém), các lần độc lập. Gọi tối đa 4 lần, xác suất có **ít nhất một** lần thành công là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.59,
+      "tolerance": 0.002,
+      "explanation": "$1 - 0{,}8^4 = 1 - 0{,}4096 \\approx 0{,}590$."
+    },
+    {
+      "id": "q07",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "independence",
+      "prompt": "Agent có 8 bước, mỗi bước đúng với xác suất 0,98, độc lập. Xác suất cả chuỗi đúng là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.851,
+      "tolerance": 0.002,
+      "explanation": "$0{,}98^8 \\approx 0{,}851$."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "independence",
+      "prompt": "300 ảnh có 30 ảnh gán nhãn sai. Chọn ngẫu nhiên 2 ảnh. Xác suất **ít nhất một** ảnh gán nhãn đúng là bao nhiêu? Làm tròn 4 chữ số.",
+      "answer": 0.9903,
+      "tolerance": 0.0002,
+      "explanation": "$1 - \\binom{30}{2}/\\binom{300}{2} = 1 - 435/44\\,850 \\approx 0{,}9903$."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "expectation",
+      "prompt": "Số ticket lỗi mỗi giờ $X$ nhận 0, 1, 2, 3 với xác suất 0,4; 0,3; 0,2; 0,1. Tính $\\operatorname{Var}(3X + 5)$.",
+      "answer": 9,
+      "tolerance": 0.001,
+      "explanation": "$E[X] = 1$; $\\operatorname{Var}(X) = 0{,}4 \\cdot 1 + 0 + 0{,}2 \\cdot 1 + 0{,}1 \\cdot 4 = 1$; $\\operatorname{Var}(3X + 5) = 9 \\cdot 1 = 9$."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "expectation",
+      "prompt": "Thời gian xử lý hai bước độc lập có độ lệch chuẩn 3 ms và 4 ms. Độ lệch chuẩn của **tổng thời gian** là:",
+      "options": [
+        {
+          "text": "5 ms",
+          "correct": true,
+          "why": "Phương sai cộng: 9 + 16 = 25 → độ lệch chuẩn 5."
+        },
+        {
+          "text": "7 ms",
+          "correct": false,
+          "why": "Độ lệch chuẩn không cộng trực tiếp."
+        },
+        {
+          "text": "1 ms",
+          "correct": false,
+          "why": "Không trừ."
+        },
+        {
+          "text": "12 ms",
+          "correct": false,
+          "why": "Không nhân."
+        }
+      ],
+      "explanation": "Biến độc lập: cộng phương sai rồi lấy căn."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "distributions",
+      "prompt": "Số request lỗi theo Poisson với trung bình 2 lỗi/giờ. Xác suất trong một giờ **không có lỗi nào** là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.135,
+      "tolerance": 0.002,
+      "explanation": "$P(0) = e^{-2} \\approx 0{,}135$."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "dễ",
+      "concept": "distributions",
+      "prompt": "Biến nào phù hợp với phân phối **mũ**?",
+      "options": [
+        {
+          "text": "Thời gian chờ giữa hai request liên tiếp tới server",
+          "correct": true,
+          "why": "Thời gian chờ giữa các sự kiện Poisson."
+        },
+        {
+          "text": "Số request tới server trong một phút",
+          "correct": false,
+          "why": "Đếm sự kiện → Poisson."
+        },
+        {
+          "text": "Số câu trả lời đúng trong 20 câu",
+          "correct": false,
+          "why": "Nhị thức."
+        },
+        {
+          "text": "Chiều cao người trưởng thành",
+          "correct": false,
+          "why": "Thường xấp xỉ chuẩn."
+        }
+      ],
+      "explanation": "Poisson đếm, mũ đo thời gian chờ."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "distributions",
+      "prompt": "Độ trễ có trung bình 300 ms, độ lệch chuẩn 50 ms, giả sử phân phối chuẩn. Khoảng bao nhiêu phần trăm request chậm hơn 400 ms?",
+      "options": [
+        {
+          "text": "Khoảng 2,5%",
+          "correct": true,
+          "why": "400 = μ + 2σ; ngoài ±2σ là khoảng 5%, chia đôi mỗi phía."
+        },
+        {
+          "text": "Khoảng 5%",
+          "correct": false,
+          "why": "5% là cả hai phía."
+        },
+        {
+          "text": "Khoảng 16%",
+          "correct": false,
+          "why": "Đó là phía trên μ + σ."
+        },
+        {
+          "text": "Khoảng 0,15%",
+          "correct": false,
+          "why": "Đó là phía trên μ + 3σ."
+        }
+      ],
+      "explanation": "Quy tắc 68–95–99,7."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "dễ",
+      "concept": "descriptive",
+      "prompt": "Độ trễ của 9 request (ms): 100, 110, 115, 120, 125, 130, 140, 150, 9000. Thống kê nào mô tả \"request thông thường\" tốt nhất?",
+      "options": [
+        {
+          "text": "Trung vị (125 ms)",
+          "correct": true,
+          "why": "Không bị một ngoại lai kéo lệch."
+        },
+        {
+          "text": "Trung bình (khoảng 1.110 ms)",
+          "correct": false,
+          "why": "Bị request 9.000 ms kéo lên."
+        },
+        {
+          "text": "Giá trị lớn nhất",
+          "correct": false,
+          "why": "Chỉ phản ánh trường hợp tệ nhất."
+        },
+        {
+          "text": "Độ lệch chuẩn",
+          "correct": false,
+          "why": "Đo độ phân tán, không mô tả mức thông thường."
+        }
+      ],
+      "explanation": "Dùng trung vị và phân vị khi có ngoại lai."
+    },
+    {
+      "id": "q15",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "standard-error",
+      "prompt": "Sai số chuẩn của trung bình là 6 ms với 100 mẫu. Nếu tăng lên 900 mẫu (cùng độ lệch chuẩn), sai số chuẩn còn bao nhiêu **ms**?",
+      "answer": 2,
+      "tolerance": 0.001,
+      "explanation": "Mẫu gấp 9 → sai số chia $\\sqrt 9 = 3$: 6/3 = 2 ms."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "standard-error",
+      "prompt": "Trên bộ đánh giá 100 câu, mô hình mới đúng 83%, mô hình cũ đúng 80%. Kết luận hợp lý nhất?",
+      "options": [
+        {
+          "text": "Chưa đủ bằng chứng: sai số chuẩn khoảng 4 điểm phần trăm, chênh 3 điểm có thể do ngẫu nhiên",
+          "correct": true,
+          "why": "$\\sqrt{0{,}8 \\times 0{,}2/100} = 0{,}04$."
+        },
+        {
+          "text": "Mô hình mới chắc chắn tốt hơn",
+          "correct": false,
+          "why": "Bỏ qua sai số do ít mẫu."
+        },
+        {
+          "text": "Mô hình cũ tốt hơn",
+          "correct": false,
+          "why": "Không có cơ sở."
+        },
+        {
+          "text": "Hai mô hình chắc chắn bằng nhau",
+          "correct": false,
+          "why": "Cũng không kết luận được."
+        }
+      ],
+      "explanation": "Cần tập lớn hơn hoặc so sánh theo cặp trên cùng câu hỏi."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "hypothesis-test",
+      "prompt": "A/B test cho p = 0,03. Phát biểu nào **đúng**?",
+      "options": [
+        {
+          "text": "Nếu thật ra không có khác biệt, chỉ khoảng 3% khả năng thấy chênh lệch lớn như vậy hoặc lớn hơn",
+          "correct": true,
+          "why": "Đúng định nghĩa p-value."
+        },
+        {
+          "text": "Có 97% khả năng phiên bản mới tốt hơn",
+          "correct": false,
+          "why": "p-value không phải xác suất giả thuyết đúng."
+        },
+        {
+          "text": "Có 3% khả năng không có khác biệt",
+          "correct": false,
+          "why": "Lỗi phổ biến nhất khi diễn giải p-value."
+        },
+        {
+          "text": "Hiệu ứng chắc chắn lớn và quan trọng",
+          "correct": false,
+          "why": "p nhỏ không nói gì về độ lớn hiệu ứng."
+        }
+      ],
+      "explanation": "p-value tính với giả định $H_0$ đúng."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "hypothesis-test",
+      "prompt": "Thí nghiệm có power 80%. Điều này nghĩa là gì?",
+      "options": [
+        {
+          "text": "Nếu hiệu ứng thật bằng mức đã giả định, thí nghiệm có 80% khả năng phát hiện được",
+          "correct": true,
+          "why": "Power = 1 − β."
+        },
+        {
+          "text": "Có 80% khả năng kết quả là đúng",
+          "correct": false,
+          "why": "Không phải định nghĩa."
+        },
+        {
+          "text": "Có 80% người dùng thích phiên bản mới",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Tỉ lệ dương tính giả là 20%",
+          "correct": false,
+          "why": "Dương tính giả là α."
+        }
+      ],
+      "explanation": "Sai lầm loại II có xác suất β = 20%."
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "ab-testing",
+      "prompt": "Một A/B test cần 4.000 người mỗi nhóm để phát hiện mức tăng 2 điểm phần trăm. Nếu muốn phát hiện mức tăng **1 điểm phần trăm** (các điều kiện khác giữ nguyên), cần khoảng bao nhiêu người mỗi nhóm?",
+      "answer": 16000,
+      "tolerance": 1,
+      "explanation": "Cỡ mẫu tỉ lệ với $1/\\text{MDE}^2$: MDE giảm một nửa → cỡ mẫu gấp 4."
+    },
+    {
+      "id": "q20",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "ab-testing",
+      "prompt": "Theo dõi 10 chỉ số độc lập, mỗi chỉ số kiểm định ở mức 5%, và thật ra không chỉ số nào có khác biệt. Xác suất có **ít nhất một** chỉ số \"có ý nghĩa\" là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.401,
+      "tolerance": 0.002,
+      "explanation": "$1 - 0{,}95^{10} \\approx 0{,}401$."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "ab-testing",
+      "prompt": "Thí nghiệm thiết kế chia 50/50 nhưng sau 1 tuần nhóm A có 10.300 người, nhóm B có 9.700 người. Nên làm gì?",
+      "options": [
+        {
+          "text": "Coi là dấu hiệu lỗi chia nhóm hoặc ghi log (SRM); điều tra trước khi tin kết quả",
+          "correct": true,
+          "why": "Lệch 600 người trên 20.000 là rất khó xảy ra do ngẫu nhiên ($p \\approx 0{,}00002$)."
+        },
+        {
+          "text": "Bình thường, cứ đọc kết quả",
+          "correct": false,
+          "why": "Lệch này không phải ngẫu nhiên."
+        },
+        {
+          "text": "Cân bằng lại bằng cách xoá bớt 600 người nhóm A",
+          "correct": false,
+          "why": "Làm sai lệch thêm."
+        },
+        {
+          "text": "Kéo dài thí nghiệm thêm 1 tuần",
+          "correct": false,
+          "why": "Không sửa được lỗi gốc."
+        }
+      ],
+      "explanation": "Kiểm tra SRM trước khi phân tích."
+    },
+    {
+      "id": "q22",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ab-testing",
+      "prompt": "Chị Lan xem p-value mỗi sáng và dừng thí nghiệm ngay ngày đầu tiên thấy p < 0,05. Vấn đề là gì?",
+      "options": [
+        {
+          "text": "Nhìn trộm làm tỉ lệ dương tính giả cao hơn nhiều so với 5%",
+          "correct": true,
+          "why": "Mỗi lần nhìn là thêm một cơ hội để nhiễu vượt ngưỡng."
+        },
+        {
+          "text": "Không có vấn đề, dừng sớm tiết kiệm thời gian",
+          "correct": false,
+          "why": "Kết luận không còn đáng tin."
+        },
+        {
+          "text": "Làm giảm tỉ lệ dương tính giả",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "Chỉ sai nếu xem vào buổi tối",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Cố định cỡ mẫu trước, hoặc dùng phương pháp kiểm định tuần tự."
+    }
+  ]
+}

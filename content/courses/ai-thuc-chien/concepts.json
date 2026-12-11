@@ -579,6 +579,168 @@
         "percent"
       ],
       "summary": "Tách thành thừa số ước lượng được, nói rõ giả định, tính cả cao điểm."
+    },
+    {
+      "id": "dot-cosine",
+      "name": "Tích vô hướng, chuẩn, cosine",
+      "lesson": "a2-linalg-calc",
+      "anchor": "vector",
+      "requires": [],
+      "summary": "u·v, ‖u‖, cosine trong [−1, 1]; vector đơn vị thì cosine = tích vô hướng; điểm gợi ý Eq."
+    },
+    {
+      "id": "matmul",
+      "name": "Nhân ma trận, shape, số tham số",
+      "lesson": "a2-linalg-calc",
+      "anchor": "ma-tran",
+      "requires": [
+        "dot-cosine"
+      ],
+      "summary": "(M×K)(K×N); MKN phép nhân; không giao hoán; nn.Linear D_in·D_out + D_out; Markov."
+    },
+    {
+      "id": "determinant",
+      "name": "Định thức, khả nghịch, hệ phương trình",
+      "lesson": "a2-linalg-calc",
+      "anchor": "dinh-thuc",
+      "requires": [
+        "matmul"
+      ],
+      "summary": "ad − bc; det(kA) = kⁿ det A; det = 0 thì không khả nghịch; độc lập tuyến tính, đa cộng tuyến."
+    },
+    {
+      "id": "eigen-pca",
+      "name": "Trị riêng, PCA, hạng thấp",
+      "lesson": "a2-linalg-calc",
+      "anchor": "tri-rieng",
+      "requires": [
+        "determinant"
+      ],
+      "summary": "Av = λv; tổng trị riêng = vết, tích = định thức; PCA phương sai tích luỹ; SVD, LoRA r(d + k)."
+    },
+    {
+      "id": "derivative",
+      "name": "Đạo hàm, quy tắc chuỗi, gradient",
+      "lesson": "a2-linalg-calc",
+      "anchor": "dao-ham",
+      "requires": [],
+      "summary": "Gradient chỉ hướng tăng nhanh nhất; quy tắc chuỗi; sigmoid' ≤ 0,25 và vanishing gradient."
+    },
+    {
+      "id": "gradient-descent",
+      "name": "Gradient descent",
+      "lesson": "a2-linalg-calc",
+      "anchor": "gradient-descent",
+      "requires": [
+        "derivative"
+      ],
+      "summary": "w ← w − η∇L; η < 2/λ; loss NaN do learning rate lớn; momentum, Adam."
+    },
+    {
+      "id": "softmax-ce",
+      "name": "Softmax, temperature, cross-entropy",
+      "lesson": "a2-linalg-calc",
+      "anchor": "softmax",
+      "requires": [
+        "derivative"
+      ],
+      "summary": "T nhỏ nhọn, T lớn phẳng; logits dạng ln; cross-entropy = −ln p của lớp đúng."
+    },
+    {
+      "id": "linear-regression",
+      "name": "Hồi quy tuyến tính bằng ma trận",
+      "lesson": "a2-linalg-calc",
+      "anchor": "hoi-quy",
+      "requires": [
+        "determinant"
+      ],
+      "summary": "Phương trình chuẩn; đa cộng tuyến làm XᵀX gần suy biến; lstsq, ridge."
+    },
+    {
+      "id": "conditional-prob",
+      "name": "Xác suất có điều kiện",
+      "lesson": "a3-prob-stats",
+      "anchor": "dieu-kien",
+      "requires": [],
+      "summary": "Mẫu số là nhóm 'biết rằng'; P(A|B) khác P(B|A); phễu chuyển đổi nhân các tỉ lệ."
+    },
+    {
+      "id": "bayes",
+      "name": "Bayes và tỉ lệ nền",
+      "lesson": "a3-prob-stats",
+      "anchor": "bayes",
+      "requires": [
+        "conditional-prob"
+      ],
+      "summary": "Đếm trên 10.000 mẫu; tỉ lệ nền thấp thì cảnh báo phần lớn là nhầm."
+    },
+    {
+      "id": "independence",
+      "name": "Độc lập, ít nhất một, tổ hợp",
+      "lesson": "a3-prob-stats",
+      "anchor": "doc-lap",
+      "requires": [
+        "conditional-prob"
+      ],
+      "summary": "1 − P(không lần nào); chuỗi bước pⁿ; C(n, k); giả định độc lập có thể sai."
+    },
+    {
+      "id": "expectation",
+      "name": "Kỳ vọng và phương sai",
+      "lesson": "a3-prob-stats",
+      "anchor": "ky-vong",
+      "requires": [
+        "independence"
+      ],
+      "summary": "E[aX + b] = aE + b; Var(aX + b) = a²Var; phương sai tổng/hiệu độc lập luôn cộng."
+    },
+    {
+      "id": "distributions",
+      "name": "Nhị thức, Poisson, mũ, chuẩn",
+      "lesson": "a3-prob-stats",
+      "anchor": "phan-phoi",
+      "requires": [
+        "expectation"
+      ],
+      "summary": "Đếm thành công, đếm sự kiện, thời gian chờ; 68–95–99,7; độ trễ thực tế lệch phải."
+    },
+    {
+      "id": "descriptive",
+      "name": "Trung vị, phân vị, ngoại lai",
+      "lesson": "a3-prob-stats",
+      "anchor": "mo-ta",
+      "requires": [],
+      "summary": "Trung bình nhạy ngoại lai; p95/p99 và SLO; ít mẫu thì phân vị cao nhiễu."
+    },
+    {
+      "id": "standard-error",
+      "name": "Sai số chuẩn, khoảng tin cậy",
+      "lesson": "a3-prob-stats",
+      "anchor": "sai-so",
+      "requires": [
+        "distributions"
+      ],
+      "summary": "SE = σ/√n; gấp 4 mẫu sai số giảm nửa; khoảng tin cậy cho tỉ lệ; chênh nhỏ trên tập nhỏ có thể do ngẫu nhiên."
+    },
+    {
+      "id": "hypothesis-test",
+      "name": "p-value, sai lầm loại I/II, power",
+      "lesson": "a3-prob-stats",
+      "anchor": "kiem-dinh",
+      "requires": [
+        "standard-error"
+      ],
+      "summary": "p-value là xác suất dữ liệu cực đoan nếu H0 đúng; không phải xác suất H0 đúng; power."
+    },
+    {
+      "id": "ab-testing",
+      "name": "A/B test: cỡ mẫu, đa kiểm định, peeking, SRM",
+      "lesson": "a3-prob-stats",
+      "anchor": "ab-test",
+      "requires": [
+        "hypothesis-test"
+      ],
+      "summary": "n tỉ lệ 1/MDE²; một chỉ số chính; không dừng sớm khi thấy p < 0,05; SRM là lỗi kỹ thuật."
     }
   ]
 }
