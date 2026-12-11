@@ -157,6 +157,20 @@ Bấm vào **tên mình** ở góc phải trên cùng, chọn vai trò trong ô 
 - **📈 Tiến độ của tôi**: điểm từng bài, số lần học, đổi tên hiển thị.
   - Nếu trước khi đăng ký đã làm quiz, ở đây có nút **Đưa vào tài khoản** để chuyển tiến độ trên máy này vào tài khoản.
 
+## Bảo mật đã có
+
+- **Quyền kiểm tra trong cơ sở dữ liệu (RLS):** sửa code trên trình duyệt cũng không tự nâng quyền hay xem điểm người khác được.
+- **Chống spam ghi dữ liệu:**
+  - mỗi người tối đa 300 lần ghi điểm và 60 lần ghi lượt học mỗi phút;
+  - tối đa 5000 câu và 1000 bài lưu cho một tài khoản;
+  - mã khoá / bài / câu chỉ nhận chữ, số và `- _ .`;
+  - tên hiển thị tối đa 60 ký tự.
+- **Thư viện đăng nhập để ngay trong repo** (`site/vendor/`), không tải từ CDN, kèm mã băm. Các thư viện còn tải từ CDN (marked, KaTeX) cũng có mã băm (SRI). File bị sửa thì trình duyệt từ chối chạy.
+- **File CSV bảng điểm:** ô bắt đầu bằng `= + - @` được thêm dấu `'`, để Excel không chạy nó như công thức.
+- **Trang đăng nhập:** bấm nút khi trang chưa tải xong cũng không làm mật khẩu hiện lên thanh địa chỉ.
+
+Nếu chị đã chạy `schema.sql` trước khi có các mục trên, hãy dán và **Run lại một lần**. Dữ liệu cũ vẫn giữ nguyên.
+
 ## Điều cần biết
 
 - **Điểm chỉ để theo dõi, không dùng thi chính thức.** Đáp án quiz nằm trong file công khai và được chấm ngay trên trình duyệt, nên người rành kỹ thuật có thể tự ghi "đúng". Muốn thi có giá trị thì cần chấm trên máy chủ với đáp án bí mật. Đó là một phần làm thêm sau.

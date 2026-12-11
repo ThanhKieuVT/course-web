@@ -14,12 +14,20 @@ const ok = (cond, name) => { console.log(`${cond ? "  ok" : "  FAIL"}: ${name}`)
 const server = spawn("python3", [path.join(HERE, "server.py"), String(PORT)], { stdio: "inherit" });
 await new Promise((r) => setTimeout(r, 800));
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] });
-const page = await browser.newPage();
 const errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
-page.on("dialog", (d) => d.accept());
+let page;
+async function newTab() {
+  if (page) await page.close();
+  page = await browser.newPage();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  page.on("dialog", (d) => d.accept());
+}
+await newTab();
 
-const go = async (url) => { await page.goto(`${BASE}/${url}`, { waitUntil: "networkidle0" }); await page.waitForSelector(".topbar"); };
+// Mỗi trang mở ở một tab mới (dữ liệu localStorage dùng chung giữa các tab): tab headless dùng lâu
+// đôi khi không nhận phím/chuột nữa, làm kiểm thử chập chờn.
+const go = async (url) => { await newTab(); await page.goto(`${BASE}/${url}`, { waitUntil: "networkidle0" }); await page.waitForSelector(".topbar"); };
 const text = (sel) => page.$eval(sel, (e) => e.textContent).catch(() => "");
 const db = () => page.evaluate(() => JSON.parse(localStorage.getItem("mocksb-db")));
 async function login(email, pw = "matkhau123") {
@@ -31,7 +39,10 @@ async function login(email, pw = "matkhau123") {
 }
 async function logout() {
   await page.click(".user-menu summary");
-  await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click("#logout")]);
+  await page.click("#logout");
+  // Trang tải lại rồi có thể tự chuyển sang login.html: chờ trạng thái cuối và chờ mạng yên.
+  await page.waitForFunction(() => !localStorage.getItem("mocksb-session") && document.querySelector(".login-btn, .auth-card"));
+  await page.waitForNetworkIdle({ idleTime: 800 });
 }
 
 try {
@@ -42,6 +53,19 @@ try {
   await go("dashboard.html");
   await page.waitForFunction(() => location.pathname.endsWith("login.html"));
   ok(true, "khách vào bảng điểm bị chuyển sang trang đăng nhập");
+
+  // 1b. Mạng chậm: bấm Đăng nhập khi JS chưa tải xong thì mật khẩu không được lên URL
+  await newTab();
+  await page.setRequestInterception(true);
+  page.on("request", (r) => (r.url().includes("/js/auth.js") ? setTimeout(() => r.continue(), 3000) : r.continue()));
+  const loading = page.goto(`${BASE}/login.html`, { waitUntil: "load" }).catch(() => {});
+  await page.waitForSelector("#submit");  // nút đã hiện nhưng JS (đang bị giữ 3 giây) chưa chạy
+  await page.type("[name=email]", "cham@test.vn");
+  await page.type("[name=password]", "matkhau-bi-mat");
+  await page.click("#submit");
+  await new Promise((r) => setTimeout(r, 1000));
+  await loading;
+  ok(!page.url().includes("bi-mat") && !page.url().includes("password"), "bấm sớm khi mạng chậm: mật khẩu không lên URL");
 
   // 2. Đăng ký học viên mới
   await go("login.html?mode=signup");
@@ -131,7 +155,7 @@ try {
   ok(errors.length === 0, `không có lỗi JavaScript${errors.length ? ": " + errors.join(" | ") : ""}`);
 } catch (e) {
   failed++;
-  console.log("  FAIL:", e.message);
+  console.log("  FAIL:", e.message, errors.length ? `\n  lỗi JavaScript: ${errors.join(" | ")}` : "");
   await page.screenshot({ path: path.join(HERE, "fail.png") }).catch(() => {});
 } finally {
   await browser.close();

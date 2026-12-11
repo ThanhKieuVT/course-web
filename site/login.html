@@ -17,7 +17,8 @@
         <button type="button" data-mode="signup">Đăng ký</button>
         <button type="button" data-mode="forgot">Quên mật khẩu</button>
       </div>
-      <form id="auth-form" novalidate>
+      <!-- onsubmit chặn gửi form kiểu mặc định ngay từ đầu (kể cả khi JS chưa tải xong), để mật khẩu không bao giờ lên URL. -->
+      <form id="auth-form" novalidate method="post" onsubmit="event.preventDefault()">
         <label data-for="signup">Tên hiển thị<input name="name" autocomplete="name" maxlength="60" placeholder="Ví dụ: Thanh Kiều"></label>
         <label data-for="login signup forgot">Email<input name="email" type="email" autocomplete="email" required></label>
         <label data-for="login signup newpw">Mật khẩu<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
@@ -56,11 +57,11 @@
       setMode(params.get("mode") === "signup" ? "signup" : "login");
       if (params.get("confirmed")) say("Email đã được xác nhận. Mời bạn đăng nhập.", "ok");
       onPasswordRecovery(() => { document.querySelector(".auth-tabs").hidden = true; setMode("newpw"); });
-      await authReady;
-      if (state.user && !params.get("reset")) say(`Bạn đang đăng nhập với ${state.profile.email}.`, "ok");
+      authReady.then(() => { if (state.user && !params.get("reset")) say(`Bạn đang đăng nhập với ${state.profile.email}.`, "ok"); });
 
       $("#auth-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        await authReady;
         const f = new FormData(e.target);
         const email = String(f.get("email") || "").trim(), pw = String(f.get("password") || ""), pw2 = String(f.get("password2") || "");
         if (mode !== "newpw" && !/^\S+@\S+\.\S+$/.test(email)) return say("Email chưa đúng định dạng.", "bad");

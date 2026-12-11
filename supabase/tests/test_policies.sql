@@ -69,6 +69,33 @@ select t.ok((select count(*) from public.quiz_results where user_id = :'B') = 1,
 select t.ok((select display_name from public.profiles where id = :'C') is null, 'học viên không sửa được hồ sơ người khác');
 select t.ok((select display_name from public.profiles where id = :'B') = 'Bình', 'học viên sửa được tên của mình');
 
+-- ---------- Chống spam (C ghi đã 1 lần ở trên) ----------
+select set_config('request.jwt.claim.sub', :'C', false); set role authenticated;
+select t.fails($$select public.record_answer('ai', '../x', 'q', true)$$, 'từ chối mã bài lạ');
+select t.fails($$select public.record_answer('ai', 'l', repeat('q', 65), true)$$, 'từ chối mã câu quá dài');
+select t.fails($$update public.profiles set display_name = repeat('x', 61) where id = '00000000-0000-0000-0000-00000000000c'$$, 'tên hiển thị tối đa 60 ký tự');
+select t.fails('select public.write_guard(''answer'', 1)', 'không tự gọi được hàm đếm giới hạn');
+select t.fails('select * from public.rate_limits', 'không đọc được bảng giới hạn');
+select public.record_answer('ai', 'm06w02-optimizers', 'q' || i, true) from generate_series(1, 299) i;
+select t.fails($$select public.record_answer('ai', 'm06w02-optimizers', 'q999', true)$$, 'quá 300 lần ghi/phút thì bị chặn');
+reset role;
+select t.ok((select count(*) from public.quiz_results where user_id = :'C') = 300, 'các lần ghi trong giới hạn vẫn được lưu');
+update public.rate_limits set window_start = window_start - interval '1 minute' where user_id = :'C';
+select set_config('request.jwt.claim.sub', :'C', false); set role authenticated;
+select public.record_answer('ai', 'm06w02-optimizers', 'q999', true);
+reset role;
+select t.ok(exists (select 1 from public.quiz_results where user_id = :'C' and question_id = 'q999'), 'sang phút mới thì ghi tiếp được');
+insert into public.quiz_results (user_id, course_id, lesson_id, question_id, correct)
+  select :'C', 'ai', 'fill', 'f' || i, true from generate_series(1, 5000 - 301) i;
+update public.rate_limits set window_start = window_start - interval '1 minute' where user_id = :'C';
+select set_config('request.jwt.claim.sub', :'C', false); set role authenticated;
+select public.record_answer('ai', 'm06w02-optimizers', 'q999', false);
+select t.fails($$select public.record_answer('ai', 'm06w02-optimizers', 'new1', true)$$, 'đủ 5000 câu thì không thêm câu mới');
+reset role;
+select t.ok((select attempts from public.quiz_results where user_id = :'C' and question_id = 'q999') = 2, 'đủ 5000 câu vẫn cập nhật câu cũ được');
+delete from public.quiz_results where user_id = :'C' and lesson_id <> 'm06w02-optimizers';
+delete from public.quiz_results where user_id = :'C' and question_id <> 'q02';
+
 -- ---------- A là admin ----------
 select set_config('request.jwt.claim.sub', :'A', false); set role authenticated;
 select t.ok((select count(*) from public.profiles) = 3, 'admin thấy mọi hồ sơ');

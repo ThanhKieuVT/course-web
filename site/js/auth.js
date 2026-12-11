@@ -5,8 +5,25 @@ import * as CONFIG from "./config.js";
 import { setProgressOwner, getProgress, getGuestProgress, replaceProgress } from "./common.js";
 
 const { SUPABASE_URL, SUPABASE_ANON_KEY } = CONFIG;
-// Thư viện Supabase (ghim phiên bản). Bản kiểm thử tự động thay bằng bản giả qua config.js.
-const SDK = CONFIG.SUPABASE_SDK || "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm";
+// Thư viện Supabase để ngay trong repo (site/vendor/), không tải từ CDN, kèm mã băm kiểm tra:
+// file bị sửa thì trình duyệt từ chối chạy. Đổi phiên bản: tải file mới và tính lại mã băm
+//   openssl dgst -sha384 -binary <file> | openssl base64 -A
+// Bản kiểm thử tự động thay bằng bản giả (ES module) qua config.js.
+const SDK_FILE = new URL("../vendor/supabase-js-2.120.0.umd.js", import.meta.url).href;
+const SDK_HASH = "sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV";
+async function loadSdk() {
+  if (CONFIG.SUPABASE_SDK) return import(CONFIG.SUPABASE_SDK);
+  if (!window.supabase?.createClient) {
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = SDK_FILE; s.integrity = SDK_HASH; s.crossOrigin = "anonymous";
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Không tải được thư viện đăng nhập."));
+      document.head.append(s);
+    });
+  }
+  return window.supabase;
+}
 export const configured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 export const ROLE_LABEL = { student: "Học viên", teacher: "Giáo viên", admin: "Quản trị" };
 const ROLE_ORDER = ["student", "teacher", "admin"];
@@ -18,7 +35,7 @@ let sb = null;
 export async function client() {
   if (!configured) throw new Error("Web chưa bật đăng nhập (site/js/config.js đang để trống).");
   if (!sb) {
-    const { createClient } = await import(SDK);
+    const { createClient } = await loadSdk();
     sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   }
   return sb;

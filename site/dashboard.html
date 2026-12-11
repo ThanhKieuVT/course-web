@@ -82,7 +82,8 @@
         box.scrollIntoView({ behavior: "smooth" });
       });
       document.getElementById("csv").addEventListener("click", () => {
-        const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+        // Thêm ' trước ô bắt đầu bằng = + - @ để Excel không chạy nó như công thức (tên do học viên tự đặt).
+        const q = (s) => `"${String(s ?? "").replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`;
         const lines = [["Tên", "Email", ...lessons.map((l) => `${l.code} (đúng/${totals[l.key]})`), "Tổng đúng", "Học gần nhất"].map(q).join(",")];
         students.forEach((p) => {
           let sum = 0;

@@ -141,13 +141,49 @@ begin
   end if;
 end $$;
 
+-- ---------- Chống spam ghi dữ liệu ----------
+-- Mỗi người: tối đa p_max lần gọi một loại thao tác trong một phút.
+create table if not exists public.rate_limits (
+  user_id      uuid not null references public.profiles (id) on delete cascade,
+  kind         text not null,
+  window_start timestamptz not null,
+  n            integer not null,
+  primary key (user_id, kind)
+);
+
+create or replace function public.write_guard(p_kind text, p_max integer)
+returns void language plpgsql security definer set search_path = public as $$
+declare v_n integer;
+begin
+  if auth.uid() is null then raise exception 'Chưa đăng nhập' using errcode = '42501'; end if;
+  insert into public.rate_limits as r (user_id, kind, window_start, n)
+  values (auth.uid(), p_kind, date_trunc('minute', now()), 1)
+  on conflict (user_id, kind) do update set
+    n = case when r.window_start = date_trunc('minute', now()) then r.n + 1 else 1 end,
+    window_start = date_trunc('minute', now())
+  returning n into v_n;
+  if v_n > p_max then raise exception 'rate limit: quá nhiều thao tác, thử lại sau ít phút' using errcode = 'P0001'; end if;
+end $$;
+
+-- Mã khoá / bài / câu: chỉ chữ, số, '-', '_', '.'
+create or replace function public.valid_code(s text, maxlen integer)
+returns boolean language sql immutable as $$
+  select s is not null and char_length(s) between 1 and maxlen and s ~ '^[A-Za-z0-9_.-]+$'
+$$;
+
 -- ---------- Ghi kết quả quiz và lượt học của chính mình ----------
 create or replace function public.record_answer(p_course text, p_lesson text, p_question text, p_correct boolean)
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Chưa đăng nhập' using errcode = '42501'; end if;
-  if length(p_course) > 64 or length(p_lesson) > 128 or length(p_question) > 64 then
-    raise exception 'Mã quá dài' using errcode = '22023';
+  if not (public.valid_code(p_course, 64) and public.valid_code(p_lesson, 128) and public.valid_code(p_question, 64)) then
+    raise exception 'Mã khoá/bài/câu không hợp lệ' using errcode = '22023';
+  end if;
+  perform public.write_guard('answer', 300);
+  if not exists (select 1 from public.quiz_results where user_id = auth.uid() and course_id = p_course
+                   and lesson_id = p_lesson and question_id = p_question)
+     and (select count(*) from public.quiz_results where user_id = auth.uid()) >= 5000 then
+    raise exception 'Đã đạt giới hạn số câu lưu cho một tài khoản' using errcode = 'P0001';
   end if;
   insert into public.quiz_results (user_id, course_id, lesson_id, question_id, correct, first_correct_at)
   values (auth.uid(), p_course, p_lesson, p_question, p_correct, case when p_correct then now() end)
@@ -162,8 +198,16 @@ create or replace function public.touch_lesson(p_course text, p_lesson text, p_t
 returns void language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Chưa đăng nhập' using errcode = '42501'; end if;
+  if not (public.valid_code(p_course, 64) and public.valid_code(p_lesson, 128)) then
+    raise exception 'Mã khoá/bài không hợp lệ' using errcode = '22023';
+  end if;
+  perform public.write_guard('visit', 60);
+  if not exists (select 1 from public.lesson_visits where user_id = auth.uid() and course_id = p_course and lesson_id = p_lesson)
+     and (select count(*) from public.lesson_visits where user_id = auth.uid()) >= 1000 then
+    raise exception 'Đã đạt giới hạn số bài lưu cho một tài khoản' using errcode = 'P0001';
+  end if;
   insert into public.lesson_visits (user_id, course_id, lesson_id, last_tab)
-  values (auth.uid(), left(p_course, 64), left(p_lesson, 128), left(p_tab, 32))
+  values (auth.uid(), p_course, p_lesson, left(coalesce(p_tab, ''), 32))
   on conflict (user_id, course_id, lesson_id) do update set
     last_tab = excluded.last_tab, last_at = now(),
     visits = public.lesson_visits.visits + case when public.lesson_visits.last_at < now() - interval '30 minutes' then 1 else 0 end;
@@ -175,6 +219,12 @@ alter table public.user_roles    enable row level security;
 alter table public.quiz_results  enable row level security;
 alter table public.lesson_visits enable row level security;
 alter table public.role_audit    enable row level security;
+alter table public.rate_limits   enable row level security;  -- không có policy: không ai đọc/ghi trực tiếp
+
+-- Tên hiển thị tối đa 60 ký tự (giao diện cũng giới hạn, nhưng chặn ở đây mới chắc)
+do $$ begin
+  alter table public.profiles add constraint display_name_len check (char_length(display_name) <= 60);
+exception when duplicate_object then null; end $$;
 
 drop policy if exists "profiles: xem của mình hoặc là staff" on public.profiles;
 create policy "profiles: xem của mình hoặc là staff" on public.profiles
@@ -216,5 +266,7 @@ revoke all on function public.touch_lesson(text, text, text) from public, anon;
 grant execute on function public.set_user_role(uuid, text, boolean) to authenticated;
 grant execute on function public.record_answer(text, text, text, boolean) to authenticated;
 grant execute on function public.touch_lesson(text, text, text) to authenticated;
+revoke all on public.rate_limits from anon, authenticated;
+revoke all on function public.write_guard(text, integer) from public, anon, authenticated;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 revoke all on function public.check_active_role() from public, anon, authenticated;
