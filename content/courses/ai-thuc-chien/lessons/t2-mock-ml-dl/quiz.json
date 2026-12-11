@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "lesson": "t2-mock-ml-dl",
+  "title": "Đề thi thử 02 (ML/DL)",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M1]** Một nút có 8 mẫu thuộc 3 lớp: 3 mẫu lớp a, 3 mẫu lớp b, 2 mẫu lớp c. Tính Gini. Làm tròn 3 chữ số.",
+      "answer": 0.656,
+      "tolerance": 0.002,
+      "explanation": "$1 - (3^2 + 3^2 + 2^2)/64 = 1 - 22/64 \\approx 0{,}656$.",
+      "points": 2
+    },
+    {
+      "id": "q02",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "mock2-ml",
+      "prompt": "**[M2]** Nút cha 10 mẫu (5 có, 5 không). Chia thành trái 6 mẫu (5 có, 1 không) và phải 4 mẫu (0 có, 4 không). Information gain (entropy cơ số 2)? Làm tròn 3 chữ số.",
+      "answer": 0.61,
+      "tolerance": 0.003,
+      "explanation": "Entropy cha 1. Trái: $H(5/6) \\approx 0{,}650$; phải: 0. Gain $= 1 - 0{,}6 \\times 0{,}650 \\approx 0{,}610$.",
+      "points": 3
+    },
+    {
+      "id": "q03",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-ml",
+      "prompt": "**[M3]** kNN hồi quy với $k = 3$: ba láng giềng gần nhất có giá nhà 10, 14 và 18 tỉ. Dự đoán (không trọng số) là bao nhiêu tỉ?",
+      "answer": 14,
+      "tolerance": 0.001,
+      "explanation": "Trung bình $(10 + 14 + 18)/3 = 14$.",
+      "points": 1
+    },
+    {
+      "id": "q04",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M4]** Hồi quy logistic dự đoán $p = 0{,}8$. Giá trị $z = w \\cdot x + b$ (log-odds) là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 1.386,
+      "tolerance": 0.002,
+      "explanation": "$\\ln(0{,}8/0{,}2) = \\ln 4 \\approx 1{,}386$.",
+      "points": 2
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M5]** 30% email là spam. Từ \"khuyến mãi\" xuất hiện trong 60% email spam và 10% email thường. Một email có từ này; xác suất là spam?",
+      "answer": 0.72,
+      "tolerance": 0.002,
+      "explanation": "$0{,}3 \\times 0{,}6 = 0{,}18$; $0{,}7 \\times 0{,}1 = 0{,}07$; $0{,}18/0{,}25 = 0{,}72$.",
+      "points": 2
+    },
+    {
+      "id": "q06",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-ml",
+      "prompt": "**[M6]** Dữ liệu có cột \"thành phố\" 5 giá trị và cột \"giới tính\" 2 giá trị. Mã hoá one-hot đầy đủ (không bỏ cột nào) tạo ra tổng cộng bao nhiêu cột?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "$5 + 2 = 7$. Với mô hình tuyến tính có hệ số chặn, có thể bỏ một cột mỗi biến để tránh đa cộng tuyến.",
+      "points": 1
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "khó",
+      "concept": "mock2-ml",
+      "prompt": "**[M7]** Đội thay cột \"mã cửa hàng\" (2.000 cửa hàng) bằng **tỉ lệ khách rời bỏ trung bình của cửa hàng đó**, tính trên toàn bộ dữ liệu trước khi chia train/test. AUC test đạt 0,97. Vấn đề?",
+      "options": [
+        {
+          "text": "Target encoding tính có cả nhãn của tập test (và của chính dòng đó): rò rỉ, AUC bị thổi phồng",
+          "correct": true,
+          "why": "Phải tính trên train, tốt nhất theo kiểu out-of-fold."
+        },
+        {
+          "text": "Không có vấn đề, đây là kỹ thuật chuẩn",
+          "correct": false,
+          "why": "Kỹ thuật đúng nhưng làm sai thứ tự."
+        },
+        {
+          "text": "Cần one-hot 2.000 cột thay vào",
+          "correct": false,
+          "why": "Có thể, nhưng không phải lỗi chính."
+        },
+        {
+          "text": "AUC 0,97 là bình thường",
+          "correct": false,
+          "why": "Quá cao là dấu hiệu đáng ngờ."
+        }
+      ],
+      "explanation": "Mọi tham số tiền xử lý học từ nhãn phải tính trên train.",
+      "points": 3
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M8]** Một cây quyết định sâu có lỗi huấn luyện gần 0 nhưng kết quả thay đổi mạnh khi dữ liệu đổi một chút. Cách cải thiện phù hợp nhất?",
+      "options": [
+        {
+          "text": "Bagging / random forest: trung bình nhiều cây sâu để giảm phương sai",
+          "correct": true,
+          "why": "Mô hình phương sai cao."
+        },
+        {
+          "text": "Boosting với cây sâu hơn nữa",
+          "correct": false,
+          "why": "Boosting chủ yếu giảm độ chệch; cây sâu càng dễ quá khớp."
+        },
+        {
+          "text": "Chuẩn hoá đặc trưng",
+          "correct": false,
+          "why": "Cây không bị ảnh hưởng."
+        },
+        {
+          "text": "Bỏ bớt dữ liệu",
+          "correct": false,
+          "why": "Làm tệ hơn."
+        }
+      ],
+      "explanation": "Phương sai cao: bagging; độ chệch cao: boosting.",
+      "points": 2
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M9]** Sau khi huấn luyện SVM, ta xoá một điểm huấn luyện nằm rất xa ranh giới (không phải vector hỗ trợ) rồi huấn luyện lại. Ranh giới thay đổi thế nào?",
+      "options": [
+        {
+          "text": "Không đổi",
+          "correct": true,
+          "why": "Chỉ vector hỗ trợ quyết định ranh giới."
+        },
+        {
+          "text": "Dịch về phía điểm bị xoá",
+          "correct": false,
+          "why": "Điểm đó không ảnh hưởng."
+        },
+        {
+          "text": "Lề rộng gấp đôi",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Không dự đoán được",
+          "correct": false,
+          "why": "Dự đoán được: không đổi."
+        }
+      ],
+      "explanation": "Khác với hồi quy logistic, nơi mọi điểm đều đóng góp.",
+      "points": 2
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-ml",
+      "prompt": "**[M10]** Phân khúc 50.000 khách bằng K-means với các cột: tuổi, số đơn/tháng, tổng chi tiêu (đồng). Kết quả: các cụm chỉ khác nhau về chi tiêu. Nguyên nhân khả dĩ nhất?",
+      "options": [
+        {
+          "text": "Chưa chuẩn hoá: chi tiêu có thang đo lớn hơn hàng triệu lần, chi phối khoảng cách",
+          "correct": true,
+          "why": "K-means dựa vào khoảng cách."
+        },
+        {
+          "text": "Chọn sai số cụm",
+          "correct": false,
+          "why": "Không giải thích việc chỉ một biến chi phối."
+        },
+        {
+          "text": "K-means không dùng được với số",
+          "correct": false,
+          "why": "Dùng được."
+        },
+        {
+          "text": "Quá nhiều khách",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Chuẩn hoá trước; cân nhắc log cho chi tiêu lệch phải.",
+      "points": 2
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D1]** Ảnh 64×64 qua tích chập 3×3, stride 2, padding 1. Kích thước đầu ra (một chiều)?",
+      "answer": 32,
+      "tolerance": 0,
+      "explanation": "$\\lfloor (64 - 3 + 2)/2 \\rfloor + 1 = 32$.",
+      "points": 1
+    },
+    {
+      "id": "q12",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D2]** Tích chập 3×3 từ 128 lên 256 kênh, **không** bias. Số tham số?",
+      "answer": 294912,
+      "tolerance": 0,
+      "explanation": "$9 \\times 128 \\times 256 = 294.912$.",
+      "points": 1
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D3]** Tích chập 1×1 từ 256 xuống 64 kênh, đầu ra 28×28. Số phép nhân-cộng (MAC) là bao nhiêu **triệu**? Làm tròn 1 chữ số.",
+      "answer": 12.8,
+      "tolerance": 0.1,
+      "explanation": "$28 \\times 28 \\times 1 \\times 256 \\times 64 \\approx 12{,}8$ triệu.",
+      "points": 2
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "mock2-dl",
+      "prompt": "**[D4]** Dãy lớp: tích chập 3×3 stride 1 → max pooling 2×2 stride 2 → tích chập 3×3 stride 1. Vùng nhìn của một điểm đầu ra (một chiều)?",
+      "answer": 8,
+      "tolerance": 0,
+      "explanation": "$r = 1 + (3-1) \\cdot 1 + (2-1) \\cdot 1 + (3-1) \\cdot 2 = 8$. Lớp sau pooling có bước nhảy 2.",
+      "points": 3
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D5]** Điều nào **không phải** là lợi ích của kết nối tắt trong ResNet?",
+      "options": [
+        {
+          "text": "Giảm số phép tính của mỗi khối xuống còn một nửa",
+          "correct": true,
+          "why": "Đường tắt đồng nhất gần như không tốn phép tính, nhưng không làm giảm phép tính của F(x)."
+        },
+        {
+          "text": "Cho gradient đường đi thẳng về các lớp đầu",
+          "correct": false,
+          "why": "Đây là lợi ích thật."
+        },
+        {
+          "text": "Giúp các lớp dư thừa dễ học hàm đồng nhất",
+          "correct": false,
+          "why": "Đây là lợi ích thật."
+        },
+        {
+          "text": "Cho phép huấn luyện mạng hàng trăm lớp",
+          "correct": false,
+          "why": "Đây là lợi ích thật."
+        }
+      ],
+      "explanation": "Câu hỏi phủ định: chọn phát biểu sai.",
+      "points": 2
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D6]** ResNet-50 khác ResNet-34 chủ yếu ở loại khối nào?",
+      "options": [
+        {
+          "text": "Khối bottleneck 1×1 → 3×3 → 1×1",
+          "correct": true,
+          "why": "ResNet-18/34 dùng khối cơ bản hai lớp 3×3."
+        },
+        {
+          "text": "Khối Inception nhiều nhánh",
+          "correct": false,
+          "why": "Đó là GoogLeNet."
+        },
+        {
+          "text": "Khối depthwise separable",
+          "correct": false,
+          "why": "Đó là MobileNet."
+        },
+        {
+          "text": "Khối attention",
+          "correct": false,
+          "why": "Đó là Transformer."
+        }
+      ],
+      "explanation": "Bottleneck giảm mạnh tham số khi số kênh lớn.",
+      "points": 1
+    },
+    {
+      "id": "q17",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D7]** Depthwise separable với kernel 3×3, 64 kênh vào, 128 kênh ra, bỏ bias. Số tham số?",
+      "answer": 8768,
+      "tolerance": 0,
+      "explanation": "Depthwise $9 \\times 64 = 576$; pointwise $64 \\times 128 = 8.192$; tổng $8.768$ (so với $73.728$ của tích chập thường).",
+      "points": 2
+    },
+    {
+      "id": "q18",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D8]** Mạng có 3 lớp BatchNorm, mỗi lớp 64 kênh. Có bao nhiêu tham số **học được** của BatchNorm?",
+      "answer": 384,
+      "tolerance": 0,
+      "explanation": "Mỗi kênh có $\\gamma, \\beta$: $3 \\times 64 \\times 2 = 384$. Trung bình và phương sai chạy không học bằng gradient.",
+      "points": 1
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D9]** Độ dài chuỗi đầu vào của Transformer tăng gấp đôi. Kích thước ma trận điểm attention tăng gấp mấy lần?",
+      "answer": 4,
+      "tolerance": 0,
+      "explanation": "Ma trận $n \\times n$: gấp $2^2 = 4$ lần.",
+      "points": 1
+    },
+    {
+      "id": "q20",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D10]** Transformer có $d = 512$ và 8 đầu attention. Mỗi đầu có số chiều bao nhiêu?",
+      "answer": 64,
+      "tolerance": 0,
+      "explanation": "$512/8 = 64$.",
+      "points": 1
+    },
+    {
+      "id": "q21",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D11]** Mạng FFN trong khối Transformer: $d = 1024$, lớp ẩn 4096, bỏ bias. Số tham số là bao nhiêu **triệu**? Làm tròn 2 chữ số.",
+      "answer": 8.39,
+      "tolerance": 0.01,
+      "explanation": "$2 \\times 1024 \\times 4096 = 8.388.608 \\approx 8{,}39$ triệu.",
+      "points": 2
+    },
+    {
+      "id": "q22",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D12]** ViT với ảnh 224×224 và ô 14×14 (không tính token [CLS]). Bao nhiêu ô?",
+      "answer": 256,
+      "tolerance": 0,
+      "explanation": "$(224/14)^2 = 16^2 = 256$.",
+      "points": 1
+    },
+    {
+      "id": "q23",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "mock2-dl",
+      "prompt": "**[D13]** Hộp $(0, 0)$–$(10, 10)$ và hộp $(5, 0)$–$(15, 10)$. IoU? Làm tròn 3 chữ số.",
+      "answer": 0.333,
+      "tolerance": 0.002,
+      "explanation": "Giao $5 \\times 10 = 50$; hợp $100 + 100 - 50 = 150$; IoU $= 1/3$.",
+      "points": 1
+    },
+    {
+      "id": "q24",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D14]** Mask phân đoạn có Dice 0,8. IoU tương ứng là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.667,
+      "tolerance": 0.002,
+      "explanation": "$\\text{IoU} = \\text{Dice}/(2 - \\text{Dice}) = 0{,}8/1{,}2 \\approx 0{,}667$.",
+      "points": 2
+    },
+    {
+      "id": "q25",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D15]** NMS với ngưỡng IoU rất cao (0,95) thì kết quả phát hiện thường thế nào?",
+      "options": [
+        {
+          "text": "Còn nhiều hộp trùng lặp quanh cùng một vật thể",
+          "correct": true,
+          "why": "Chỉ bỏ hộp gần như trùng khít."
+        },
+        {
+          "text": "Bỏ sót nhiều vật thể đứng sát nhau",
+          "correct": false,
+          "why": "Đó là khi ngưỡng quá thấp."
+        },
+        {
+          "text": "Không ảnh hưởng",
+          "correct": false,
+          "why": "Có ảnh hưởng."
+        },
+        {
+          "text": "Mô hình huấn luyện lại",
+          "correct": false,
+          "why": "NMS là hậu xử lý."
+        }
+      ],
+      "explanation": "Ngưỡng thấp: mất vật thể sát nhau; ngưỡng cao: hộp trùng.",
+      "points": 2
+    },
+    {
+      "id": "q26",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-dl",
+      "prompt": "**[D16]** Có 300 ảnh lá cây bị bệnh, muốn phân loại 5 loại bệnh. Cách nào hợp lý nhất?",
+      "options": [
+        {
+          "text": "Fine-tune một CNN/ViT đã huấn luyện sẵn, đóng băng phần lớn thân, tăng cường dữ liệu, đánh giá bằng kiểm định chéo",
+          "correct": true,
+          "why": "Ít dữ liệu: transfer learning."
+        },
+        {
+          "text": "Huấn luyện ResNet-152 từ đầu",
+          "correct": false,
+          "why": "300 ảnh quá ít."
+        },
+        {
+          "text": "Dùng ViT từ đầu vì mạnh hơn CNN",
+          "correct": false,
+          "why": "ViT cần nhiều dữ liệu hơn nếu học từ đầu."
+        },
+        {
+          "text": "Dùng K-means vì ít nhãn",
+          "correct": false,
+          "why": "Đã có nhãn."
+        }
+      ],
+      "explanation": "Học từ đầu chỉ khi có rất nhiều dữ liệu.",
+      "points": 2
+    },
+    {
+      "id": "q27",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "mock2-genai",
+      "prompt": "**[G1]** Trung bình $-\\ln p$ của mô hình trên tập kiểm tra là 2,0 (nat/token). Perplexity? Làm tròn 2 chữ số.",
+      "answer": 7.39,
+      "tolerance": 0.01,
+      "explanation": "$e^{2} \\approx 7{,}39$.",
+      "points": 2
+    },
+    {
+      "id": "q28",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-genai",
+      "prompt": "**[G2]** Cơ sở dữ liệu vector dùng IVF. Tăng `nprobe` từ 4 lên 64 thì sao?",
+      "options": [
+        {
+          "text": "Xét nhiều cụm hơn: recall cao hơn, truy vấn chậm hơn",
+          "correct": true,
+          "why": "Đánh đổi tốc độ và recall."
+        },
+        {
+          "text": "Nhanh hơn và recall cao hơn",
+          "correct": false,
+          "why": "Có đánh đổi."
+        },
+        {
+          "text": "Giảm bộ nhớ chỉ mục",
+          "correct": false,
+          "why": "Không đổi bộ nhớ."
+        },
+        {
+          "text": "Phải embed lại toàn bộ dữ liệu",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "Tương tự `ef` của HNSW.",
+      "points": 2
+    },
+    {
+      "id": "q29",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-genai",
+      "prompt": "**[G3]** Sinh ảnh bằng diffusion, tăng mạnh hệ số classifier-free guidance. Thường thấy gì?",
+      "options": [
+        {
+          "text": "Ảnh bám sát mô tả hơn nhưng kém đa dạng, có thể quá bão hoà",
+          "correct": true,
+          "why": "Đánh đổi độ bám mô tả và đa dạng."
+        },
+        {
+          "text": "Sinh nhanh hơn nhiều",
+          "correct": false,
+          "why": "Không giảm số bước."
+        },
+        {
+          "text": "Ảnh hoàn toàn ngẫu nhiên",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "Không ảnh hưởng",
+          "correct": false,
+          "why": "Có ảnh hưởng."
+        }
+      ],
+      "explanation": "Guidance vừa phải thường cho kết quả cân bằng.",
+      "points": 2
+    },
+    {
+      "id": "q30",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "mock2-genai",
+      "prompt": "**[G4]** Muốn đánh giá chatbot tóm tắt hợp đồng. Nhóm chỉ dùng ROUGE so với bản tóm tắt mẫu. Thiếu sót lớn nhất?",
+      "options": [
+        {
+          "text": "ROUGE đo chồng lấp từ, không đo tóm tắt có đúng sự thật, có bỏ sót điều khoản quan trọng hay không",
+          "correct": true,
+          "why": "Cần kiểm tra faithfulness và người đánh giá."
+        },
+        {
+          "text": "ROUGE chỉ dùng cho tiếng Anh",
+          "correct": false,
+          "why": "Dùng được với nhiều ngôn ngữ (cần tách từ phù hợp)."
+        },
+        {
+          "text": "ROUGE quá chậm",
+          "correct": false,
+          "why": "Rất nhanh."
+        },
+        {
+          "text": "Phải dùng perplexity thay thế",
+          "correct": false,
+          "why": "Perplexity không đo chất lượng tóm tắt."
+        }
+      ],
+      "explanation": "Kết hợp chỉ số tự động, LLM giám khảo có kiểm định và người duyệt.",
+      "points": 2
+    }
+  ]
+}

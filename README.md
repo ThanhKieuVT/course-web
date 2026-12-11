@@ -148,6 +148,8 @@ Mỗi project có `starter/` (code khung có TODO), `solution/` (lời giải m�
 
 | Bài | Thư mục `project/` | Biến môi trường | Số test | Cần gói |
 |---|---|---|---|---|
+| C0 | `lessons/c0-classic-ml/project` | `CLASSIC_IMPL=solution` | 22 | không |
+| C1b | `lessons/c1b-deep-learning/project` | `DLCALC_IMPL=solution` | 16 | không |
 | B1 | `lessons/b1-python/project` | `HANDCODE_IMPL=solution` | 23 | không |
 | B2 | `lessons/b2-data/project` | `DATA_IMPL=solution` | 14 | pandas (đã thử 2.2 và 3.0) |
 | C1 | `lessons/c1-ml-metrics/project` | `METRICS_IMPL=solution` | 26 | không |
@@ -159,11 +161,11 @@ python3 -m unittest discover -s tests -v                          # chấm start
 METRICS_IMPL=solution python3 -m unittest discover -s tests -v    # lời giải mẫu: 26/26
 ```
 
-`node tests/e2e/codelab.mjs` chạy cả 4 project này trong trình duyệt (Pyodide; B2 dùng pandas và sqlite3).
+`node tests/e2e/codelab.mjs` chạy cả 6 project này trong trình duyệt (Pyodide; B2 dùng pandas và sqlite3).
 
 ## Đề thi thử cho chế độ kiểm tra
 
-`content/courses/ai-thuc-chien/exams/de-thi-thu-01.json`: 40 câu trắc nghiệm (69 điểm) của bài T1, đúng định dạng nhập của trang `exam-admin.html` (`{title, questions}`, mỗi câu có `points`, loại `single` / `multi` / `numeric`). Giáo viên bấm **📂 Chọn file đề (.json)** khi tạo bài kiểm tra. File được sinh cùng `quiz.json` của bài T1 nên hai bản luôn khớp nhau.
+`content/courses/ai-thuc-chien/exams/de-thi-thu-01.json` (40 câu, 69 điểm, bài T1) và `de-thi-thu-02.json` (30 câu, 53 điểm, bài T2, trọng tâm ML và deep learning), đúng định dạng nhập của trang `exam-admin.html` (`{title, questions}`, mỗi câu có `points`, loại `single` / `multi` / `numeric`). Giáo viên bấm **📂 Chọn file đề (.json)** khi tạo bài kiểm tra. Mỗi file được sinh cùng `quiz.json` của bài tương ứng nên hai bản luôn khớp nhau.
 
 ## Nguồn nội dung
 

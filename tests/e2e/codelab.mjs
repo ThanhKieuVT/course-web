@@ -81,6 +81,8 @@ try {
     ["B1", "b1-python", "handcode.py", "def top_k_words", 23],
     ["B2", "b2-data", "data.py", "def clean_orders", 14], // cần pandas + sqlite3 trong Pyodide
     ["C3", "c3-rag-agent", "retrieval.py", "def chunk_words", 17],
+    ["C0", "c0-classic-ml", "classic.py", "def entropy", 22],
+    ["C1b", "c1b-deep-learning", "dlcalc.py", "def conv_output_size", 16],
   ];
   for (const [code, lesson, file, marker, n] of ATC_LABS) {
     await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=ai-thuc-chien&id=${lesson}&tab=project`, { waitUntil: "networkidle0" });

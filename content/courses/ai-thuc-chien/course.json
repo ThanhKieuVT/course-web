@@ -146,6 +146,28 @@
           }
         },
         {
+          "id": "c1b-deep-learning",
+          "code": "C1b",
+          "title": "Deep learning & Transformer",
+          "subtitle": "Gradient, chuẩn hoá, CNN, VGG, Inception, ResNet, MobileNet, U-Net, LSTM, attention, ViT, IoU và NMS",
+          "path": "lessons/c1b-deep-learning",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/dlcalc.py",
+            "support": [
+              "tests/test_dlcalc.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "dlcalc",
+            "snippet": "d = load_student()   # file dlcalc.py của bạn\n\nprint(d.conv_output_size(224, 7, 2, 3))   # mong đợi: 112\nprint(d.conv_params(3, 64, 128))           # mong đợi: 73856\n"
+          }
+        },
+        {
           "id": "c2-llm",
           "code": "C2",
           "title": "LLM & Generative AI",
@@ -235,6 +257,18 @@
           "title": "Đề thi thử 01 (90 phút)",
           "subtitle": "40 câu trắc nghiệm A–D có điểm, 3 tình huống và 1 bài viết code có đáp án mẫu và rubric",
           "path": "lessons/t1-mock",
+          "sources": [
+            "Đề thi thử do khoá học tự soạn, cấu trúc không phải của kỳ thi chính thức. Mọi con số đã tính lại bằng code."
+          ],
+          "status": "ready",
+          "resources": []
+        },
+        {
+          "id": "t2-mock-ml-dl",
+          "code": "T2",
+          "title": "Đề thi thử 02: ML & Deep learning (75 phút)",
+          "subtitle": "30 câu trắc nghiệm có điểm về ML cổ điển, CNN, ResNet, Transformer, thị giác; 2 tình huống và 1 bài viết code",
+          "path": "lessons/t2-mock-ml-dl",
           "sources": [
             "Đề thi thử do khoá học tự soạn, cấu trúc không phải của kỳ thi chính thức. Mọi con số đã tính lại bằng code."
           ],

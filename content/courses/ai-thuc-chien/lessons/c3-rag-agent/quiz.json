@@ -442,6 +442,76 @@
         }
       ],
       "explanation": "Mỗi công cụ chỉ đúng quyền cần thiết."
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "ann-index",
+      "prompt": "Kho có 10 triệu vector 768 chiều. Tìm chính xác (so với mọi vector) cần khoảng bao nhiêu **tỉ** phép nhân cho một câu hỏi? Làm tròn 1 chữ số.",
+      "answer": 7.7,
+      "tolerance": 0.1,
+      "explanation": "$10^7 \\times 768 \\approx 7{,}7 \\times 10^9$. Vì vậy cần ANN."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ann-index",
+      "prompt": "Chỉ mục HNSW trả về thiếu nhiều tài liệu đúng so với tìm chính xác (recall của chỉ mục thấp). Chỉnh gì trước?",
+      "options": [
+        {
+          "text": "Tăng `ef` khi tìm (và `M` khi xây nếu cần): nhiều ứng viên hơn, recall cao hơn, đổi lại chậm hơn",
+          "correct": true,
+          "why": "Đánh đổi tốc độ và recall."
+        },
+        {
+          "text": "Giảm `ef` xuống 1",
+          "correct": false,
+          "why": "Recall còn thấp hơn."
+        },
+        {
+          "text": "Đổi sang LLM lớn hơn",
+          "correct": false,
+          "why": "Không liên quan truy xuất."
+        },
+        {
+          "text": "Tăng temperature",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Với IVF, tham số tương ứng là `nprobe`."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "ann-index",
+      "prompt": "Hệ thống tìm top-10 bằng ANN rồi mới lọc theo quyền của người hỏi. Người dùng ở phòng ban nhỏ thường nhận 0–2 kết quả. Vì sao và sửa thế nào?",
+      "options": [
+        {
+          "text": "Lọc sau khi tìm loại gần hết top-10; dùng chỉ mục hỗ trợ lọc trong lúc tìm, hoặc lấy nhiều ứng viên hơn trước khi lọc",
+          "correct": true,
+          "why": "Post-filtering làm hụt kết quả khi bộ lọc chặt."
+        },
+        {
+          "text": "Do embedding kém, phải đổi mô hình",
+          "correct": false,
+          "why": "Không phải nguyên nhân."
+        },
+        {
+          "text": "Bỏ lọc quyền cho đủ kết quả",
+          "correct": false,
+          "why": "Vi phạm quyền truy cập."
+        },
+        {
+          "text": "Giảm top-k xuống 5",
+          "correct": false,
+          "why": "Còn ít hơn."
+        }
+      ],
+      "explanation": "Lọc quyền vẫn phải làm, nhưng làm đúng chỗ."
     }
   ]
 }

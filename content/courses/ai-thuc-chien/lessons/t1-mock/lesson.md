@@ -28,7 +28,7 @@ Gợi ý luyện như thi thật:
 
 1. Bấm giờ **45 phút** cho 40 câu.
 2. Làm hết rồi mới xem giải thích.
-3. Câu sai: mở lại bài tương ứng (A1–A3, B1–B2, C1–C4, D1–D2) theo nhãn phần, đọc lại mục liên quan.
+3. Câu sai: mở lại bài tương ứng (A1–A3, B1–B2, C0–C4, D1–D2) theo nhãn phần, đọc lại mục liên quan.
 
 ### Dùng làm bài kiểm tra có giới hạn thời gian (cho giáo viên)
 
@@ -176,6 +176,6 @@ Kiểm tra: ví dụ trong đề có TP = 2, FP = 1, FN = 1, nên cả ba chỉ 
 |---|---|
 | A dưới 60% | Ôn lại A1 (phần trăm, chi phí), A2 (vector, gradient), A3 (Bayes, sai số chuẩn) |
 | B dưới 60% | Ôn B1 (tham chiếu, giá trị mặc định), B2 (pandas, SQL NULL và JOIN); làm lại Project của B1, B2 |
-| C dưới 60% | Ôn C1 (chỉ số, rò rỉ), C3 (RAG, agent), C4 (triển khai, vận hành) |
+| C dưới 60% | Ôn C1 (chỉ số, rò rỉ), C3 (RAG, agent), C4 (triển khai, vận hành); làm thêm đề 02 (bài T2) về ML và deep learning |
 | D dưới 60% | Ôn D1 (kéo theo, 4 thẻ), D2 (luật dữ liệu cá nhân, luật AI, công bằng) |
 | Tự luận dưới 25/40 | Luyện viết theo khung 4 bước, luôn có số liệu và đánh đổi |

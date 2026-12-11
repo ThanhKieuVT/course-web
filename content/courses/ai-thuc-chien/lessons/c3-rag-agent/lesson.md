@@ -64,6 +64,23 @@ $$\text{RRF}(d) = \sum_{\text{danh sách } L} \frac{1}{k + \text{hạng}_L(d)}, 
 
 D1 đứng đầu vì **cả hai** cách đều xếp nó cao. Tài liệu chỉ xuất hiện ở một danh sách bị xếp sau.
 
+<a id="ann"></a>
+### Chỉ mục vector: tìm gần đúng (ANN)
+
+So câu hỏi với **mọi** vector (tìm chính xác) tốn $N \times d$ phép nhân mỗi câu hỏi: 10 triệu đoạn, 768 chiều là khoảng 7,7 tỉ phép nhân. Vì vậy cơ sở dữ liệu vector dùng **tìm láng giềng gần đúng** (ANN), chấp nhận bỏ sót một ít để nhanh hơn rất nhiều:
+
+| Chỉ mục | Ý tưởng | Tham số đánh đổi |
+|---|---|---|
+| **HNSW** | Đồ thị nhiều tầng; đi từ tầng thưa xuống tầng dày theo các cạnh gần nhất | `M` (số cạnh mỗi nút), `ef` (số ứng viên khi tìm): lớn thì recall cao hơn nhưng chậm và tốn RAM hơn |
+| **IVF** | Phân cụm trước (K-means, bài C0); khi tìm chỉ xét vài cụm gần nhất | `nprobe` (số cụm xét): lớn thì recall cao hơn, chậm hơn |
+| **PQ** (lượng tử hoá tích) | Nén mỗi vector thành vài byte mã | Tiết kiệm bộ nhớ nhiều lần, giảm độ chính xác; hay kết hợp IVF-PQ |
+
+Lưu ý khi vận hành:
+
+- Đo **recall của chỉ mục ANN** so với tìm chính xác trên một mẫu câu hỏi, chọn tham số theo mục tiêu độ trễ (bài A1 có ước lượng bộ nhớ).
+- **Lọc metadata** (theo quyền, ngày) cùng ANN: lọc **sau** khi tìm có thể còn quá ít kết quả; nên dùng chỉ mục hỗ trợ lọc trong lúc tìm, hoặc tăng số ứng viên.
+- Xoá hoặc cập nhật nhiều trong HNSW có thể làm chất lượng đồ thị giảm dần, cần xây lại chỉ mục định kỳ.
+
 <a id="rerank"></a>
 ## 5. Rerank
 
@@ -178,3 +195,4 @@ Thiết kế hay dùng: agent **soạn sẵn** hành động (ví dụ "hoàn 35
 | Sai do đâu | Recall thấp → truy xuất; recall cao mà sai → khâu sinh |
 | Agent | Mô hình đề xuất, code chạy; giới hạn bước; kiểm tra tham số; log |
 | Con người duyệt | Hành động không đảo ngược được, giá trị lớn, không chắc chắn |
+| Tìm vector nhanh? | ANN: HNSW (`M`, `ef`), IVF (`nprobe`), PQ để nén; đo recall so với tìm chính xác |

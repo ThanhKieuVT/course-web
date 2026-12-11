@@ -9,7 +9,7 @@ Phần C hỏi nhiều về **mô hình ngôn ngữ lớn (LLM)** dưới góc n
 - Cache thế nào cho rẻ mà không trả lời sai?
 - Vì sao mô hình "bịa", và giảm bằng cách nào?
 
-Bài **C3** đi sâu vào RAG và agent; bài **C4** nói về triển khai, vận hành và đánh giá.
+Bài **C1b** giải thích kiến trúc Transformer; bài **C3** đi sâu vào RAG và agent; bài **C4** nói về triển khai, vận hành và đánh giá.
 
 <a id="chon-cong-cu"></a>
 ## 2. Chọn đúng công cụ
@@ -118,8 +118,42 @@ Nguyên tắc an toàn khi cache câu trả lời:
 - Khi chính sách hay tài liệu thay đổi, phải **xoá cache liên quan**, nếu không chatbot tiếp tục trả lời theo chính sách cũ.
 - Đặt ngưỡng semantic cache khá chặt; chỉ cache các câu hỏi chung, không cache câu hỏi về dữ liệu cá nhân.
 
+<a id="danh-gia-sinh"></a>
+## 10. Đo mô hình sinh và mô hình sinh ảnh
+
+### Perplexity
+
+Perplexity đo mô hình ngôn ngữ "bất ngờ" bao nhiêu trước một đoạn văn: $\text{PPL} = \exp\left(-\frac{1}{N}\sum_i \ln p(x_i \mid x_{<i})\right)$. Càng thấp càng tốt.
+
+- Mô hình gán xác suất 0,5; 0,25; 0,125 cho 3 token thật: PPL $= \exp\big((\ln 2 + \ln 4 + \ln 8)/3\big) = 4$. Hiểu nôm na: mô hình phân vân như chọn ngẫu nhiên giữa 4 khả năng.
+- Mô hình đoán đều trên $V$ token thì PPL $= V$.
+- Chỉ so sánh được giữa các mô hình **cùng tokenizer** và cùng tập dữ liệu. PPL thấp không có nghĩa là trả lời đúng hay hữu ích.
+
+### BLEU và ROUGE
+
+Hai chỉ số so **chồng lấp từ** giữa văn bản sinh ra và văn bản tham chiếu:
+
+| | BLEU | ROUGE |
+|---|---|---|
+| Thiên về | **Precision** của n-gram (từ sinh ra có trong tham chiếu không), phạt câu quá ngắn | **Recall** (nội dung tham chiếu có được nhắc lại không); ROUGE-L dùng chuỗi con chung dài nhất |
+| Hay dùng cho | Dịch máy | Tóm tắt |
+
+Ví dụ ROUGE-1: tham chiếu "con mèo ngồi trên thảm" (5 từ), sinh ra "con mèo nằm trên thảm": trùng 4 từ, recall $= 4/5 = 0{,}8$.
+
+Hạn chế: "giá giảm" và "giá hạ" bị coi là khác nhau, còn câu sai sự thật nhưng nhiều từ trùng vẫn được điểm cao. Với LLM hiện nay thường kết hợp golden set, LLM làm giám khảo có kiểm định và đánh giá của người (bài C4).
+
+### Mô hình sinh ảnh
+
+| Họ mô hình | Cách sinh | Điểm cần nhớ |
+|---|---|---|
+| **GAN** | Bộ sinh và bộ phân biệt đấu nhau | Ảnh sắc nét; huấn luyện không ổn định, dễ **sụp mode** (chỉ sinh vài kiểu ảnh) |
+| **VAE** | Mã hoá ảnh thành phân phối trong không gian ẩn rồi giải mã | Ổn định; ảnh hay bị mờ |
+| **Diffusion** | Học **khử nhiễu**: quá trình thuận thêm nhiễu dần vào ảnh; mô hình học đảo ngược từng bước, sinh ảnh từ nhiễu thuần | Chất lượng và đa dạng cao; sinh **chậm** vì nhiều bước (giảm bằng bộ lấy mẫu ít bước, chạy trong không gian ẩn như Stable Diffusion) |
+
+Sinh ảnh theo câu mô tả: văn bản được mã hoá (ví dụ bằng bộ mã hoá kiểu CLIP, bài C1b) và đưa vào mạng khử nhiễu qua cross-attention; **classifier-free guidance** tăng mức bám theo câu mô tả, đổi lại ảnh kém đa dạng hơn.
+
 <a id="tong-ket"></a>
-## 10. Tổng kết
+## 11. Tổng kết
 
 | Câu hỏi | Trả lời nhanh |
 |---|---|
@@ -131,3 +165,5 @@ Nguyên tắc an toàn khi cache câu trả lời:
 | Giảm bịa? | Dựa trên tài liệu, trích dẫn, cho phép "không biết", kiểm tra sau khi sinh |
 | GPU không đủ bộ nhớ? | Lượng tử hoá, mô hình nhỏ hơn, giảm ngữ cảnh/batch |
 | Semantic cache? | Rủi ro trúng sai; khoá gồm phiên bản và quyền; xoá khi dữ liệu đổi |
+| Perplexity, BLEU, ROUGE? | $\exp$(trung bình $-\ln p$); precision n-gram cho dịch; recall cho tóm tắt; không đo tính đúng |
+| Diffusion? | Học khử nhiễu từng bước; chất lượng cao, sinh chậm; GAN dễ sụp mode, VAE mờ |

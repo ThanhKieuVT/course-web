@@ -743,162 +743,6 @@
       "summary": "n tỉ lệ 1/MDE²; một chỉ số chính; không dừng sớm khi thấy p < 0,05; SRM là lỗi kỹ thuật."
     },
     {
-      "id": "tool-choice",
-      "name": "Chọn quy tắc, ML, LLM, RAG hay fine-tune",
-      "lesson": "c2-llm",
-      "anchor": "chon-cong-cu",
-      "requires": [
-        "ml-task-types"
-      ],
-      "summary": "Đi từ giải pháp đơn giản nhất; RAG để biết thêm, fine-tune để làm khác đi; quyết định lớn cần người duyệt."
-    },
-    {
-      "id": "tokens-context",
-      "name": "Token và cửa sổ ngữ cảnh",
-      "lesson": "c2-llm",
-      "anchor": "token",
-      "requires": [],
-      "summary": "Ngữ cảnh gồm cả đầu vào và đầu ra; attention O(n²); lost in the middle; tiếng Việt thường tốn token hơn."
-    },
-    {
-      "id": "gen-params",
-      "name": "Tham số sinh và đầu ra có cấu trúc",
-      "lesson": "c2-llm",
-      "anchor": "tham-so",
-      "requires": [
-        "tokens-context"
-      ],
-      "summary": "temperature, top-p, max_tokens cắt cụt JSON; structured output; luôn validate."
-    },
-    {
-      "id": "prompting",
-      "name": "Viết prompt",
-      "lesson": "c2-llm",
-      "anchor": "prompt",
-      "requires": [
-        "gen-params"
-      ],
-      "summary": "Rõ nhiệm vụ, ví dụ, tách chỉ dẫn và dữ liệu, cho phép nói không biết, suy nghĩ từng bước."
-    },
-    {
-      "id": "llm-lifecycle",
-      "name": "Vòng đời LLM và ảo giác",
-      "lesson": "c2-llm",
-      "anchor": "vong-doi",
-      "requires": [],
-      "summary": "Pretraining, SFT, RLHF/DPO; ảo giác và cách giảm."
-    },
-    {
-      "id": "peft",
-      "name": "Fine-tune hiệu quả: LoRA, QLoRA",
-      "lesson": "c2-llm",
-      "anchor": "fine-tune",
-      "requires": [
-        "llm-lifecycle"
-      ],
-      "summary": "Chỉ học ΔW = BA hạng thấp; QLoRA trên mô hình 4-bit; cần dữ liệu chất lượng và bộ đánh giá."
-    },
-    {
-      "id": "inference-perf",
-      "name": "Lượng tử hoá và hiệu năng suy luận",
-      "lesson": "c2-llm",
-      "anchor": "hieu-nang",
-      "requires": [
-        "tokens-context"
-      ],
-      "summary": "INT8/INT4, batching, distillation, streaming; bộ nhớ = tham số × byte + KV cache."
-    },
-    {
-      "id": "llm-cache",
-      "name": "Cache cho ứng dụng LLM",
-      "lesson": "c2-llm",
-      "anchor": "cache",
-      "requires": [
-        "gen-params"
-      ],
-      "summary": "Exact, semantic (trúng sai), prompt caching; khoá gồm phiên bản và quyền; xoá khi dữ liệu đổi."
-    },
-    {
-      "id": "rag-pipeline",
-      "name": "Pipeline RAG",
-      "lesson": "c3-rag-agent",
-      "anchor": "pipeline",
-      "requires": [
-        "tool-choice"
-      ],
-      "summary": "Nạp tài liệu (làm sạch, chia đoạn, metadata, embed) và trả lời (viết lại câu hỏi, truy xuất, rerank, sinh có trích dẫn)."
-    },
-    {
-      "id": "chunking",
-      "name": "Chia đoạn",
-      "lesson": "c3-rag-agent",
-      "anchor": "chunking",
-      "requires": [
-        "rag-pipeline"
-      ],
-      "summary": "Quá lớn thì loãng, quá nhỏ thì mất ngữ cảnh; overlap; chia theo cấu trúc; small-to-big."
-    },
-    {
-      "id": "hybrid-rrf",
-      "name": "Truy xuất lai và RRF",
-      "lesson": "c3-rag-agent",
-      "anchor": "hybrid",
-      "requires": [
-        "chunking"
-      ],
-      "summary": "Vector mạnh về đồng nghĩa, BM25 mạnh về mã hiếm; RRF = Σ 1/(k + hạng)."
-    },
-    {
-      "id": "rerank",
-      "name": "Rerank",
-      "lesson": "c3-rag-agent",
-      "anchor": "rerank",
-      "requires": [
-        "hybrid-rrf"
-      ],
-      "summary": "Bi-encoder lọc nhanh, cross-encoder xếp lại chính xác hơn."
-    },
-    {
-      "id": "rag-ops",
-      "name": "Metadata, quyền, index lại",
-      "lesson": "c3-rag-agent",
-      "anchor": "van-hanh-rag",
-      "requires": [
-        "rag-pipeline"
-      ],
-      "summary": "Lọc quyền ở bước truy xuất; đổi embedding model thì embed lại; xoá tài liệu cũ khỏi chỉ mục."
-    },
-    {
-      "id": "rag-eval",
-      "name": "Đánh giá RAG",
-      "lesson": "c3-rag-agent",
-      "anchor": "danh-gia",
-      "requires": [
-        "hybrid-rrf"
-      ],
-      "summary": "Recall@k, Precision@k, MRR, nDCG; faithfulness; recall thấp sửa truy xuất, recall cao mà sai sửa khâu sinh."
-    },
-    {
-      "id": "agents",
-      "name": "Agent và gọi công cụ",
-      "lesson": "c3-rag-agent",
-      "anchor": "agent",
-      "requires": [
-        "rag-pipeline"
-      ],
-      "summary": "Mô hình đề xuất, code chạy; giới hạn bước; kiểm tra tham số; idempotent; log."
-    },
-    {
-      "id": "hitl",
-      "name": "Con người duyệt, quyền tối thiểu",
-      "lesson": "c3-rag-agent",
-      "anchor": "hitl",
-      "requires": [
-        "agents"
-      ],
-      "summary": "Hành động không đảo ngược được, giá trị lớn, không chắc chắn thì cần người duyệt; quyền tối thiểu."
-    },
-    {
       "id": "reproducibility",
       "name": "Tái lập và training-serving skew",
       "lesson": "c4-mlops-product",
@@ -1154,6 +998,349 @@
         "logistic-reg"
       ],
       "summary": "Bảng: boosting; cần giải thích: logistic, cây nông; bắt đầu bằng baseline."
+    },
+    {
+      "id": "nn-basics",
+      "name": "Mạng nơ-ron và gradient",
+      "lesson": "c1b-deep-learning",
+      "anchor": "mang-no-ron",
+      "requires": [
+        "derivative",
+        "gradient-descent"
+      ],
+      "summary": "Dense: n_in·n_out + n_out; kích hoạt phi tuyến; sigmoid ≤ 0,25 gây gradient biến mất; clipping; khởi tạo He/Xavier."
+    },
+    {
+      "id": "dl-regularization",
+      "name": "Dropout, BatchNorm, LayerNorm",
+      "lesson": "c1b-deep-learning",
+      "anchor": "chuan-hoa",
+      "requires": [
+        "nn-basics",
+        "regularization"
+      ],
+      "summary": "Dropout chỉ khi huấn luyện; BatchNorm theo batch, LayerNorm theo mẫu; nhớ model.eval()."
+    },
+    {
+      "id": "cnn-basics",
+      "name": "Tích chập",
+      "lesson": "c1b-deep-learning",
+      "anchor": "cnn",
+      "requires": [
+        "nn-basics",
+        "matmul"
+      ],
+      "summary": "W_out = ⌊(W − K + 2P)/S⌋ + 1; tham số K²·C_in·C_out + C_out; vùng nhìn; 1×1 trộn kênh."
+    },
+    {
+      "id": "cnn-architectures",
+      "name": "Các kiến trúc CNN kinh điển",
+      "lesson": "c1b-deep-learning",
+      "anchor": "kien-truc",
+      "requires": [
+        "cnn-basics"
+      ],
+      "summary": "LeNet, AlexNet, VGG (3×3), Inception (1×1), DenseNet, MobileNet (depthwise separable), EfficientNet, U-Net."
+    },
+    {
+      "id": "resnet",
+      "name": "ResNet và kết nối tắt",
+      "lesson": "c1b-deep-learning",
+      "anchor": "resnet",
+      "requires": [
+        "cnn-architectures"
+      ],
+      "summary": "Suy thoái khi sâu (không phải quá khớp); y = F(x) + x; gradient có đường +1; bottleneck 1×1–3×3–1×1; projection 1×1."
+    },
+    {
+      "id": "transfer-learning",
+      "name": "Transfer learning",
+      "lesson": "c1b-deep-learning",
+      "anchor": "transfer",
+      "requires": [
+        "cnn-architectures"
+      ],
+      "summary": "Đóng băng thân hoặc fine-tune với learning rate nhỏ, tuỳ lượng và độ giống của dữ liệu."
+    },
+    {
+      "id": "rnn-lstm",
+      "name": "RNN và LSTM",
+      "lesson": "c1b-deep-learning",
+      "anchor": "rnn",
+      "requires": [
+        "nn-basics"
+      ],
+      "summary": "Trạng thái ẩn; gradient biến mất qua thời gian; cổng và cell state; tính tuần tự."
+    },
+    {
+      "id": "transformer",
+      "name": "Transformer và attention",
+      "lesson": "c1b-deep-learning",
+      "anchor": "transformer",
+      "requires": [
+        "rnn-lstm",
+        "resnet",
+        "softmax-ce"
+      ],
+      "summary": "softmax(QKᵀ/√d)V; multi-head; mã hoá vị trí; mask nhân quả; encoder/decoder; ≈12d² mỗi khối."
+    },
+    {
+      "id": "vit",
+      "name": "Vision Transformer",
+      "lesson": "c1b-deep-learning",
+      "anchor": "vit",
+      "requires": [
+        "transformer",
+        "cnn-basics"
+      ],
+      "summary": "Cắt ảnh thành ô làm token; (224/16)² = 196 + CLS; cần nhiều dữ liệu hơn CNN; CLIP."
+    },
+    {
+      "id": "vision-tasks",
+      "name": "Phát hiện và phân đoạn",
+      "lesson": "c1b-deep-learning",
+      "anchor": "thi-giac",
+      "requires": [
+        "cnn-architectures",
+        "precision-recall"
+      ],
+      "summary": "IoU, NMS, mAP; một và hai giai đoạn; Dice = 2·IoU/(1 + IoU)."
+    },
+    {
+      "id": "tool-choice",
+      "name": "Chọn quy tắc, ML, LLM, RAG hay fine-tune",
+      "lesson": "c2-llm",
+      "anchor": "chon-cong-cu",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "Đi từ giải pháp đơn giản nhất; RAG để biết thêm, fine-tune để làm khác đi; quyết định lớn cần người duyệt."
+    },
+    {
+      "id": "tokens-context",
+      "name": "Token và cửa sổ ngữ cảnh",
+      "lesson": "c2-llm",
+      "anchor": "token",
+      "requires": [],
+      "summary": "Ngữ cảnh gồm cả đầu vào và đầu ra; attention O(n²); lost in the middle; tiếng Việt thường tốn token hơn."
+    },
+    {
+      "id": "gen-params",
+      "name": "Tham số sinh và đầu ra có cấu trúc",
+      "lesson": "c2-llm",
+      "anchor": "tham-so",
+      "requires": [
+        "tokens-context"
+      ],
+      "summary": "temperature, top-p, max_tokens cắt cụt JSON; structured output; luôn validate."
+    },
+    {
+      "id": "prompting",
+      "name": "Viết prompt",
+      "lesson": "c2-llm",
+      "anchor": "prompt",
+      "requires": [
+        "gen-params"
+      ],
+      "summary": "Rõ nhiệm vụ, ví dụ, tách chỉ dẫn và dữ liệu, cho phép nói không biết, suy nghĩ từng bước."
+    },
+    {
+      "id": "llm-lifecycle",
+      "name": "Vòng đời LLM và ảo giác",
+      "lesson": "c2-llm",
+      "anchor": "vong-doi",
+      "requires": [],
+      "summary": "Pretraining, SFT, RLHF/DPO; ảo giác và cách giảm."
+    },
+    {
+      "id": "peft",
+      "name": "Fine-tune hiệu quả: LoRA, QLoRA",
+      "lesson": "c2-llm",
+      "anchor": "fine-tune",
+      "requires": [
+        "llm-lifecycle"
+      ],
+      "summary": "Chỉ học ΔW = BA hạng thấp; QLoRA trên mô hình 4-bit; cần dữ liệu chất lượng và bộ đánh giá."
+    },
+    {
+      "id": "inference-perf",
+      "name": "Lượng tử hoá và hiệu năng suy luận",
+      "lesson": "c2-llm",
+      "anchor": "hieu-nang",
+      "requires": [
+        "tokens-context"
+      ],
+      "summary": "INT8/INT4, batching, distillation, streaming; bộ nhớ = tham số × byte + KV cache."
+    },
+    {
+      "id": "llm-cache",
+      "name": "Cache cho ứng dụng LLM",
+      "lesson": "c2-llm",
+      "anchor": "cache",
+      "requires": [
+        "gen-params"
+      ],
+      "summary": "Exact, semantic (trúng sai), prompt caching; khoá gồm phiên bản và quyền; xoá khi dữ liệu đổi."
+    },
+    {
+      "id": "gen-eval",
+      "name": "Perplexity, BLEU, ROUGE",
+      "lesson": "c2-llm",
+      "anchor": "danh-gia-sinh",
+      "requires": [
+        "tokens-context"
+      ],
+      "summary": "PPL = exp(trung bình −ln p), cùng tokenizer mới so được; BLEU thiên precision, ROUGE thiên recall; không đo tính đúng."
+    },
+    {
+      "id": "image-gen",
+      "name": "GAN, VAE, diffusion",
+      "lesson": "c2-llm",
+      "anchor": "danh-gia-sinh",
+      "requires": [
+        "gen-eval"
+      ],
+      "summary": "GAN sắc nhưng sụp mode; VAE mờ; diffusion học khử nhiễu, chất lượng cao, sinh chậm; guidance."
+    },
+    {
+      "id": "rag-pipeline",
+      "name": "Pipeline RAG",
+      "lesson": "c3-rag-agent",
+      "anchor": "pipeline",
+      "requires": [
+        "tool-choice"
+      ],
+      "summary": "Nạp tài liệu (làm sạch, chia đoạn, metadata, embed) và trả lời (viết lại câu hỏi, truy xuất, rerank, sinh có trích dẫn)."
+    },
+    {
+      "id": "chunking",
+      "name": "Chia đoạn",
+      "lesson": "c3-rag-agent",
+      "anchor": "chunking",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Quá lớn thì loãng, quá nhỏ thì mất ngữ cảnh; overlap; chia theo cấu trúc; small-to-big."
+    },
+    {
+      "id": "hybrid-rrf",
+      "name": "Truy xuất lai và RRF",
+      "lesson": "c3-rag-agent",
+      "anchor": "hybrid",
+      "requires": [
+        "chunking"
+      ],
+      "summary": "Vector mạnh về đồng nghĩa, BM25 mạnh về mã hiếm; RRF = Σ 1/(k + hạng)."
+    },
+    {
+      "id": "rerank",
+      "name": "Rerank",
+      "lesson": "c3-rag-agent",
+      "anchor": "rerank",
+      "requires": [
+        "hybrid-rrf"
+      ],
+      "summary": "Bi-encoder lọc nhanh, cross-encoder xếp lại chính xác hơn."
+    },
+    {
+      "id": "rag-ops",
+      "name": "Metadata, quyền, index lại",
+      "lesson": "c3-rag-agent",
+      "anchor": "van-hanh-rag",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Lọc quyền ở bước truy xuất; đổi embedding model thì embed lại; xoá tài liệu cũ khỏi chỉ mục."
+    },
+    {
+      "id": "rag-eval",
+      "name": "Đánh giá RAG",
+      "lesson": "c3-rag-agent",
+      "anchor": "danh-gia",
+      "requires": [
+        "hybrid-rrf"
+      ],
+      "summary": "Recall@k, Precision@k, MRR, nDCG; faithfulness; recall thấp sửa truy xuất, recall cao mà sai sửa khâu sinh."
+    },
+    {
+      "id": "agents",
+      "name": "Agent và gọi công cụ",
+      "lesson": "c3-rag-agent",
+      "anchor": "agent",
+      "requires": [
+        "rag-pipeline"
+      ],
+      "summary": "Mô hình đề xuất, code chạy; giới hạn bước; kiểm tra tham số; idempotent; log."
+    },
+    {
+      "id": "hitl",
+      "name": "Con người duyệt, quyền tối thiểu",
+      "lesson": "c3-rag-agent",
+      "anchor": "hitl",
+      "requires": [
+        "agents"
+      ],
+      "summary": "Hành động không đảo ngược được, giá trị lớn, không chắc chắn thì cần người duyệt; quyền tối thiểu."
+    },
+    {
+      "id": "ann-index",
+      "name": "Chỉ mục vector ANN",
+      "lesson": "c3-rag-agent",
+      "anchor": "ann",
+      "requires": [
+        "hybrid-rrf"
+      ],
+      "summary": "Tìm chính xác tốn N·d; HNSW (M, ef), IVF (nprobe), PQ nén; đo recall so với tìm chính xác; lọc metadata khi tìm."
+    },
+    {
+      "id": "mock2-ml",
+      "name": "Đề 02: học máy cổ điển",
+      "lesson": "t2-mock-ml-dl",
+      "anchor": "trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "decision-tree",
+        "naive-bayes",
+        "feature-prep"
+      ],
+      "summary": "Gini, information gain, kNN, logistic, Naive Bayes, one-hot, rò rỉ, bagging."
+    },
+    {
+      "id": "mock2-dl",
+      "name": "Đề 02: deep learning",
+      "lesson": "t2-mock-ml-dl",
+      "anchor": "trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "cnn-basics",
+        "resnet",
+        "transformer",
+        "vision-tasks"
+      ],
+      "summary": "Tích chập, vùng nhìn, ResNet, MobileNet, attention, ViT, IoU, Dice."
+    },
+    {
+      "id": "mock2-genai",
+      "name": "Đề 02: mô hình sinh và truy xuất",
+      "lesson": "t2-mock-ml-dl",
+      "anchor": "trac-nghiem",
+      "requires": [
+        "gen-eval",
+        "ann-index"
+      ],
+      "summary": "Perplexity, ANN, diffusion."
+    },
+    {
+      "id": "mock2-essay",
+      "name": "Đề 02: tự luận ML/DL",
+      "lesson": "t2-mock-ml-dl",
+      "anchor": "tu-luan",
+      "requires": [
+        "mock2-ml",
+        "mock2-dl",
+        "mock-essay"
+      ],
+      "summary": "Thiết kế bài toán churn và phát hiện lỗi sản phẩm; viết IoU và NMS."
     }
   ]
 }

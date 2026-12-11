@@ -522,6 +522,86 @@
         }
       ],
       "explanation": "Khoá cache gồm phiên bản tài liệu/prompt; xoá cache khi nguồn đổi."
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "gen-eval",
+      "prompt": "Mô hình ngôn ngữ gán xác suất 0,5; 0,25 và 0,125 cho 3 token thật của một câu. Tính perplexity.",
+      "answer": 4,
+      "tolerance": 0.01,
+      "explanation": "$\\exp\\big((\\ln 2 + \\ln 4 + \\ln 8)/3\\big) = \\exp(2\\ln 2) = 4$."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "gen-eval",
+      "prompt": "Mô hình A có perplexity 12, mô hình B có perplexity 18, đo trên cùng tập văn bản nhưng hai mô hình dùng **tokenizer khác nhau**. Kết luận nào đúng?",
+      "options": [
+        {
+          "text": "Chưa so sánh trực tiếp được, vì perplexity tính trên token và hai tokenizer chia văn bản khác nhau",
+          "correct": true,
+          "why": "Cùng tokenizer (hoặc quy về bits per byte/ký tự) mới so được."
+        },
+        {
+          "text": "A chắc chắn tốt hơn B",
+          "correct": false,
+          "why": "Không cùng đơn vị."
+        },
+        {
+          "text": "B tốt hơn vì perplexity cao hơn",
+          "correct": false,
+          "why": "Perplexity càng thấp càng tốt."
+        },
+        {
+          "text": "Perplexity đo độ đúng của câu trả lời",
+          "correct": false,
+          "why": "Không đo tính đúng."
+        }
+      ],
+      "explanation": "Và perplexity thấp không đảm bảo câu trả lời hữu ích."
+    },
+    {
+      "id": "q21",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "gen-eval",
+      "prompt": "Tham chiếu \"giá xăng giảm mạnh hôm nay\" (5 từ), câu sinh ra \"hôm nay giá xăng tăng\". Tính ROUGE-1 recall (theo từ đơn).",
+      "answer": 0.8,
+      "tolerance": 0.001,
+      "explanation": "Trùng: giá, xăng, hôm, nay = 4 trên 5 từ tham chiếu: 0,8. Dù câu sinh ra **sai nghĩa** (tăng thay vì giảm), ROUGE vẫn cao."
+    },
+    {
+      "id": "q22",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "image-gen",
+      "prompt": "Phát biểu nào **đúng** về mô hình diffusion so với GAN?",
+      "options": [
+        {
+          "text": "Diffusion học khử nhiễu từng bước, ổn định và đa dạng hơn nhưng sinh chậm hơn vì cần nhiều bước",
+          "correct": true,
+          "why": "GAN sinh một bước nhưng huấn luyện khó, dễ sụp mode."
+        },
+        {
+          "text": "Diffusion sinh ảnh trong một bước nên nhanh hơn GAN",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "GAN không bao giờ sụp mode",
+          "correct": false,
+          "why": "Sụp mode là điểm yếu kinh điển của GAN."
+        },
+        {
+          "text": "Diffusion không cần dữ liệu huấn luyện",
+          "correct": false,
+          "why": "Cần rất nhiều."
+        }
+      ],
+      "explanation": "VAE: ổn định nhưng ảnh hay mờ."
     }
   ]
 }

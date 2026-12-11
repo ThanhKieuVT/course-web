@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "lesson": "c1b-deep-learning",
+  "title": "Deep learning & Transformer",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "nn-basics",
+      "prompt": "MLP nhận ảnh 28×28 = 784 đầu vào, một lớp ẩn 128 nơ-ron, lớp ra 10 lớp, đều có bias. Tổng số tham số?",
+      "answer": 101770,
+      "tolerance": 0,
+      "explanation": "$784 \\times 128 + 128 + 128 \\times 10 + 10 = 101.770$."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "nn-basics",
+      "prompt": "Mạng 3 lớp dense **không** có hàm kích hoạt giữa các lớp tương đương với gì?",
+      "options": [
+        {
+          "text": "Một phép biến đổi tuyến tính (một lớp dense)",
+          "correct": true,
+          "why": "Tích các ma trận vẫn là một ma trận."
+        },
+        {
+          "text": "Một mạng sâu mạnh hơn",
+          "correct": false,
+          "why": "Không thêm khả năng biểu diễn."
+        },
+        {
+          "text": "Một cây quyết định",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Không học được gì",
+          "correct": false,
+          "why": "Học được, nhưng chỉ quan hệ tuyến tính."
+        }
+      ],
+      "explanation": "Phi tuyến là thứ làm cho độ sâu có ý nghĩa."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "nn-basics",
+      "prompt": "Mạng 20 lớp dùng sigmoid, các lớp đầu gần như không cập nhật trọng số. Nguyên nhân và cách chữa hợp lý nhất?",
+      "options": [
+        {
+          "text": "Gradient biến mất (đạo hàm sigmoid ≤ 0,25 nhân qua nhiều lớp); dùng ReLU, khởi tạo He, BatchNorm hoặc kết nối tắt",
+          "correct": true,
+          "why": "Tích nhiều số nhỏ."
+        },
+        {
+          "text": "Learning rate quá lớn; giảm learning rate",
+          "correct": false,
+          "why": "Sẽ làm cập nhật còn nhỏ hơn."
+        },
+        {
+          "text": "Quá khớp; thêm dropout",
+          "correct": false,
+          "why": "Không phải vấn đề quá khớp."
+        },
+        {
+          "text": "Dữ liệu quá nhiều",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Gradient bùng nổ thì ngược lại: loss thành NaN, chữa bằng clipping."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "nn-basics",
+      "prompt": "Khởi tạo **mọi** trọng số của mạng bằng 0 thì sao?",
+      "options": [
+        {
+          "text": "Mọi nơ-ron trong một lớp giống hệt nhau và cập nhật như nhau mãi, mạng không học được đặc trưng đa dạng",
+          "correct": true,
+          "why": "Cần phá đối xứng bằng khởi tạo ngẫu nhiên."
+        },
+        {
+          "text": "Huấn luyện nhanh hơn",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Tránh được quá khớp",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Không ảnh hưởng gì",
+          "correct": false,
+          "why": "Ảnh hưởng nghiêm trọng."
+        }
+      ],
+      "explanation": "Dùng He (ReLU) hoặc Xavier (tanh, sigmoid)."
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "dl-regularization",
+      "prompt": "Inverted dropout với xác suất tắt $p = 0{,}2$. Khi huấn luyện, các nơ-ron còn lại được nhân với bao nhiêu?",
+      "answer": 1.25,
+      "tolerance": 0.001,
+      "explanation": "$1/(1 - 0{,}2) = 1{,}25$, để kỳ vọng đầu ra không đổi; lúc suy luận không cần nhân."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "dl-regularization",
+      "prompt": "Mô hình cho kết quả khác nhau mỗi lần dự đoán cùng một ảnh, dù không huấn luyện thêm. Nguyên nhân hay gặp nhất?",
+      "options": [
+        {
+          "text": "Quên chuyển sang chế độ suy luận: dropout vẫn bật, BatchNorm vẫn dùng thống kê của batch",
+          "correct": true,
+          "why": "Gọi model.eval() (PyTorch) trước khi dự đoán."
+        },
+        {
+          "text": "GPU bị hỏng",
+          "correct": false,
+          "why": "Hiếm."
+        },
+        {
+          "text": "Learning rate quá lớn",
+          "correct": false,
+          "why": "Không huấn luyện thì learning rate không ảnh hưởng."
+        },
+        {
+          "text": "Ảnh quá nhỏ",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Chế độ train và eval khác nhau ở dropout và BatchNorm."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "dl-regularization",
+      "prompt": "Vì sao Transformer dùng LayerNorm thay vì BatchNorm?",
+      "options": [
+        {
+          "text": "LayerNorm chuẩn hoá theo từng mẫu, không phụ thuộc kích thước batch và độ dài chuỗi thay đổi",
+          "correct": true,
+          "why": "BatchNorm kém khi batch nhỏ, chuỗi có độ dài khác nhau."
+        },
+        {
+          "text": "LayerNorm không có tham số",
+          "correct": false,
+          "why": "Có γ, β."
+        },
+        {
+          "text": "BatchNorm không chạy được trên GPU",
+          "correct": false,
+          "why": "Chạy được."
+        },
+        {
+          "text": "LayerNorm làm mô hình nhỏ hơn nhiều",
+          "correct": false,
+          "why": "Không đáng kể."
+        }
+      ],
+      "explanation": "BatchNorm hay dùng trong CNN."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "cnn-basics",
+      "prompt": "Ảnh 128×128 qua tích chập 5×5, stride 2, padding 2. Kích thước đầu ra (một chiều)?",
+      "answer": 64,
+      "tolerance": 0,
+      "explanation": "$\\lfloor (128 - 5 + 4)/2 \\rfloor + 1 = 64$."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "cnn-basics",
+      "prompt": "Lớp tích chập 5×5 nhận ảnh RGB (3 kênh), ra 32 kênh, có bias. Bao nhiêu tham số?",
+      "answer": 2432,
+      "tolerance": 0,
+      "explanation": "$5 \\times 5 \\times 3 \\times 32 + 32 = 2.432$."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "cnn-basics",
+      "prompt": "Tăng kích thước ảnh đầu vào từ 224×224 lên 448×448 (giữ nguyên kiến trúc toàn tích chập). Điều gì thay đổi?",
+      "options": [
+        {
+          "text": "Số tham số các lớp tích chập không đổi; số phép tính tăng khoảng 4 lần",
+          "correct": true,
+          "why": "Tham số phụ thuộc K, C_in, C_out; phép tính phụ thuộc thêm H_out × W_out."
+        },
+        {
+          "text": "Số tham số tăng 4 lần",
+          "correct": false,
+          "why": "Chia sẻ trọng số nên không đổi."
+        },
+        {
+          "text": "Cả hai không đổi",
+          "correct": false,
+          "why": "Phép tính tăng."
+        },
+        {
+          "text": "Số tham số tăng 2 lần",
+          "correct": false,
+          "why": "Không đổi."
+        }
+      ],
+      "explanation": "Lưu ý: lớp dense cuối (nếu có, không dùng global pooling) sẽ đổi kích thước."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "cnn-basics",
+      "prompt": "Ba lớp tích chập 3×3, stride 1, xếp chồng. Vùng nhìn (receptive field) của một điểm đầu ra là bao nhiêu (một chiều)?",
+      "answer": 7,
+      "tolerance": 0,
+      "explanation": "$1 + 2 + 2 + 2 = 7$, bằng một lớp 7×7."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "cnn-architectures",
+      "prompt": "Vì sao VGG dùng hai lớp 3×3 thay cho một lớp 5×5?",
+      "options": [
+        {
+          "text": "Cùng vùng nhìn 5×5 nhưng ít tham số hơn ($18C^2$ so với $25C^2$) và thêm một lần phi tuyến",
+          "correct": true,
+          "why": "Ý tưởng chính của VGG."
+        },
+        {
+          "text": "Hai lớp 3×3 có vùng nhìn lớn hơn 7×7",
+          "correct": false,
+          "why": "Chỉ 5×5."
+        },
+        {
+          "text": "Kernel 5×5 không chạy được trên GPU",
+          "correct": false,
+          "why": "Chạy được."
+        },
+        {
+          "text": "Để giảm kích thước ảnh nhanh hơn",
+          "correct": false,
+          "why": "Stride 1 không giảm kích thước."
+        }
+      ],
+      "explanation": "Ba lớp 3×3 tương đương vùng nhìn 7×7."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "cnn-architectures",
+      "prompt": "Tích chập 1×1 trong Inception và ResNet bottleneck dùng để làm gì chủ yếu?",
+      "options": [
+        {
+          "text": "Giảm (hoặc tăng) số kênh với chi phí thấp, trước hoặc sau tích chập lớn",
+          "correct": true,
+          "why": "Trộn kênh, không nhìn lân cận."
+        },
+        {
+          "text": "Tăng vùng nhìn",
+          "correct": false,
+          "why": "Không tăng vùng nhìn."
+        },
+        {
+          "text": "Giảm kích thước không gian",
+          "correct": false,
+          "why": "Stride 1 thì không."
+        },
+        {
+          "text": "Thay cho hàm kích hoạt",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "1×1 = lớp dense áp dụng tại từng vị trí."
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "cnn-architectures",
+      "prompt": "Tích chập 3×3 từ 256 lên 256 kênh (bỏ bias) so với depthwise separable tương ứng (depthwise 3×3 + pointwise 1×1). Tích chập thường tốn **gấp bao nhiêu lần** tham số? Làm tròn 2 chữ số.",
+      "answer": 8.69,
+      "tolerance": 0.02,
+      "explanation": "$9 \\times 256^2 = 589.824$; $9 \\times 256 + 256^2 = 67.840$; tỉ số $\\approx 8{,}69$."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "dễ",
+      "concept": "cnn-architectures",
+      "prompt": "Bài toán phân đoạn khối u trên ảnh CT, dữ liệu ít. Kiến trúc kinh điển phù hợp nhất?",
+      "options": [
+        {
+          "text": "U-Net",
+          "correct": true,
+          "why": "Mã hoá–giải mã, kết nối tắt giữa các tầng cùng kích thước, chuẩn trong ảnh y tế."
+        },
+        {
+          "text": "LeNet",
+          "correct": false,
+          "why": "Cho phân loại ảnh nhỏ."
+        },
+        {
+          "text": "LSTM",
+          "correct": false,
+          "why": "Cho chuỗi."
+        },
+        {
+          "text": "Naive Bayes",
+          "correct": false,
+          "why": "Không phù hợp ảnh."
+        }
+      ],
+      "explanation": "Phân đoạn cần đầu ra cùng kích thước ảnh."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "resnet",
+      "prompt": "Mạng thường (không kết nối tắt) 56 lớp có lỗi **trên tập huấn luyện** cao hơn mạng 20 lớp. Hiện tượng này là gì?",
+      "options": [
+        {
+          "text": "Suy thoái (degradation): vấn đề tối ưu, không phải quá khớp",
+          "correct": true,
+          "why": "Quá khớp thì lỗi huấn luyện phải thấp."
+        },
+        {
+          "text": "Quá khớp",
+          "correct": false,
+          "why": "Lỗi huấn luyện cao, không phải quá khớp."
+        },
+        {
+          "text": "Dữ liệu bị rò rỉ",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Learning rate quá nhỏ",
+          "correct": false,
+          "why": "Không phải giải thích chính."
+        }
+      ],
+      "explanation": "ResNet ra đời để giải quyết hiện tượng này."
+    },
+    {
+      "id": "q17",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "resnet",
+      "prompt": "Vì sao kết nối tắt $y = F(x) + x$ giúp huấn luyện mạng rất sâu? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Muốn hàm đồng nhất chỉ cần $F(x) = 0$, dễ học hơn",
+          "correct": true,
+          "why": "Các lớp thừa không làm hại."
+        },
+        {
+          "text": "Gradient $\\partial y/\\partial x = \\partial F/\\partial x + 1$ có đường đi thẳng về các lớp đầu",
+          "correct": true,
+          "why": "Giảm gradient biến mất."
+        },
+        {
+          "text": "Kết nối tắt làm giảm một nửa số tham số",
+          "correct": false,
+          "why": "Đường tắt đồng nhất không có tham số, nhưng không giảm tham số của F."
+        },
+        {
+          "text": "Kết nối tắt thay thế hoàn toàn hàm kích hoạt",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "Phần dư dễ học hơn toàn bộ hàm."
+    },
+    {
+      "id": "q18",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "resnet",
+      "prompt": "Khối bottleneck của ResNet với 256 kênh vào/ra: 1×1 (256→64), 3×3 (64→64), 1×1 (64→256), bỏ bias. Tổng số tham số?",
+      "answer": 69632,
+      "tolerance": 0,
+      "explanation": "$256 \\cdot 64 + 9 \\cdot 64 \\cdot 64 + 64 \\cdot 256 = 16.384 + 36.864 + 16.384 = 69.632$, so với $1.179.648$ của hai lớp 3×3 trên 256 kênh."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "resnet",
+      "prompt": "Trong ResNet, khi $F(x)$ có 128 kênh còn $x$ có 64 kênh (sau lớp stride 2), làm sao cộng được?",
+      "options": [
+        {
+          "text": "Đường tắt dùng tích chập 1×1 (stride 2) để đổi $x$ sang đúng số kênh và kích thước",
+          "correct": true,
+          "why": "Projection shortcut."
+        },
+        {
+          "text": "Bỏ kết nối tắt ở khối đó và không thay gì",
+          "correct": false,
+          "why": "ResNet không làm vậy."
+        },
+        {
+          "text": "Cộng 64 kênh đầu, bỏ 64 kênh sau",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Không thể, ResNet giữ số kênh cố định",
+          "correct": false,
+          "why": "Số kênh tăng theo tầng."
+        }
+      ],
+      "explanation": "Projection shortcut 1×1."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "transfer-learning",
+      "prompt": "Có 800 ảnh X-quang có nhãn, muốn dùng ResNet đã huấn luyện trên ImageNet. Cách hợp lý?",
+      "options": [
+        {
+          "text": "Giữ các lớp đầu (đặc trưng chung), fine-tune các lớp sau và lớp phân loại mới với learning rate nhỏ; dùng tăng cường dữ liệu",
+          "correct": true,
+          "why": "Ít dữ liệu, khác miền."
+        },
+        {
+          "text": "Huấn luyện lại từ đầu với learning rate lớn",
+          "correct": false,
+          "why": "800 ảnh quá ít."
+        },
+        {
+          "text": "Dùng nguyên mô hình ImageNet không sửa",
+          "correct": false,
+          "why": "Lớp ra không khớp với bài toán."
+        },
+        {
+          "text": "Fine-tune toàn bộ với learning rate rất lớn",
+          "correct": false,
+          "why": "Phá mất đặc trưng đã học."
+        }
+      ],
+      "explanation": "Đóng băng nhiều hay ít tuỳ lượng dữ liệu và độ giống miền."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rnn-lstm",
+      "prompt": "Hạn chế nào của RNN/LSTM là lý do chính Transformer thay thế chúng trong NLP?",
+      "options": [
+        {
+          "text": "Phải xử lý tuần tự từng bước, khó song song; và khó nhớ phụ thuộc rất xa",
+          "correct": true,
+          "why": "Attention nối trực tiếp mọi cặp vị trí, tính song song."
+        },
+        {
+          "text": "RNN không xử lý được văn bản",
+          "correct": false,
+          "why": "Xử lý được."
+        },
+        {
+          "text": "RNN có quá nhiều tham số",
+          "correct": false,
+          "why": "Không phải lý do chính."
+        },
+        {
+          "text": "RNN không dùng được backprop",
+          "correct": false,
+          "why": "Dùng lan truyền ngược qua thời gian."
+        }
+      ],
+      "explanation": "LSTM giảm gradient biến mất nhờ cell state cập nhật bằng phép cộng."
+    },
+    {
+      "id": "q22",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "transformer",
+      "prompt": "Một query $q = (1, 1)$, hai key $k_1 = (1, 1)$ và $k_2 = (-1, -1)$, $d_k = 2$. Trọng số attention dành cho $k_1$ là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.944,
+      "tolerance": 0.002,
+      "explanation": "Điểm: $2/\\sqrt2 \\approx 1{,}414$ và $-1{,}414$. Softmax: $1/(1 + e^{-2{,}828}) \\approx 0{,}944$."
+    },
+    {
+      "id": "q23",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "transformer",
+      "prompt": "Vì sao chia điểm attention cho $\\sqrt{d_k}$?",
+      "options": [
+        {
+          "text": "Tích vô hướng có phương sai khoảng $d_k$; không chia thì điểm rất lớn, softmax gần one-hot, gradient rất nhỏ",
+          "correct": true,
+          "why": "Giữ điểm ở thang hợp lý."
+        },
+        {
+          "text": "Để giảm số tham số",
+          "correct": false,
+          "why": "Không đổi tham số."
+        },
+        {
+          "text": "Để attention tính nhanh hơn",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Để mô hình biết thứ tự token",
+          "correct": false,
+          "why": "Đó là mã hoá vị trí."
+        }
+      ],
+      "explanation": "Scaled dot-product attention."
+    },
+    {
+      "id": "q24",
+      "type": "single",
+      "level": "dễ",
+      "concept": "transformer",
+      "prompt": "Bỏ mã hoá vị trí khỏi Transformer thì sao?",
+      "options": [
+        {
+          "text": "Mô hình không phân biệt được thứ tự: \"chó cắn người\" và \"người cắn chó\" như nhau",
+          "correct": true,
+          "why": "Attention không biết vị trí."
+        },
+        {
+          "text": "Mô hình chạy chậm hơn",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Không ảnh hưởng gì",
+          "correct": false,
+          "why": "Mất thông tin thứ tự."
+        },
+        {
+          "text": "Mô hình chỉ nhìn được token trước",
+          "correct": false,
+          "why": "Đó là mask nhân quả."
+        }
+      ],
+      "explanation": "Sin/cos, vị trí học được, RoPE."
+    },
+    {
+      "id": "q25",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "transformer",
+      "prompt": "Mỗi khối Transformer có khoảng $12d^2$ tham số. Với $d = 768$ và 12 khối, tổng tham số của các khối là bao nhiêu **triệu**? Làm tròn 1 chữ số.",
+      "answer": 84.9,
+      "tolerance": 0.2,
+      "explanation": "$12 \\times 12 \\times 768^2 \\approx 84{,}9$ triệu, chưa tính bảng embedding (từ vựng 30.000 thì thêm khoảng 23 triệu)."
+    },
+    {
+      "id": "q26",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "transformer",
+      "prompt": "Bài toán phân loại cảm xúc bình luận (đọc cả câu rồi ra nhãn). Dạng Transformer nào phù hợp nhất nếu tự fine-tune một mô hình nhỏ?",
+      "options": [
+        {
+          "text": "Chỉ encoder (kiểu BERT), nhìn hai chiều",
+          "correct": true,
+          "why": "Hiểu cả câu, rồi phân loại."
+        },
+        {
+          "text": "Chỉ decoder với mask nhân quả",
+          "correct": false,
+          "why": "Dùng được nhưng không phải lựa chọn tự nhiên cho mô hình nhỏ."
+        },
+        {
+          "text": "Encoder–decoder dịch máy",
+          "correct": false,
+          "why": "Thừa phần decoder."
+        },
+        {
+          "text": "RNN một chiều",
+          "correct": false,
+          "why": "Không phải Transformer."
+        }
+      ],
+      "explanation": "Encoder: hiểu; decoder: sinh."
+    },
+    {
+      "id": "q27",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "vit",
+      "prompt": "ViT với ảnh 384×384, ô 16×16, có thêm token [CLS]. Chuỗi có bao nhiêu token?",
+      "answer": 577,
+      "tolerance": 0,
+      "explanation": "$(384/16)^2 = 576$, cộng [CLS] là 577."
+    },
+    {
+      "id": "q28",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "vision-tasks",
+      "prompt": "Hộp dự đoán $(0, 0)$–$(2, 2)$, hộp thật $(1, 1)$–$(3, 3)$. Tính IoU. Làm tròn 3 chữ số.",
+      "answer": 0.143,
+      "tolerance": 0.002,
+      "explanation": "Giao 1, hợp $4 + 4 - 1 = 7$: $1/7 \\approx 0{,}143$."
+    },
+    {
+      "id": "q29",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "vision-tasks",
+      "prompt": "Một mask phân đoạn có IoU với mask thật là 0,5. Hệ số Dice tương ứng là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.667,
+      "tolerance": 0.002,
+      "explanation": "$\\text{Dice} = 2 \\times 0{,}5/(1 + 0{,}5) \\approx 0{,}667$."
+    },
+    {
+      "id": "q30",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "vision-tasks",
+      "prompt": "Mô hình phát hiện vật thể trả về 5 hộp chồng lên nhau quanh cùng một chiếc xe. Bước xử lý nào giải quyết?",
+      "options": [
+        {
+          "text": "NMS: giữ hộp điểm cao nhất, bỏ các hộp có IoU với nó vượt ngưỡng",
+          "correct": true,
+          "why": "Non-Maximum Suppression."
+        },
+        {
+          "text": "Tăng learning rate",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Dùng Dice",
+          "correct": false,
+          "why": "Dice là chỉ số cho phân đoạn."
+        },
+        {
+          "text": "Giảm ngưỡng tin cậy",
+          "correct": false,
+          "why": "Thêm hộp, không bớt."
+        }
+      ],
+      "explanation": "NMS là bước hậu xử lý chuẩn."
+    },
+    {
+      "id": "q31",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "vision-tasks",
+      "prompt": "Camera an ninh cần phát hiện người theo thời gian thực trên thiết bị biên. Hướng hợp lý?",
+      "options": [
+        {
+          "text": "Mô hình một giai đoạn (họ YOLO, SSD) với backbone nhẹ như MobileNet",
+          "correct": true,
+          "why": "Nhanh, đủ tốt."
+        },
+        {
+          "text": "Faster R-CNN với ResNet-152",
+          "correct": false,
+          "why": "Chính xác nhưng quá chậm cho thiết bị biên."
+        },
+        {
+          "text": "Phân loại ảnh toàn khung",
+          "correct": false,
+          "why": "Không cho vị trí."
+        },
+        {
+          "text": "LSTM",
+          "correct": false,
+          "why": "Không phù hợp."
+        }
+      ],
+      "explanation": "Đánh đổi tốc độ và độ chính xác."
+    }
+  ]
+}
