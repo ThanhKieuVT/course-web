@@ -67,6 +67,30 @@ try {
   await loading;
   ok(!page.url().includes("bi-mat") && !page.url().includes("password"), "bấm sớm khi mạng chậm: mật khẩu không lên URL");
 
+  // 1c. Supabase bật xác nhận email: sau khi đăng ký hiện khung "Kiểm tra hộp thư", không đăng nhập ngay
+  await go("login.html?mode=signup");
+  await page.evaluate(() => localStorage.setItem("mocksb-confirm", "1"));
+  await page.type("[name=name]", "Xác Nhận");
+  await page.type("[name=email]", "xacnhan@gmail.com");
+  await page.type("[name=password]", "matkhau123");
+  await page.type("[name=password2]", "matkhau123");
+  await page.click("#submit");
+  await page.waitForSelector("#check-mail:not([hidden])");
+  ok((await text("#cm-email")) === "xacnhan@gmail.com" && (await page.$eval("#auth-form", (f) => f.hidden))
+     && !(await page.$eval("#cm-gmail", (a) => a.hidden)) && !(await page.evaluate(() => localStorage.getItem("mocksb-session"))),
+     "đăng ký cần xác nhận email: hiện khung Kiểm tra hộp thư kèm email và nút Gmail, chưa đăng nhập");
+  await page.click("#cm-resend");
+  await page.waitForFunction(() => /Đã gửi lại/.test(document.querySelector("#cm-msg").textContent));
+  await page.click("#cm-resend");
+  await page.waitForFunction(() => /đợi/.test(document.querySelector("#cm-msg").textContent));
+  ok((await page.evaluate(() => localStorage.getItem("mocksb-resent"))) === "1", "gửi lại email xác nhận, bấm liền lần nữa thì bị bắt đợi");
+  await page.click("#cm-login");
+  ok(!(await page.$eval("#auth-form", (f) => f.hidden)) && (await page.$eval("[name=email]", (i) => i.value)) === "xacnhan@gmail.com"
+     && (await text("#submit")) === "Đăng nhập", "nút Đăng nhập quay về form đăng nhập, điền sẵn email");
+  await page.evaluate(() => localStorage.removeItem("mocksb-confirm"));
+  await go("login.html?confirmed=1");
+  ok(/đã được xác nhận/.test(await text("#msg")), "mở link xác nhận: báo email đã xác nhận");
+
   // 2. Đăng ký học viên mới
   await go("login.html?mode=signup");
   await page.type("[name=name]", "Bé Mèo");

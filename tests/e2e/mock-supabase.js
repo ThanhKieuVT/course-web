@@ -256,9 +256,12 @@ export function createClient() {
         if (db.users.some((x) => x.email === email)) return err("User already registered");
         const id = addUser(db, email, password, options?.data?.display_name);
         save(db);
+        // "mocksb-confirm" = "1": giả lập Supabase đang bật xác nhận email (chưa có phiên ngay).
+        if (localStorage.getItem("mocksb-confirm") === "1") return { data: { session: null, user: { id } }, error: null };
         localStorage.setItem(SK, JSON.stringify({ user: { id, email } }));
         return { data: { session: session(), user: { id } }, error: null };
       },
+      async resend() { localStorage.setItem("mocksb-resent", String(1 + +(localStorage.getItem("mocksb-resent") || 0))); return { data: {}, error: null }; },
       async signOut() { localStorage.removeItem(SK); emit("SIGNED_OUT"); return { error: null }; },
       async resetPasswordForEmail() { return { data: {}, error: null }; },
       async updateUser() { return { data: {}, error: null }; },

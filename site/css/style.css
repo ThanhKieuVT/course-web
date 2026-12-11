@@ -256,6 +256,13 @@ svg .node text.ncode { font-weight: 700; font-size: 11.5px; }
 #auth-form label { display: flex; flex-direction: column; gap: 4px; font-size: .9rem; font-weight: 500; }
 #auth-form input, .inline-form input, .toolbar input { font: inherit; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fcfbf8; }
 #auth-form input:focus, .inline-form input:focus, .toolbar input:focus { outline: 2px solid var(--brand-l); background: #fff; }
+.check-mail { margin-top: 6px; }
+.check-mail #cm-email { color: var(--brand-d); word-break: break-all; }
+.check-mail ol { text-align: left; background: var(--brand-2); border: 1px solid var(--brand-3); border-radius: 14px; padding: 12px 14px 12px 34px; margin: 14px 0; line-height: 1.6; }
+.check-mail-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.check-mail-actions .btn, .check-mail-actions button { flex: 1 1 150px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--brand-d); text-decoration: underline; cursor: pointer; box-shadow: none; }
+.linklike:hover { background: none; color: var(--brand); }
 .form-msg { font-size: .9rem; margin: 0; min-height: 1.2em; } .form-msg.ok { color: var(--ok); } .form-msg.bad { color: var(--bad); }
 
 /* trang tài khoản, bảng điểm, phân quyền */

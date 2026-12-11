@@ -151,6 +151,10 @@ export async function signUp(email, password, displayName) {
   const c = await client();
   return must(await c.auth.signUp({ email, password, options: { data: { display_name: displayName }, emailRedirectTo: `${here()}login.html?confirmed=1` } }));
 }
+export async function resendConfirmation(email) {
+  const c = await client();
+  return must(await c.auth.resend({ type: "signup", email, options: { emailRedirectTo: `${here()}login.html?confirmed=1` } }));
+}
 export async function signIn(email, password) {
   const c = await client();
   return must(await c.auth.signInWithPassword({ email, password }));

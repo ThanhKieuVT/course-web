@@ -27,10 +27,24 @@
         <button type="submit" id="submit">Đăng nhập</button>
         <p id="msg" class="form-msg" role="status" aria-live="polite"></p>
       </form>
+      <section id="check-mail" class="check-mail" hidden>
+        <p>Web vừa gửi link xác nhận tới<br><b id="cm-email"></b></p>
+        <ol>
+          <li>Mở thư <b>"Confirm your signup"</b> (xem cả mục <b>Spam / Quảng cáo</b>).</li>
+          <li>Bấm link <b>Confirm your mail</b> trong thư.</li>
+          <li>Web mở lại và tự đăng nhập cho bạn.</li>
+        </ol>
+        <p class="check-mail-actions">
+          <a id="cm-gmail" class="btn" href="https://mail.google.com/mail/u/0/#search/in%3Aanywhere+confirm+signup" target="_blank" rel="noopener" hidden>📬 Mở Gmail</a>
+          <button type="button" class="ghost" id="cm-login">Đăng nhập</button>
+        </p>
+        <p class="small muted">Chưa nhận được thư sau vài phút? <button type="button" class="linklike" id="cm-resend">Gửi lại email</button> · <button type="button" class="linklike" id="cm-back">Sai email, đăng ký lại</button></p>
+        <p id="cm-msg" class="form-msg" role="status" aria-live="polite"></p>
+      </section>
     </div>
   </main>
   <script type="module">
-    import { configured, authReady, state, signIn, signUp, sendPasswordReset, updatePassword, onPasswordRecovery } from "./js/auth.js";
+    import { configured, authReady, state, signIn, signUp, resendConfirmation, sendPasswordReset, updatePassword, onPasswordRecovery } from "./js/auth.js";
     const $ = (s) => document.querySelector(s);
     const params = new URLSearchParams(location.search);
     const next = (() => { const n = params.get("next") || "index.html"; return /^[\w.-]+\.html(\?[^#]*)?$/.test(n) ? n : "index.html"; })();
@@ -56,9 +70,43 @@
     } else {
       document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
       setMode(params.get("mode") === "signup" ? "signup" : "login");
-      if (params.get("confirmed")) say("Email đã được xác nhận. Mời bạn đăng nhập.", "ok");
       onPasswordRecovery(() => { document.querySelector(".auth-tabs").hidden = true; setMode("newpw"); });
-      authReady.then(() => { if (state.user && !params.get("reset")) say(`Bạn đang đăng nhập với ${state.profile.email}.`, "ok"); });
+      authReady.then(() => {
+        if (params.get("confirmed")) {
+          // Link xác nhận thường đăng nhập luôn; nếu không (mở ở trình duyệt khác) thì mời đăng nhập.
+          if (state.user) { say("🎉 Email đã được xác nhận, bạn đã đăng nhập. Đang chuyển về trang chủ…", "ok"); setTimeout(() => (location.href = next), 1500); }
+          else say("🎉 Email đã được xác nhận. Mời bạn đăng nhập.", "ok");
+        } else if (state.user && !params.get("reset")) say(`Bạn đang đăng nhập với ${state.profile.email}.`, "ok");
+      });
+
+      // Sau khi đăng ký (Supabase bật xác nhận email): thay form bằng khung hướng dẫn mở thư.
+      let cmEmail = "", cooldown = 0;
+      const cmSay = (t, k = "") => { $("#cm-msg").textContent = t; $("#cm-msg").className = `form-msg ${k}`; };
+      function showCheckMail(email) {
+        cmEmail = email;
+        $("#cm-email").textContent = email;
+        $("#cm-gmail").hidden = !/@(gmail|googlemail)\.com$/i.test(email);
+        $("#auth-form").hidden = true; document.querySelector(".auth-tabs").hidden = true; $("#auth-sub").hidden = true;
+        $("#auth-title").textContent = "Kiểm tra hộp thư";
+        $("#check-mail").hidden = false; cmSay("");
+      }
+      function hideCheckMail(m) {
+        $("#check-mail").hidden = true;
+        $("#auth-form").hidden = false; document.querySelector(".auth-tabs").hidden = false; $("#auth-sub").hidden = false;
+        setMode(m);
+      }
+      $("#cm-login").addEventListener("click", () => {
+        hideCheckMail("login");
+        $("[name=email]").value = cmEmail; $("[name=password]").value = ""; $("[name=password]").focus();
+      });
+      $("#cm-back").addEventListener("click", () => { hideCheckMail("signup"); $("[name=email]").focus(); });
+      $("#cm-resend").addEventListener("click", async () => {
+        if (Date.now() < cooldown) return cmSay(`Vui lòng đợi ${Math.ceil((cooldown - Date.now()) / 1000)} giây rồi gửi lại.`, "bad");
+        $("#cm-resend").disabled = true;
+        try { await resendConfirmation(cmEmail); cooldown = Date.now() + 60_000; cmSay("Đã gửi lại. Thư có thể mất 1–2 phút mới tới.", "ok"); }
+        catch (err) { cmSay(err.message, "bad"); }
+        finally { $("#cm-resend").disabled = false; }
+      });
 
       $("#auth-form").addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -76,7 +124,7 @@
           if (mode === "signup") {
             const r = await signUp(email, pw, String(f.get("name") || "").trim());
             if (r.session) { location.href = next; return; }
-            say("Đã tạo tài khoản. Hãy mở email xác nhận (xem cả mục Spam), bấm link rồi quay lại đăng nhập.", "ok");
+            showCheckMail(email);
           }
           if (mode === "forgot") { await sendPasswordReset(email); say("Nếu email có tài khoản, thư đặt lại mật khẩu sẽ đến trong ít phút.", "ok"); }
           if (mode === "newpw") { await updatePassword(pw); say("Đã đổi mật khẩu. Đang chuyển về trang chủ…", "ok"); setTimeout(() => (location.href = "index.html"), 1200); }
