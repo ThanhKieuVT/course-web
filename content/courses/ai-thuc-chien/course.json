@@ -102,6 +102,28 @@
       "title": "Phần C — Kiến thức AI & tư duy sản phẩm",
       "lessons": [
         {
+          "id": "c0-classic-ml",
+          "code": "C0",
+          "title": "Học máy cổ điển",
+          "subtitle": "Logistic, kNN, Naive Bayes, cây quyết định, rừng và boosting, SVM, K-means, xử lý đặc trưng",
+          "path": "lessons/c0-classic-ml",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/classic.py",
+            "support": [
+              "tests/test_classic.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "classic",
+            "snippet": "c = load_student()   # file classic.py của bạn\n\nprint(c.gini(list(\"yyyyyynnnn\")))   # mong đợi: 0.48\nprint(c.entropy([\"a\", \"b\"]))         # mong đợi: 1.0\n"
+          }
+        },
+        {
           "id": "c1-ml-metrics",
           "code": "C1",
           "title": "Machine Learning & Metrics",

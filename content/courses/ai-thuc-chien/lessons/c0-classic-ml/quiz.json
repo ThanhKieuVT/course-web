@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "lesson": "c0-classic-ml",
+  "title": "Học máy cổ điển",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "multi",
+      "level": "dễ",
+      "concept": "algo-map",
+      "prompt": "Thuật toán nào **cần** chuẩn hoá đặc trưng trước khi huấn luyện? (chọn tất cả)",
+      "options": [
+        {
+          "text": "kNN",
+          "correct": true,
+          "why": "Dựa vào khoảng cách."
+        },
+        {
+          "text": "SVM",
+          "correct": true,
+          "why": "Dựa vào khoảng cách và độ lớn của w."
+        },
+        {
+          "text": "K-means",
+          "correct": true,
+          "why": "Dựa vào khoảng cách."
+        },
+        {
+          "text": "Random forest",
+          "correct": false,
+          "why": "Cây chỉ so sánh ngưỡng, không bị ảnh hưởng bởi thang đo."
+        },
+        {
+          "text": "Cây quyết định",
+          "correct": false,
+          "why": "Không cần."
+        }
+      ],
+      "explanation": "Dựa vào khoảng cách hoặc độ lớn hệ số thì cần chuẩn hoá."
+    },
+    {
+      "id": "q02",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "logistic-reg",
+      "prompt": "Hồi quy logistic có $w = 0{,}5$, $b = -1{,}2$. Với $x = 2$, xác suất dự đoán là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 0.45,
+      "tolerance": 0.002,
+      "explanation": "$z = 0{,}5 \\times 2 - 1{,}2 = -0{,}2$; $\\sigma(-0{,}2) \\approx 0{,}450$."
+    },
+    {
+      "id": "q03",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "logistic-reg",
+      "prompt": "Trong hồi quy logistic, hệ số của \"số lần trễ hạn\" là $w = 0{,}4$. Khi số lần trễ hạn tăng 1, **odds** vỡ nợ được nhân với bao nhiêu? Làm tròn 2 chữ số.",
+      "answer": 1.49,
+      "tolerance": 0.01,
+      "explanation": "$e^{0{,}4} \\approx 1{,}49$. Đây là odds, không phải xác suất."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "logistic-reg",
+      "prompt": "Mô hình logistic có hệ số của \"thu nhập (đồng)\" là 0,000002 và của \"số con\" là 0,3. Kết luận \"số con quan trọng hơn thu nhập\" đúng không?",
+      "options": [
+        {
+          "text": "Chưa kết luận được: hai đặc trưng khác đơn vị; cần chuẩn hoá rồi mới so độ lớn hệ số",
+          "correct": true,
+          "why": "Thu nhập tính bằng đồng nên hệ số nhỏ nhưng tác động có thể rất lớn."
+        },
+        {
+          "text": "Đúng, vì 0,3 lớn hơn nhiều",
+          "correct": false,
+          "why": "Bỏ qua đơn vị."
+        },
+        {
+          "text": "Sai, thu nhập luôn quan trọng hơn",
+          "correct": false,
+          "why": "Không có căn cứ."
+        },
+        {
+          "text": "Hệ số logistic không bao giờ so sánh được",
+          "correct": false,
+          "why": "So được sau khi chuẩn hoá (vẫn cần thận trọng khi các đặc trưng tương quan)."
+        }
+      ],
+      "explanation": "So hệ số chỉ có nghĩa khi cùng thang đo."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "knn",
+      "prompt": "Với kNN, khi giảm $k$ từ 15 xuống 1, điều gì thường xảy ra?",
+      "options": [
+        {
+          "text": "Lỗi huấn luyện về 0, mô hình nhạy với nhiễu hơn (phương sai cao)",
+          "correct": true,
+          "why": "Với k = 1, mỗi điểm huấn luyện tự dự đoán đúng chính nó."
+        },
+        {
+          "text": "Mô hình mượt hơn, độ chệch cao hơn",
+          "correct": false,
+          "why": "Đó là khi tăng k."
+        },
+        {
+          "text": "Không có thay đổi",
+          "correct": false,
+          "why": "Thay đổi rõ."
+        },
+        {
+          "text": "Dự đoán chậm hơn nhiều",
+          "correct": false,
+          "why": "Chi phí chính là tính khoảng cách tới mọi điểm, gần như không đổi."
+        }
+      ],
+      "explanation": "Chọn k bằng validation."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "knn",
+      "prompt": "Lớp A: $(1,1), (2,1), (1,2)$; lớp B: $(4,4), (5,3), (3; 3{,}5)$. Điểm $(2{,}5; 2{,}5)$ được kNN với $k = 3$ dự đoán là gì?",
+      "options": [
+        {
+          "text": "A",
+          "correct": true,
+          "why": "3 điểm gần nhất: (3; 3,5) lớp B, (1,2) và (2,1) lớp A. 2 phiếu A."
+        },
+        {
+          "text": "B",
+          "correct": false,
+          "why": "Đó là kết quả với k = 1."
+        },
+        {
+          "text": "Hoà",
+          "correct": false,
+          "why": "2 với 1."
+        },
+        {
+          "text": "Không xác định",
+          "correct": false,
+          "why": "Xác định được."
+        }
+      ],
+      "explanation": "k khác nhau có thể cho kết quả khác nhau."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "knn",
+      "prompt": "Dữ liệu khách hàng có 2 đặc trưng: tuổi (20–70) và thu nhập tính bằng nghìn đồng (5.000–100.000). Dùng kNN **không** chuẩn hoá thì sao?",
+      "options": [
+        {
+          "text": "Khoảng cách gần như chỉ phụ thuộc thu nhập; tuổi bị bỏ qua",
+          "correct": true,
+          "why": "Chênh lệch thu nhập lớn hơn tuổi hàng nghìn lần."
+        },
+        {
+          "text": "Không ảnh hưởng gì",
+          "correct": false,
+          "why": "Ảnh hưởng lớn."
+        },
+        {
+          "text": "Tuổi trở nên quan trọng hơn",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "kNN báo lỗi",
+          "correct": false,
+          "why": "Vẫn chạy, chỉ là kết quả sai lệch."
+        }
+      ],
+      "explanation": "Chuẩn hoá trước khi dùng khoảng cách."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "naive-bayes",
+      "prompt": "Dùng dữ liệu 4 email trong bài (spam: \"free offer free\", \"free money\"; thường: \"meeting tomorrow\", \"project meeting offer\"), Naive Bayes đa thức với làm mịn Laplace. Tính $P(\\text{spam} \\mid \\text{\"free money\"})$. Làm tròn 3 chữ số.",
+      "answer": 0.889,
+      "tolerance": 0.002,
+      "explanation": "Spam: $0{,}5 \\times \\frac{4}{11} \\times \\frac{2}{11}$; thường: $0{,}5 \\times \\frac{1}{11} \\times \\frac{1}{11}$. Tỉ lệ $8/(8+1) \\approx 0{,}889$.",
+      "hint": "Mỗi lớp có 5 từ, từ vựng 6 từ."
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "naive-bayes",
+      "prompt": "Vì sao Naive Bayes cần làm mịn Laplace?",
+      "options": [
+        {
+          "text": "Một từ chưa từng xuất hiện trong lớp làm xác suất bằng 0, kéo cả tích về 0",
+          "correct": true,
+          "why": "Cộng 1 vào mọi số đếm."
+        },
+        {
+          "text": "Để mô hình chạy nhanh hơn",
+          "correct": false,
+          "why": "Không phải mục đích."
+        },
+        {
+          "text": "Để các đặc trưng độc lập",
+          "correct": false,
+          "why": "Giả định độc lập là của mô hình, không nhờ làm mịn."
+        },
+        {
+          "text": "Để chuẩn hoá đặc trưng",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Kèm theo: cộng log để tránh tràn số dưới."
+    },
+    {
+      "id": "q10",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "decision-tree",
+      "prompt": "Một nút có 8 mẫu: 2 \"có\", 6 \"không\". Tính Gini.",
+      "answer": 0.375,
+      "tolerance": 0.001,
+      "explanation": "$1 - (0{,}25^2 + 0{,}75^2) = 0{,}375$."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "decision-tree",
+      "prompt": "Một nút có 3 lớp, mỗi lớp chiếm 1/3. Entropy (cơ số 2) là bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 1.585,
+      "tolerance": 0.002,
+      "explanation": "$\\log_2 3 \\approx 1{,}585$. Với 3 lớp, entropy có thể vượt 1."
+    },
+    {
+      "id": "q12",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "decision-tree",
+      "prompt": "Nút cha có 8 mẫu, 4 \"có\" và 4 \"không\". Một cách chia cho nút trái 4 mẫu (3 có, 1 không) và nút phải 4 mẫu (1 có, 3 không). Tính information gain. Làm tròn 3 chữ số.",
+      "answer": 0.189,
+      "tolerance": 0.002,
+      "explanation": "Entropy cha = 1. Mỗi con: $H(0{,}75) \\approx 0{,}811$. Gain $= 1 - 0{,}811 \\approx 0{,}189$."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "decision-tree",
+      "prompt": "Cây chọn chia đầu tiên theo \"mã khách hàng\" (mỗi khách một giá trị) vì information gain lớn nhất. Vấn đề là gì?",
+      "options": [
+        {
+          "text": "Đặc trưng nhiều giá trị làm mọi nút con thuần một cách giả tạo; vô dụng với khách mới",
+          "correct": true,
+          "why": "Information gain thiên vị đặc trưng có nhiều giá trị."
+        },
+        {
+          "text": "Không có vấn đề, gain càng lớn càng tốt",
+          "correct": false,
+          "why": "Quá khớp hoàn toàn."
+        },
+        {
+          "text": "Cây phải dùng Gini thay entropy",
+          "correct": false,
+          "why": "Gini cũng gặp vấn đề tương tự."
+        },
+        {
+          "text": "Cần chuẩn hoá mã khách hàng",
+          "correct": false,
+          "why": "Không giải quyết được."
+        }
+      ],
+      "explanation": "Bỏ đặc trưng định danh; dùng gain ratio hoặc giới hạn cây."
+    },
+    {
+      "id": "q14",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "decision-tree",
+      "prompt": "Cây quyết định đạt 100% trên tập huấn luyện, 68% trên validation. Cách nào **hợp lý**? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Giới hạn max_depth",
+          "correct": true,
+          "why": "Hạn chế độ phức tạp."
+        },
+        {
+          "text": "Tăng số mẫu tối thiểu ở mỗi lá",
+          "correct": true,
+          "why": "Lá không còn chỉ 1 mẫu."
+        },
+        {
+          "text": "Dùng random forest",
+          "correct": true,
+          "why": "Trung bình nhiều cây giảm phương sai."
+        },
+        {
+          "text": "Chuẩn hoá đặc trưng",
+          "correct": false,
+          "why": "Cây không bị ảnh hưởng bởi thang đo."
+        }
+      ],
+      "explanation": "Quá khớp: giảm độ phức tạp hoặc dùng ensemble."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "bagging-boosting",
+      "prompt": "Phát biểu nào **đúng** về random forest và gradient boosting?",
+      "options": [
+        {
+          "text": "Random forest xây cây song song và chủ yếu giảm phương sai; boosting xây cây nối tiếp, cây sau sửa lỗi cây trước, chủ yếu giảm độ chệch",
+          "correct": true,
+          "why": "Khác biệt cốt lõi."
+        },
+        {
+          "text": "Cả hai đều xây cây nối tiếp",
+          "correct": false,
+          "why": "Random forest song song."
+        },
+        {
+          "text": "Boosting không thể quá khớp",
+          "correct": false,
+          "why": "Có thể, nếu quá nhiều vòng; dùng early stopping."
+        },
+        {
+          "text": "Random forest dùng cây rất nông",
+          "correct": false,
+          "why": "Thường dùng cây sâu."
+        }
+      ],
+      "explanation": "Bagging: phương sai; boosting: độ chệch."
+    },
+    {
+      "id": "q16",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "bagging-boosting",
+      "prompt": "Lấy mẫu bootstrap $n$ lần (có hoàn lại) từ $n$ mẫu, với $n$ lớn. Tỉ lệ mẫu **không** được chọn lần nào (out-of-bag) xấp xỉ bao nhiêu? Làm tròn 2 chữ số.",
+      "answer": 0.37,
+      "tolerance": 0.01,
+      "explanation": "$(1 - 1/n)^n \\to e^{-1} \\approx 0{,}368$."
+    },
+    {
+      "id": "q17",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "svm",
+      "prompt": "SVM tuyến tính có $w = (6, 8)$. Độ rộng lề $2/\\lVert w \\rVert$ là bao nhiêu?",
+      "answer": 0.2,
+      "tolerance": 0.001,
+      "explanation": "$\\lVert w \\rVert = 10$; lề $= 0{,}2$."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "svm",
+      "prompt": "Tăng tham số C của SVM rất lớn thì sao?",
+      "options": [
+        {
+          "text": "Phạt nặng điểm vi phạm lề: lề hẹp, cố phân loại đúng mọi điểm, dễ quá khớp",
+          "correct": true,
+          "why": "C nhỏ thì lề rộng, chấp nhận vài lỗi."
+        },
+        {
+          "text": "Lề rộng hơn",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "Mô hình thành phi tuyến",
+          "correct": false,
+          "why": "Phi tuyến là nhờ kernel."
+        },
+        {
+          "text": "Không ảnh hưởng",
+          "correct": false,
+          "why": "Ảnh hưởng lớn."
+        }
+      ],
+      "explanation": "C điều khiển đánh đổi lề và lỗi huấn luyện."
+    },
+    {
+      "id": "q19",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "clustering",
+      "prompt": "K-means một chiều với điểm $0, 2, 6, 10$ và hai tâm ban đầu là 1 và 9. Sau một vòng (gán rồi cập nhật), tâm thứ hai là bao nhiêu?",
+      "answer": 8,
+      "tolerance": 0.001,
+      "explanation": "Gán: {0, 2} về tâm 1; {6, 10} về tâm 9. Tâm mới: 1 và 8."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "clustering",
+      "prompt": "Đội chọn số cụm $k$ bằng cách lấy $k$ làm tổng bình phương khoảng cách trong cụm (inertia) nhỏ nhất. Sai ở đâu?",
+      "options": [
+        {
+          "text": "Inertia luôn giảm khi tăng k (k = số điểm thì bằng 0); cần elbow, silhouette và ý nghĩa kinh doanh",
+          "correct": true,
+          "why": "Không thể tối thiểu inertia để chọn k."
+        },
+        {
+          "text": "Inertia luôn tăng khi tăng k",
+          "correct": false,
+          "why": "Ngược lại."
+        },
+        {
+          "text": "K-means không có inertia",
+          "correct": false,
+          "why": "Có."
+        },
+        {
+          "text": "Không sai",
+          "correct": false,
+          "why": "Sai."
+        }
+      ],
+      "explanation": "Elbow: chọn chỗ inertia bắt đầu giảm chậm."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "clustering",
+      "prompt": "Dữ liệu vị trí có các cụm hình dạng dài, cong và nhiều điểm nhiễu. Thuật toán nào phù hợp hơn K-means?",
+      "options": [
+        {
+          "text": "DBSCAN",
+          "correct": true,
+          "why": "Dựa trên mật độ, tìm cụm hình dạng bất kỳ, đánh dấu điểm nhiễu."
+        },
+        {
+          "text": "K-means với k lớn hơn",
+          "correct": false,
+          "why": "Vẫn giả định cụm tròn."
+        },
+        {
+          "text": "Hồi quy tuyến tính",
+          "correct": false,
+          "why": "Không phải phân cụm."
+        },
+        {
+          "text": "Naive Bayes",
+          "correct": false,
+          "why": "Cần nhãn."
+        }
+      ],
+      "explanation": "K-means: cụm tròn, kích thước gần nhau."
+    },
+    {
+      "id": "q22",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "feature-prep",
+      "prompt": "Cột tuổi trên tập train là 10, 20, 30. Chuẩn hoá z-score (độ lệch chuẩn chia $n$) học trên train. Giá trị 40 ở tập test được chuẩn hoá thành bao nhiêu? Làm tròn 3 chữ số.",
+      "answer": 2.449,
+      "tolerance": 0.002,
+      "explanation": "$\\mu = 20$, $\\sigma = \\sqrt{200/3} \\approx 8{,}165$; $(40 - 20)/8{,}165 \\approx 2{,}449$."
+    },
+    {
+      "id": "q23",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "feature-prep",
+      "prompt": "Cột \"thành phố\" (Hà Nội, Đà Nẵng, TP.HCM) được mã hoá thành 1, 2, 3 rồi đưa vào hồi quy tuyến tính. Vấn đề?",
+      "options": [
+        {
+          "text": "Tạo thứ tự và khoảng cách giả (TP.HCM = 3 × Hà Nội); nên dùng one-hot",
+          "correct": true,
+          "why": "Biến không có thứ tự."
+        },
+        {
+          "text": "Không có vấn đề",
+          "correct": false,
+          "why": "Mô hình tuyến tính coi đây là số."
+        },
+        {
+          "text": "Nên mã hoá 0, 1, 2",
+          "correct": false,
+          "why": "Vẫn là thứ tự giả."
+        },
+        {
+          "text": "Phải bỏ cột",
+          "correct": false,
+          "why": "Không cần bỏ, chỉ cần mã hoá đúng."
+        }
+      ],
+      "explanation": "Cây quyết định ít bị ảnh hưởng hơn, nhưng one-hot vẫn an toàn."
+    },
+    {
+      "id": "q24",
+      "type": "single",
+      "level": "khó",
+      "concept": "feature-prep",
+      "prompt": "Đội chuẩn hoá (tính trung bình, độ lệch chuẩn) trên **toàn bộ** dữ liệu rồi mới chia train/test. Vấn đề là gì?",
+      "options": [
+        {
+          "text": "Rò rỉ dữ liệu: thông tin của tập test đi vào bước tiền xử lý, đánh giá bị lạc quan",
+          "correct": true,
+          "why": "Học mọi tham số tiền xử lý chỉ trên train."
+        },
+        {
+          "text": "Không có vấn đề vì chuẩn hoá không dùng nhãn",
+          "correct": false,
+          "why": "Vẫn là rò rỉ thông tin phân phối của test."
+        },
+        {
+          "text": "Mô hình chạy chậm hơn",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Chỉ là vấn đề khi dùng cây",
+          "correct": false,
+          "why": "Ngược lại, cây không cần chuẩn hoá."
+        }
+      ],
+      "explanation": "Dùng Pipeline: fit trên train, transform trên test."
+    },
+    {
+      "id": "q25",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "algo-choice",
+      "prompt": "Ngân hàng cần mô hình chấm điểm tín dụng trên dữ liệu bảng, phải giải thích được từng quyết định cho cơ quan quản lý. Lựa chọn hợp lý **đầu tiên**?",
+      "options": [
+        {
+          "text": "Logistic regression (hoặc boosting kèm SHAP nếu cần độ chính xác cao hơn), so với baseline",
+          "correct": true,
+          "why": "Cân bằng độ chính xác và khả năng giải thích."
+        },
+        {
+          "text": "Mạng nơ-ron 50 lớp",
+          "correct": false,
+          "why": "Không phù hợp với dữ liệu bảng và yêu cầu giải thích."
+        },
+        {
+          "text": "K-means",
+          "correct": false,
+          "why": "Không có nhãn đầu ra."
+        },
+        {
+          "text": "kNN với k = 1",
+          "correct": false,
+          "why": "Khó giải thích, dễ quá khớp."
+        }
+      ],
+      "explanation": "Bắt đầu bằng mô hình đơn giản, giải thích được."
+    }
+  ]
+}

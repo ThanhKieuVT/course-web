@@ -1049,6 +1049,111 @@
         "prod-incident"
       ],
       "summary": "Trả lời có cấu trúc: làm rõ, phương án, đánh đổi, đo lường, rủi ro."
+    },
+    {
+      "id": "algo-map",
+      "name": "Bản đồ thuật toán cổ điển",
+      "lesson": "c0-classic-ml",
+      "anchor": "ban-do",
+      "requires": [
+        "ml-task-types"
+      ],
+      "summary": "Ý tưởng, điểm mạnh, điểm yếu; thuật toán dựa vào khoảng cách cần chuẩn hoá, cây thì không."
+    },
+    {
+      "id": "logistic-reg",
+      "name": "Hồi quy logistic",
+      "lesson": "c0-classic-ml",
+      "anchor": "logistic",
+      "requires": [
+        "algo-map",
+        "softmax-ce"
+      ],
+      "summary": "p = σ(w·x + b); ranh giới tuyến tính; tăng 1 đơn vị thì odds nhân e^w."
+    },
+    {
+      "id": "knn",
+      "name": "kNN",
+      "lesson": "c0-classic-ml",
+      "anchor": "knn",
+      "requires": [
+        "algo-map",
+        "dot-cosine"
+      ],
+      "summary": "k láng giềng gần nhất; k nhỏ phương sai cao; bắt buộc chuẩn hoá; lời nguyền nhiều chiều."
+    },
+    {
+      "id": "naive-bayes",
+      "name": "Naive Bayes",
+      "lesson": "c0-classic-ml",
+      "anchor": "naive-bayes",
+      "requires": [
+        "algo-map",
+        "bayes"
+      ],
+      "summary": "Giả định độc lập có điều kiện; làm mịn Laplace; cộng log."
+    },
+    {
+      "id": "decision-tree",
+      "name": "Cây quyết định",
+      "lesson": "c0-classic-ml",
+      "anchor": "cay",
+      "requires": [
+        "algo-map"
+      ],
+      "summary": "Entropy, Gini, information gain; ngưỡng ở điểm giữa; chống quá khớp bằng max_depth, tỉa cây."
+    },
+    {
+      "id": "bagging-boosting",
+      "name": "Random forest và boosting",
+      "lesson": "c0-classic-ml",
+      "anchor": "ensemble",
+      "requires": [
+        "decision-tree",
+        "ensemble"
+      ],
+      "summary": "Bagging song song giảm phương sai; boosting nối tiếp giảm độ chệch; out-of-bag ≈ 37%."
+    },
+    {
+      "id": "svm",
+      "name": "SVM",
+      "lesson": "c0-classic-ml",
+      "anchor": "svm",
+      "requires": [
+        "algo-map"
+      ],
+      "summary": "Lề 2/‖w‖; vector hỗ trợ; C lớn thì lề hẹp; kernel cho ranh giới phi tuyến."
+    },
+    {
+      "id": "clustering",
+      "name": "Phân cụm",
+      "lesson": "c0-classic-ml",
+      "anchor": "phan-cum",
+      "requires": [
+        "algo-map"
+      ],
+      "summary": "K-means gán và cập nhật; khởi tạo, elbow, silhouette; DBSCAN, phân cấp."
+    },
+    {
+      "id": "feature-prep",
+      "name": "Xử lý đặc trưng",
+      "lesson": "c0-classic-ml",
+      "anchor": "dac-trung",
+      "requires": [
+        "data-leakage"
+      ],
+      "summary": "Chuẩn hoá học trên train; one-hot cho biến không thứ tự; target encoding dễ rò rỉ; giá trị thiếu."
+    },
+    {
+      "id": "algo-choice",
+      "name": "Chọn thuật toán theo tình huống",
+      "lesson": "c0-classic-ml",
+      "anchor": "chon",
+      "requires": [
+        "bagging-boosting",
+        "logistic-reg"
+      ],
+      "summary": "Bảng: boosting; cần giải thích: logistic, cây nông; bắt đầu bằng baseline."
     }
   ]
 }
