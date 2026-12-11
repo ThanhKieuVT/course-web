@@ -14,14 +14,26 @@ export async function loadText(path) {
 }
 
 // Bảo vệ công thức toán khỏi Markdown parser rồi trả lại cho KaTeX.
-export function renderMarkdown(md) {
+// safe: dùng cho nội dung do người dùng nhập (đề kiểm tra): không cho HTML thô,
+// không cho thuộc tính on*, không cho link/ảnh có giao thức lạ (javascript:, data:...).
+export function renderMarkdown(md, { safe = false } = {}) {
   const store = [];
   const keep = (s) => `@@MATH${store.push(s) - 1}@@`;
-  let src = md
+  let src = String(md ?? "")
     .replace(/\$\$([\s\S]+?)\$\$/g, (m) => keep(m))
     .replace(/(^|[^\\$])\$([^$\n]+?)\$/g, (m, pre, body) => pre + keep(`$${body}$`));
+  if (safe) src = src.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   let html = window.marked.parse(src, { mangle: false, headerIds: false });
   html = html.replace(/@@MATH(\d+)@@/g, (_, i) => escapeHtml(store[+i]));
+  if (safe) {
+    const t = document.createElement("template");
+    t.innerHTML = html;
+    t.content.querySelectorAll("*").forEach((el) => [...el.attributes].forEach((a) => {
+      if (/^on/i.test(a.name)) el.removeAttribute(a.name);
+      if (["href", "src"].includes(a.name) && !/^(https?:|#|[\w./-]+$)/i.test(a.value.trim())) el.removeAttribute(a.name);
+    }));
+    html = t.innerHTML;
+  }
   return html;
 }
 

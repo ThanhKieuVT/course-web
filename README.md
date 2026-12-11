@@ -47,10 +47,14 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 ├── graph.html?c=<course-id>        # bản đồ kiến thức của khoá
 ├── login.html, account.html        # đăng nhập / đăng ký; tiến độ của tôi
 ├── dashboard.html, admin.html      # bảng điểm lớp (Giáo viên); phân quyền (Quản trị)
-└── js/config.js                    # URL + khoá publishable của Supabase (để trống = tắt đăng nhập)
-supabase/schema.sql                 # bảng, luật RLS, hàm gán vai trò — dán vào SQL Editor
-supabase/tests/run_local.sh         # kiểm tra luật phân quyền trên Postgres cục bộ
-tests/e2e/                          # kiểm thử giao diện với Supabase giả
+├── exams.html, exam.html?a=<id>    # danh sách bài kiểm tra; làm bài / xem kết quả
+├── exam-admin.html                 # soạn bài kiểm tra, xem kết quả (Giáo viên)
+├── js/config.js                    # URL + khoá publishable của Supabase (để trống = tắt đăng nhập)
+├── js/examui.js                    # hiển thị câu hỏi, đồng hồ, CSV cho bài kiểm tra
+└── js/codelab.js, js/pyworker.js   # trình chạy Python (Pyodide) trong tab Project
+supabase/schema.sql                 # bảng, luật RLS, hàm gán vai trò, bài kiểm tra — dán vào SQL Editor
+supabase/tests/run_local.sh         # chạy test_policies.sql + test_exams.sql trên Postgres cục bộ
+tests/e2e/                          # run.mjs: giao diện với Supabase giả; codelab.mjs: trình chạy code
 scripts/validate_content.py     # kiểm tra nội dung trước khi commit
 ```
 
@@ -116,6 +120,22 @@ python3 -m unittest discover -s tests -v                       # chấm bài c�
 OPT_IMPL=solution python3 -m unittest discover -s tests -v     # kiểm tra lời giải mẫu
 OPT_IMPL=solution python3 experiments.py                       # sinh outputs/*.png, results.csv
 ```
+
+### Chạy code ngay trên web (`codelab`)
+
+Bài có mục `codelab` trong `course.json` sẽ có trình chạy Python ở tab Project:
+
+```json
+"codelab": { "edit": "starter/optimizers.py", "support": ["tests/test_optimizers.py"],
+             "packages": ["numpy"], "tests": "tests", "module": "optimizers",
+             "snippet": "import numpy as np\nopt = load_student()\n..." }
+```
+
+- `edit`: file học viên sửa. `support`: file chỉ đọc, chép kèm. Đường dẫn tính từ `project/`.
+- `packages`: gói Pyodide cần nạp. `tests`: thư mục chạy `unittest discover`.
+- `module`: tên module mà `load_student()` nạp. `snippet`: code mẫu cho ô thử nhanh.
+
+Code của học viên chỉ lưu trong localStorage của trình duyệt. Kết quả test không được ghi điểm.
 
 ## Nguồn nội dung
 

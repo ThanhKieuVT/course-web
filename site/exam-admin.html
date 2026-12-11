@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soạn bài kiểm tra</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › <a href="exams.html">Bài kiểm tra</a> › <span id="crumb-here">Soạn bài kiểm tra</span></nav>
+    <h1 id="title">🧪 Soạn bài kiểm tra</h1>
+    <p class="subtitle">Dành cho Giáo viên và Quản trị. Đề và đáp án chỉ lưu trong cơ sở dữ liệu, không nằm trong repo GitHub công khai.</p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, hasRole, activeRole, ROLE_LABEL, displayName,
+             examList, examUpsert, examAdminGet, examResults, examDelete } from "./js/auth.js";
+    import { loadCatalog, currentCourseId, loadCourse, escapeHtml } from "./js/common.js";
+    import { STATUS_LABEL, REVIEW_LABEL, fmtTime, fmtScore, toLocalInput, fromLocalInput, mountQuestions, csvCell, downloadText } from "./js/examui.js";
+
+    const page = document.getElementById("page");
+    const params = new URLSearchParams(location.search);
+    const say = (el, text, kind = "") => { el.textContent = text; el.className = `form-msg ${kind}`; };
+
+    const SAMPLE = {
+      questions: [
+        { id: "c1", type: "single", points: 1, prompt: "Với $f(w) = (w-3)^2$, đang ở $w = 1$. Nên dịch $w$ theo hướng nào?",
+          options: [{ text: "Sang phải (tăng $w$)", correct: true, why: "$f'(1) = -4 < 0$ nên đi ngược dấu đạo hàm." },
+                    { text: "Sang trái (giảm $w$)", correct: false, why: "Đi theo dấu đạo hàm làm $f$ tăng." }],
+          explanation: "Gradient descent đi ngược dấu đạo hàm." },
+        { id: "c2", type: "multi", points: 2, prompt: "Optimizer nào dùng trung bình trượt của **bình phương** gradient?",
+          options: [{ text: "RMSProp", correct: true }, { text: "Adam", correct: true }, { text: "Momentum", correct: false }],
+          explanation: "RMSProp và Adam đều có $S_t$." },
+        { id: "c3", type: "numeric", points: 1, prompt: "GD trên $f(w)=w^2$, $w_0=70$, $\\alpha=0.1$. Tính $w_4$.",
+          answer: 28.672, tolerance: 0.001, explanation: "$w_4 = 70\\cdot 0.8^4$." },
+      ],
+    };
+    const HELP = `Định dạng giống <code>quiz.json</code> của bài học: mỗi câu có <code>id</code>, <code>type</code> (<code>single</code> / <code>multi</code> / <code>numeric</code>), <code>prompt</code>, <code>points</code> (mặc định 1), <code>explanation</code>;
+      câu trắc nghiệm có <code>options</code> [{<code>text</code>, <code>correct</code>, <code>why</code>}], câu nhập số có <code>answer</code> và <code>tolerance</code>. Đề bài viết Markdown, công thức trong <code>$…$</code>.`;
+
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = `login.html?next=${encodeURIComponent("exam-admin.html" + location.search)}`; throw new Error("Cần đăng nhập."); }
+      if (!(hasRole("teacher") || hasRole("admin"))) throw new Error("Trang này dành cho Giáo viên và Quản trị.");
+      if (!["teacher", "admin"].includes(activeRole()))
+        throw new Error(`Bạn đang dùng vai trò ${ROLE_LABEL[activeRole()]}. Chuyển sang Giáo viên hoặc Quản trị (menu tài khoản ở góc trên) để soạn bài kiểm tra.`);
+      const id = params.get("id");
+      if (id && params.get("view") === "results") await showResults(id);
+      else if (id || params.get("new")) await showEditor(id);
+      else await showList();
+    } catch (e) {
+      page.innerHTML = `<p class="error">${escapeHtml(e.message)}</p>`;
+    }
+
+    // ---------- Danh sách ----------
+    async function showList() {
+      const catalog = await loadCatalog();
+      const courseId = (await currentCourseId()) || catalog.courses[0].id;
+      const exams = await examList(courseId);
+      page.innerHTML = `
+        <p><a class="btn" href="exam-admin.html?new=1&c=${encodeURIComponent(courseId)}">➕ Bài kiểm tra mới</a></p>
+        <div class="table-scroll"><table class="grade"><thead><tr><th>Bài kiểm tra</th><th>Trạng thái</th><th>Mở / đóng</th><th>Số câu</th><th></th></tr></thead><tbody>
+        ${exams.map((e) => `<tr><td><b>${escapeHtml(e.title)}</b></td><td><span class="status st-${e.status}">${STATUS_LABEL[e.status]}</span></td>
+          <td class="small">${fmtTime(e.opens_at)} → ${fmtTime(e.closes_at)}</td><td>${e.n_questions}</td>
+          <td class="small"><a href="exam-admin.html?id=${e.id}">✏️ Sửa</a> · <a href="exam-admin.html?id=${e.id}&view=results">📊 Kết quả</a> ·
+            <button type="button" class="linkish" data-del="${e.id}">🗑️ Xoá</button></td></tr>`).join("")
+          || `<tr><td colspan="5" class="muted">Chưa có bài kiểm tra nào trong khoá này.</td></tr>`}
+        </tbody></table></div><p class="form-msg" id="msg"></p>`;
+      page.addEventListener("click", async (ev) => {
+        const b = ev.target.closest("[data-del]");
+        if (!b) return;
+        const e = exams.find((x) => x.id === b.dataset.del);
+        if (!confirm(`Xoá "${e.title}"? Mọi bài làm và điểm của học viên trong bài này cũng bị xoá, không khôi phục được.`)) return;
+        try { await examDelete(e.id); location.reload(); }
+        catch (err) { say(document.getElementById("msg"), err.message, "bad"); }
+      });
+    }
+
+    // ---------- Soạn / sửa ----------
+    async function showEditor(id) {
+      const E = id ? await examAdminGet(id) : { course_id: params.get("c") || (await currentCourseId()) || "ai", review_mode: "after_close", max_attempts: 1, published: false, questions: [] };
+      const course = await loadCourse(E.course_id);
+      document.getElementById("crumb-here").textContent = id ? `Sửa: ${E.title}` : "Bài kiểm tra mới";
+      const locked = !!E.has_attempts;
+      page.innerHTML = `
+        <form id="f" class="panel exam-form">
+          <label>Tên bài kiểm tra <input name="title" required maxlength="200" value="${escapeHtml(E.title || "")}"></label>
+          <label>Thuộc bài học <select name="lesson_id"><option value="">(cả khoá)</option>
+            ${course.lessons.map((l) => `<option value="${escapeHtml(l.id)}" ${l.id === E.lesson_id ? "selected" : ""}>${escapeHtml(l.title)}</option>`).join("")}</select></label>
+          <label>Mô tả / hướng dẫn <textarea name="description" rows="2" maxlength="5000">${escapeHtml(E.description || "")}</textarea></label>
+          <div class="row3">
+            <label>Mở lúc <input type="datetime-local" name="opens_at" value="${toLocalInput(E.opens_at)}"></label>
+            <label>Đóng lúc <input type="datetime-local" name="closes_at" value="${toLocalInput(E.closes_at)}"></label>
+            <label>Thời gian làm (phút) <input type="number" name="time_limit_min" min="1" max="600" placeholder="không giới hạn" value="${E.time_limit_min ?? ""}"></label>
+          </div>
+          <div class="row3">
+            <label>Số lần được làm <input type="number" name="max_attempts" min="1" max="20" value="${E.max_attempts ?? 1}"></label>
+            <label>Xem đáp án <select name="review_mode">${Object.entries(REVIEW_LABEL).map(([k, v]) => `<option value="${k}" ${k === E.review_mode ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+            <label class="check"><input type="checkbox" name="published" ${E.published ? "checked" : ""}> Mở cho học viên (bỏ tích = bản nháp)</label>
+          </div>
+          <h3>Câu hỏi</h3>
+          ${locked ? `<p class="warn-box">Đã có học viên làm bài này nên <b>không sửa được câu hỏi</b> (để điểm của mọi người được chấm trên cùng một đề). Vẫn sửa được tên, thời gian, số lần làm và chế độ xem đáp án. Muốn đổi câu hỏi, hãy tạo bài kiểm tra mới.</p>` : `
+          <p class="small muted">${HELP}</p>
+          <p><label class="btn ghost file-btn">📂 Chọn file đề (.json)<input type="file" id="file" accept=".json,application/json" hidden></label>
+             <button type="button" class="ghost" id="sample">⬇️ Tải file mẫu</button></p>`}
+          <textarea name="questions" id="qjson" rows="14" spellcheck="false" class="code" ${locked ? "readonly" : ""}>${escapeHtml(JSON.stringify({ questions: E.questions }, null, 2))}</textarea>
+          <p class="form-msg" id="qmsg"></p>
+          <p><button type="submit" class="btn">💾 Lưu</button>
+             ${id ? `<button type="button" class="ghost" id="export">⬇️ Xuất đề kèm đáp án (.json)</button> <a href="exam-admin.html?id=${id}&view=results">📊 Kết quả</a>` : ""}
+             <a href="exam-admin.html?c=${encodeURIComponent(E.course_id)}">← Danh sách</a></p>
+          <p class="form-msg" id="msg"></p>
+        </form>
+        <h3>Xem trước (kèm đáp án)</h3>
+        <div id="preview"></div>`;
+
+      const f = document.getElementById("f"), qjson = document.getElementById("qjson"), qmsg = document.getElementById("qmsg");
+      // Đọc + kiểm tra sơ bộ để báo lỗi sớm; máy chủ vẫn kiểm tra lại đầy đủ khi lưu.
+      function parseQuestions() {
+        const data = JSON.parse(qjson.value);
+        const qs = Array.isArray(data) ? data : data.questions;
+        if (!Array.isArray(qs) || !qs.length) throw new Error("Cần một danh sách câu hỏi (\"questions\": [...]).");
+        qs.forEach((q, i) => {
+          if (!["single", "multi", "numeric"].includes(q.type)) throw new Error(`Câu ${i + 1}: "type" phải là single, multi hoặc numeric.`);
+          if (!q.prompt) throw new Error(`Câu ${i + 1}: thiếu "prompt".`);
+          if (q.type === "numeric" && typeof q.answer !== "number") throw new Error(`Câu ${i + 1}: câu nhập số cần "answer" là một số.`);
+          if (q.type !== "numeric") {
+            const n = (q.options || []).filter((o) => o.correct).length;
+            if (!Array.isArray(q.options) || q.options.length < 2) throw new Error(`Câu ${i + 1}: cần ít nhất 2 phương án.`);
+            if (q.type === "single" && n !== 1) throw new Error(`Câu ${i + 1}: câu một đáp án cần đúng 1 phương án "correct": true.`);
+            if (q.type === "multi" && n < 1) throw new Error(`Câu ${i + 1}: cần ít nhất 1 phương án đúng.`);
+          }
+        });
+        return qs;
+      }
+      function preview() {
+        try {
+          const qs = parseQuestions();
+          const total = qs.reduce((s, q) => s + (+q.points || 1), 0);
+          say(qmsg, `${qs.length} câu · tổng ${total} điểm`, "ok");
+          mountQuestions(document.getElementById("preview"), qs.map((q, i) => ({
+            qid: q.id || `c${i + 1}`, type: q.type, prompt: q.prompt, points: q.points || 1,
+            options: (q.options || []).map((o) => ({ text: o.text })), option_whys: (q.options || []).map((o) => o.why || ""),
+            key_choices: (q.options || []).flatMap((o, k) => (o.correct ? [k] : [])), choice: (q.options || []).flatMap((o, k) => (o.correct ? [k] : [])),
+            key_value: q.answer, key_tolerance: q.tolerance || 0, value: q.answer, correct: true, explanation: q.explanation || "",
+          })), { mode: "review", seed: "preview", review: true });
+        } catch (e) { say(qmsg, `⚠️ ${e.message}`, "bad"); document.getElementById("preview").innerHTML = ""; }
+      }
+      let t; qjson.addEventListener("input", () => { clearTimeout(t); t = setTimeout(preview, 400); });
+      preview();
+      document.getElementById("file")?.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (file.size > 1_000_000) return say(qmsg, "File quá lớn (tối đa 1 MB).", "bad");
+        qjson.value = await file.text();
+        try { qjson.value = JSON.stringify(JSON.parse(qjson.value), null, 2); } catch {}
+        preview();
+      });
+      document.getElementById("sample")?.addEventListener("click", () => downloadText("mau-de-kiem-tra.json", JSON.stringify(SAMPLE, null, 2), "application/json"));
+      document.getElementById("export")?.addEventListener("click", async () => {
+        const full = await examAdminGet(id);
+        downloadText(`${full.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.json`, JSON.stringify({ title: full.title, questions: full.questions }, null, 2), "application/json");
+      });
+
+      f.addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const msg = document.getElementById("msg"), fd = new FormData(f);
+        const payload = {
+          id: id || "", course_id: E.course_id, lesson_id: fd.get("lesson_id"), title: fd.get("title").trim(),
+          description: fd.get("description").trim(), opens_at: fromLocalInput(fd.get("opens_at")), closes_at: fromLocalInput(fd.get("closes_at")),
+          time_limit_min: fd.get("time_limit_min"), max_attempts: fd.get("max_attempts"), review_mode: fd.get("review_mode"),
+          published: fd.get("published") === "on",
+        };
+        if (payload.opens_at && payload.closes_at && payload.opens_at >= payload.closes_at) return say(msg, "Giờ đóng phải sau giờ mở.", "bad");
+        if (!locked) {
+          try { payload.questions = parseQuestions(); } catch (e) { return say(msg, `Câu hỏi chưa hợp lệ: ${e.message}`, "bad"); }
+        }
+        say(msg, "Đang lưu…");
+        try {
+          const newId = await examUpsert(payload);
+          say(msg, "Đã lưu.", "ok");
+          if (!id) location.href = `exam-admin.html?id=${newId}`;
+        } catch (e) { say(msg, e.message, "bad"); }
+      });
+    }
+
+    // ---------- Kết quả ----------
+    async function showResults(id) {
+      const [E, R] = await Promise.all([examAdminGet(id), examResults(id)]);
+      document.getElementById("crumb-here").textContent = `Kết quả: ${E.title}`;
+      document.getElementById("title").textContent = `📊 ${E.title}`;
+      const done = R.attempts.filter((a) => a.submitted_at);
+      const avg = done.length ? done.reduce((s, a) => s + +a.score, 0) / done.length : null;
+      const maxScore = R.questions.reduce((s, q) => s + +q.points, 0);
+      const rate = (qid) => { const n = done.length; return n ? Math.round((100 * done.filter((a) => a.answers[qid]).length) / n) : 0; };
+      const name = (a) => displayName({ display_name: a.display_name, email: a.email });
+      page.innerHTML = `
+        <p>${done.length} bài đã nộp · ${R.attempts.length - done.length} đang làm · điểm trung bình <b>${avg == null ? "—" : fmtScore(avg, maxScore)}</b>
+          · <button type="button" class="ghost" id="csv">⬇️ Tải CSV</button> · <a href="exam-admin.html?id=${id}">✏️ Sửa bài</a></p>
+        <div class="toolbar"><input type="search" id="q" placeholder="Tìm học viên…"></div>
+        <div class="table-scroll"><table class="grade" id="tbl"><thead><tr><th>Học viên</th><th>Lần</th><th>Nộp lúc</th><th>Điểm</th>
+          ${R.questions.map((q, i) => `<th title="${escapeHtml(q.qid)}">C${i + 1}<br><small class="muted">${rate(q.qid)}% đúng</small></th>`).join("")}<th></th></tr></thead><tbody>
+        ${R.attempts.map((a) => `<tr data-name="${escapeHtml((name(a) + " " + a.email).toLowerCase())}">
+          <td><b>${escapeHtml(name(a))}</b><br><small class="muted">${escapeHtml(a.email)}</small></td><td>${a.attempt_no}</td>
+          <td class="small">${a.submitted_at ? fmtTime(a.submitted_at) : `<span class="muted">đang làm (hạn ${fmtTime(a.deadline)})</span>`}</td>
+          <td><b>${fmtScore(a.score, a.max_score)}</b></td>
+          ${R.questions.map((q) => `<td class="ans">${a.answers[q.qid] === true ? "✓" : a.answers[q.qid] === false ? "✗" : "·"}</td>`).join("")}
+          <td><a href="exam.html?a=${a.id}">Xem bài</a></td></tr>`).join("") || `<tr><td colspan="${5 + R.questions.length}" class="muted">Chưa có ai làm bài.</td></tr>`}
+        </tbody></table></div>`;
+      document.getElementById("q").addEventListener("input", (e) => {
+        const s = e.target.value.trim().toLowerCase();
+        document.querySelectorAll("#tbl tbody tr[data-name]").forEach((tr) => (tr.hidden = !tr.dataset.name.includes(s)));
+      });
+      document.getElementById("csv").addEventListener("click", () => {
+        const head = ["Học viên", "Email", "Lần", "Bắt đầu", "Nộp lúc", "Điểm", "Tối đa", ...R.questions.map((q) => q.qid)];
+        const rows = R.attempts.map((a) => [name(a), a.email, a.attempt_no, a.started_at, a.submitted_at || "", a.score ?? "", a.max_score ?? "",
+          ...R.questions.map((q) => (a.answers[q.qid] === true ? 1 : a.answers[q.qid] === false ? 0 : ""))]);
+        downloadText(`ket-qua-${E.title.replace(/[^\p{L}\p{N}]+/gu, "-")}.csv`, "﻿" + [head, ...rows].map((r) => r.map(csvCell).join(",")).join("\n"), "text/csv");
+      });
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

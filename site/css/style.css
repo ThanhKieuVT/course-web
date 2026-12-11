@@ -273,3 +273,55 @@ button.linkish { background: none; color: var(--brand-d); padding: 0; font-weigh
 button.linkish:hover { background: none; color: var(--brand); }
 .role-check input { width: 18px; height: 18px; accent-color: var(--brand); cursor: pointer; }
 .audit { list-style: none; padding: 0; margin: 0; font-size: .9rem; } .audit li { padding: 6px 0; border-bottom: 1px solid #f1eee6; }
+
+/* ---------- Bài kiểm tra ---------- */
+.btn.ghost { background: #fff; color: var(--brand-d); border: 1px solid var(--line); }
+.btn.ghost:hover { background: var(--brand-2); color: var(--brand-d); }
+.exam-card h2 { margin: 12px 0 4px; font-size: 1.2rem; }
+.exam-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.exam-actions { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.status { font-size: .75rem; font-weight: 600; border-radius: 99px; padding: 2px 9px; background: var(--line); color: var(--muted); }
+.status.st-open { background: var(--ok-bg); color: var(--ok); }
+.status.st-upcoming { background: var(--gold-2); color: var(--gold); }
+.status.st-draft { background: #eee; color: #555; border: 1px dashed #bbb; }
+.exam-bar { position: sticky; top: 64px; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 16px; margin: 10px 0; box-shadow: var(--shadow); }
+.exam-bar .btn { margin-left: auto; }
+.timer { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+.timer.late { color: var(--bad); }
+.exam-list .saved { margin-left: auto; }
+.exam-list .saved.bad { color: var(--bad); }
+.exam-list .q-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.exam-list .key { margin: 6px 0 0; color: var(--ok); }
+.exam-list .opts input:disabled + .opt-text { color: inherit; }
+.exam-result { text-align: center; padding: 18px 22px; }
+.big-score { font-size: 2.4rem; font-weight: 800; color: var(--brand-d); margin: 8px 0 2px; }
+.big-score small { font-size: 1rem; font-weight: 500; color: var(--muted); }
+.exam-form { display: grid; gap: 12px; padding-top: 16px; }
+.exam-form label { display: grid; gap: 4px; font-weight: 500; }
+.exam-form label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.exam-form input, .exam-form select, .exam-form textarea { font: inherit; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fcfbf8; }
+.exam-form textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .85rem; line-height: 1.45; }
+.exam-form h3 { margin: 10px 0 0; }
+.row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; align-items: end; }
+.warn-box { background: var(--gold-2); border: 1px solid #ead9a8; border-radius: 12px; padding: 10px 14px; }
+.file-btn { cursor: pointer; }
+table.grade td.ans { text-align: center; }
+
+/* ---------- Chạy code Python trên web ---------- */
+.codelab { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0 22px; box-shadow: var(--shadow); }
+.cl-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.cl-start { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.cl-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cl-actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+.cl-editor { width: 100%; min-height: 420px; resize: vertical; font: .84rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 4; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #1f1d1a; color: #f3efe6; caret-color: #ffd27a; }
+.cl-editor:focus { outline: 2px solid var(--brand-l); }
+.cl-editor.small-ed { min-height: 150px; margin-top: 8px; }
+.cl-status { padding: 8px 12px; border-radius: 10px; background: var(--bg); margin: 8px 0; }
+.cl-status.ok { background: var(--ok-bg); color: var(--ok); } .cl-status.bad { background: var(--bad-bg); color: var(--bad); }
+.cl-tests { list-style: none; padding: 0; margin: 6px 0; columns: 2 260px; font-size: .85rem; }
+.cl-tests li { break-inside: avoid; padding: 1px 0; }
+.cl-tests li.fail code { color: var(--bad); }
+.cl-out { max-height: 320px; overflow: auto; background: #1f1d1a; color: #e9e4d8; padding: 10px 12px; border-radius: 10px; font-size: .8rem; white-space: pre-wrap; }
+.cl-out .err { color: #ffb4a2; }
+.cl-snippet { margin-top: 10px; }
+kbd { font: .75rem ui-monospace, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: #fff; }

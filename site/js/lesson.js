@@ -1,6 +1,7 @@
 import { loadCourse, loadAll, currentCourseId, lessonUrl, loadJSON, loadText, md, escapeHtml, lessonLinks, conceptLink, getProgress, progressKey } from "./common.js";
 import { mountQuiz } from "./quiz.js";
-import { authReady, trackLesson } from "./auth.js";
+import { authReady, trackLesson, state } from "./auth.js";
+import { mountCodeLab } from "./codelab.js";
 import { mountPlayground } from "./playground.js";
 
 const params = new URLSearchParams(location.search);
@@ -100,6 +101,11 @@ async function main() {
         <a href="${base}tests/test_optimizers.py" download>tests/test_optimizers.py</a> ·
         <a href="${base}experiments.py" download>experiments.py</a>
         <br><small>Hoặc làm trực tiếp trong repo: <code>content/${L.path}/project/</code></small></div>`);
+    if (L.codelab) {
+      const box = document.createElement("div");
+      $("#project .callout").after(box);
+      mountCodeLab(box, { base, config: L.codelab, storageKey: `${state.user?.id || "khach"}:${pkey}` });
+    }
   } else $("#project").innerHTML = "<p>Bài này chưa có project.</p>";
 
   // --- Liên kết kiến thức (semantic): dùng dữ liệu của mọi khoá, mọi bài

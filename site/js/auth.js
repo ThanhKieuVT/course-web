@@ -232,3 +232,19 @@ export async function roleAudit(limit = 50) {
   return must(await c.from("role_audit").select("*").order("at", { ascending: false }).limit(limit));
 }
 export const displayName = (p) => p?.display_name || p?.email?.split("@")[0] || "";
+
+// ---------- Bài kiểm tra (chấm trên máy chủ; đáp án không bao giờ gửi về trước khi được phép) ----------
+async function rpc(name, args) {
+  const c = await client();
+  return must(await c.rpc(name, args));
+}
+export const examList = (courseId) => rpc("exam_list", { p_course: courseId });
+export const examStart = (examId) => rpc("exam_start", { p_exam: examId });
+export const examPaper = (attemptId) => rpc("exam_paper", { p_attempt: attemptId });
+export const examSave = (attemptId, qid, choice, value) =>
+  rpc("exam_save", { p_attempt: attemptId, p_qid: qid, p_choice: choice, p_value: value });
+export const examSubmit = (attemptId) => rpc("exam_submit", { p_attempt: attemptId });
+export const examUpsert = (exam) => rpc("exam_upsert", { p: exam });
+export const examAdminGet = (examId) => rpc("exam_admin_get", { p_exam: examId });
+export const examResults = (examId) => rpc("exam_results", { p_exam: examId });
+export const examDelete = (examId) => rpc("exam_delete", { p_exam: examId });

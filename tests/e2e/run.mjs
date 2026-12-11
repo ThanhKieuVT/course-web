@@ -152,6 +152,69 @@ try {
   await page.waitForSelector(".error");
   ok((await text(".error")).includes("Chuyển sang Giáo viên"), "về vai trò Học viên thì bảng điểm yêu cầu chuyển vai trò");
 
+  // 7. Giáo viên soạn bài kiểm tra
+  const EXAM = { questions: [
+    { id: "c1", type: "single", points: 2, prompt: "1 + 1 = ?", explanation: "Cộng hai số.",
+      options: [{ text: "1", correct: false, why: "thiếu" }, { text: "2", correct: true, why: "đúng" }, { text: "3", correct: false }] },
+    { id: "c2", type: "multi", prompt: "Số chẵn?", options: [{ text: "2", correct: true }, { text: "3", correct: false }, { text: "4", correct: true }] },
+    { id: "c3", type: "numeric", prompt: "$70 \\cdot 0.8^4$ = ?", answer: 28.672, tolerance: 0.001 },
+  ] };
+  await go("exam-admin.html");
+  await page.waitForSelector(".error");
+  ok((await text(".error")).includes("Chuyển sang Giáo viên"), "đang là Học viên thì chưa vào trang soạn bài kiểm tra");
+  await page.$eval(".user-menu", (d) => (d.open = true));
+  await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.select("#role-select", "teacher")]);
+  await go("exam-admin.html?new=1&c=ai");
+  await page.waitForSelector("#qjson");
+  await page.type("[name=title]", "Kiểm tra giữa kỳ");
+  await page.$eval("[name=time_limit_min]", (e) => (e.value = "10"));
+  await page.$eval("[name=review_mode]", (e) => (e.value = "after_submit"));
+  await page.$eval("[name=published]", (e) => (e.checked = true));
+  await page.$eval("#qjson", (el, v) => { el.value = v; el.dispatchEvent(new Event("input")); }, JSON.stringify(EXAM));
+  await page.waitForFunction(() => document.querySelector("#qmsg").textContent.includes("3 câu"));
+  ok((await text("#qmsg")).includes("tổng 4 điểm"), "xem trước đề: đếm đúng số câu và tổng điểm");
+  await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click("#f button[type=submit]")]);
+  const examId = new URL(page.url()).searchParams.get("id");
+  ok(!!examId, "lưu bài kiểm tra mới");
+  await logout();
+
+  // 8. Học viên làm bài
+  await login("hv1@test.vn");
+  await go("exams.html");
+  await page.waitForSelector("[data-start]");
+  ok((await text(".exam-card")).includes("Kiểm tra giữa kỳ"), "học viên thấy bài kiểm tra đang mở");
+  await Promise.all([page.waitForNavigation({ waitUntil: "networkidle0" }), page.click("[data-start]")]);
+  await page.waitForSelector("#qs .q");
+  const takingHtml = await page.content();
+  ok(!/is-correct|class="why"|Cộng hai số|"correct"/.test(takingHtml), "khi đang làm, trang không chứa đáp án hay lời giải");
+  ok(/⏳ Còn (09|10):\d\d/.test(await text("#timer")), `có đồng hồ đếm ngược 10 phút (${await text("#timer")})`);
+  await page.click('input[data-qid="c1"][value="1"]');
+  await page.click('input[data-qid="c2"][value="0"]');                        // thiếu phương án 4 → sai
+  await page.type('input[data-qid="c3"]', "28,672");
+  await page.waitForFunction(() => [...document.querySelectorAll("[data-saved]")].every((e) => e.textContent.includes("đã lưu")));
+  ok((await text("#progress")).includes("3/3"), "mỗi câu được lưu ngay khi trả lời");
+  await go(`exam.html?a=${new URL(page.url()).searchParams.get("a")}`);    // đóng trang mở lại: vẫn còn câu trả lời
+  await page.waitForSelector("#qs .q");
+  ok(await page.$eval('input[data-qid="c1"][value="1"]', (e) => e.checked) && (await page.$eval('input[data-qid="c3"]', (e) => e.value)) === "28.672",
+    "mở lại trang vẫn còn các câu đã trả lời");
+  await page.click("#submit");
+  await page.waitForSelector(".big-score");
+  ok((await text(".big-score")).startsWith("3/4"), "máy chủ chấm: đúng câu 1 (2đ) và câu 3 (1đ), sai câu 2 → 3/4");
+  ok((await page.$$(".q.done-bad")).length === 1 && (await text("#qs")).includes("Cộng hai số"), "nộp xong được xem đáp án và lời giải (chế độ xem ngay)");
+  await go("exams.html");
+  await page.waitForSelector(".exam-card");
+  ok((await text(".exam-card")).includes("Lần 1: 3/4") && !(await page.$("[data-start]")), "danh sách ghi điểm, hết lượt thì không có nút làm lại");
+  await logout();
+
+  // 9. Giáo viên xem kết quả
+  await login("meo@test.vn");
+  await go(`exam-admin.html?id=${examId}&view=results`);
+  await page.waitForSelector("#tbl");
+  ok((await text("#tbl")).includes("Học viên Một") && (await text("#tbl")).includes("3/4"), "giáo viên thấy điểm của học viên");
+  await go(`exam-admin.html?id=${examId}`);
+  await page.waitForSelector(".warn-box");
+  ok(await page.$eval("#qjson", (e) => e.readOnly), "đã có người làm thì khoá phần câu hỏi");
+
   ok(errors.length === 0, `không có lỗi JavaScript${errors.length ? ": " + errors.join(" | ") : ""}`);
 } catch (e) {
   failed++;

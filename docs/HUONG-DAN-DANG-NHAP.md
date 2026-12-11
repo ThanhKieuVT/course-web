@@ -157,6 +157,65 @@ Bấm vào **tên mình** ở góc phải trên cùng, chọn vai trò trong ô 
 - **📈 Tiến độ của tôi**: điểm từng bài, số lần học, đổi tên hiển thị.
   - Nếu trước khi đăng ký đã làm quiz, ở đây có nút **Đưa vào tài khoản** để chuyển tiến độ trên máy này vào tài khoản.
 
+## Bài kiểm tra (chấm trên máy chủ)
+
+Khác với quiz luyện tập, **đề và đáp án bài kiểm tra chỉ nằm trong cơ sở dữ liệu Supabase**, không có trong repo GitHub hay trong trang web. Học viên chỉ nhận được đề (không kèm đáp án). Máy chủ chấm điểm khi nộp bài, nên sửa code trên trình duyệt cũng không tự cho mình "đúng" được.
+
+> Cần chạy lại `supabase/schema.sql` một lần (dán vào SQL Editor → Run) để có các bảng bài kiểm tra. Dữ liệu cũ vẫn giữ nguyên.
+
+### Giáo viên / Quản trị: soạn bài
+
+1. Chuyển sang vai trò **Giáo viên** hoặc **Quản trị**, vào menu tên → **🧪 Soạn bài kiểm tra** → **➕ Bài kiểm tra mới**.
+2. Điền thông tin:
+   - **Tên**, **bài học** liên quan (không bắt buộc), **mô tả**;
+   - **Mở lúc / Đóng lúc**: để trống = không giới hạn. Hết giờ đóng, bài đang làm dở được tự nộp và chấm;
+   - **Thời gian làm (phút)**: tính từ lúc học viên bấm Bắt đầu. Hết giờ thì tự nộp;
+   - **Số lần được làm** (1–20);
+   - **Xem đáp án**: sau khi nộp / sau khi bài kiểm tra đóng / không cho xem;
+   - **Mở cho học viên**: bỏ tích thì là bản nháp, học viên không thấy.
+3. **Câu hỏi** dán dạng JSON, cùng định dạng với `quiz.json` của bài học, thêm `points` (điểm của câu, mặc định 1). Bấm **⬇️ Tải file mẫu** để có file mẫu, sửa rồi **📂 Chọn file đề** để nạp lại. Ô xem trước bên dưới hiện đề kèm đáp án để chị soát.
+   ```json
+   { "questions": [
+     { "id": "c1", "type": "single", "points": 1, "prompt": "Đề, viết Markdown và $công thức$",
+       "options": [{ "text": "A", "correct": true, "why": "vì sao" }, { "text": "B", "correct": false }],
+       "explanation": "lời giải" },
+     { "id": "c3", "type": "numeric", "points": 1, "prompt": "Tính $w_4$.",
+       "answer": 28.672, "tolerance": 0.001 }
+   ] }
+   ```
+4. Bấm **💾 Lưu**.
+
+Lưu ý:
+
+- Khi đã có học viên làm, **câu hỏi bị khoá** để mọi người được chấm trên cùng một đề. Vẫn sửa được tên, giờ, số lần làm và chế độ xem đáp án. Muốn đổi câu thì tạo bài mới.
+- Câu `multi` chỉ được điểm khi chọn **đúng và đủ** các phương án đúng. Câu `numeric` đúng khi lệch không quá `tolerance`.
+- Thứ tự phương án được xáo khác nhau cho mỗi bài làm.
+
+**📊 Kết quả** của một bài kiểm tra có: bảng học viên × câu, tỉ lệ đúng từng câu, điểm trung bình, ô tìm kiếm, **Xem bài** của từng người và **Tải CSV**.
+
+### Học viên: làm bài
+
+- Menu tên → **📝 Bài kiểm tra** → **Bắt đầu làm bài**.
+- Mỗi câu trả lời được lưu lên máy chủ ngay. Lỡ đóng trang thì mở lại và bấm **▶ Tiếp tục làm bài**, bài vẫn còn.
+- Thanh trên cùng có đồng hồ đếm ngược và số câu đã làm. Hết giờ thì bài tự nộp.
+- Sau khi nộp, xem được điểm. Xem đáp án hay không là tuỳ chế độ giáo viên chọn.
+
+## Chạy code project ngay trên web
+
+Ở tab **Project** của bài M06W02 có khung **🐍 Làm project ngay trên web**, bấm **Mở trình chạy code**:
+
+- Học viên sửa file `starter/optimizers.py` ngay trên trang, bấm **▶ Chạy test** (hoặc Ctrl/⌘ + Enter) để chạy bộ test của project. Kết quả hiện "Đạt hết: n/m" và lý do từng test sai.
+- Mục **🧪 Thử nhanh một đoạn code** để chạy vài dòng Python tuỳ ý; `opt = load_student()` lấy code đang sửa.
+- Code được tự lưu **trên máy đang dùng** (theo từng tài khoản), không gửi lên máy chủ. Có nút **⬇️ Tải file** và **↺ Về code gốc**.
+
+Cách hoạt động: Python (Pyodide, có numpy) chạy ngay trong trình duyệt, trong một luồng riêng. Không có máy chủ chạy code nên không tốn tiền và không ai chạy được gì trên máy chủ của chị.
+
+- Lần đầu mở cần mạng và tải khoảng 10–15 MB, mất vài giây. Các lần sau nhanh hơn.
+- Một lần chạy quá 30 giây (ví dụ vòng lặp vô tận) thì bị dừng.
+- Kết quả này chỉ để học viên tự kiểm tra, **không được ghi điểm**. Muốn chấm thì dùng bài kiểm tra.
+
+Muốn bật cho một bài khác, thêm mục `codelab` vào bài đó trong `course.json` (xem README).
+
 ## Bảo mật đã có
 
 - **Quyền kiểm tra trong cơ sở dữ liệu (RLS):** sửa code trên trình duyệt cũng không tự nâng quyền hay xem điểm người khác được.
@@ -173,7 +232,7 @@ Nếu chị đã chạy `schema.sql` trước khi có các mục trên, hãy dá
 
 ## Điều cần biết
 
-- **Điểm chỉ để theo dõi, không dùng thi chính thức.** Đáp án quiz nằm trong file công khai và được chấm ngay trên trình duyệt, nên người rành kỹ thuật có thể tự ghi "đúng". Muốn thi có giá trị thì cần chấm trên máy chủ với đáp án bí mật. Đó là một phần làm thêm sau.
+- **Điểm quiz luyện tập chỉ để theo dõi.** Đáp án quiz nằm trong file công khai và được chấm ngay trên trình duyệt, nên người rành kỹ thuật có thể tự ghi "đúng". Điểm cần tin được thì dùng **Bài kiểm tra** (ở trên).
 - **Dữ liệu nằm ở đâu:** trong project Supabase của chị. Xem và xuất được ở **Table Editor**.
   - Xoá một người: **Authentication → Users → Delete user**. Toàn bộ điểm của họ bị xoá theo.
 - **Đổi tên miền web:** sửa lại Site URL và Redirect URLs ở Bước 3.
@@ -197,6 +256,10 @@ Nếu chị đã chạy `schema.sql` trước khi có các mục trên, hãy dá
 # Luật phân quyền trong cơ sở dữ liệu: cần Postgres cài trên máy (brew install postgresql@16)
 bash supabase/tests/run_local.sh
 
-# Giao diện đăng ký / quiz / phân quyền / chuyển vai trò, chạy với Supabase GIẢ, không cần mạng
-# Xem tests/e2e/README.md
+# Giao diện đăng ký / quiz / phân quyền / bài kiểm tra, chạy với Supabase GIẢ, không cần mạng
+node tests/e2e/run.mjs
+
+# Trình chạy code (cần mạng để tải Pyodide)
+node tests/e2e/codelab.mjs
+# Chi tiết: tests/e2e/README.md
 ```

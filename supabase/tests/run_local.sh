@@ -14,4 +14,6 @@ PSQL=(psql -h "$TMP" -p "$PORT" -U postgres -d postgres -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -f "$HERE/auth_stub.sql"
 PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -f "$HERE/../schema.sql"
 PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -f "$HERE/../schema.sql"   # chạy lại lần hai: phải không lỗi
-"${PSQL[@]}" -tA -f "$HERE/test_policies.sql" 2>&1 | grep -E "ok:|FAIL|ERROR|ĐẠT" | sed 's/^psql:[^ ]* NOTICE:  /  /'
+for f in test_policies.sql test_exams.sql; do
+  "${PSQL[@]}" -tA -f "$HERE/$f" 2>&1 | grep -E "ok:|FAIL|ERROR|ĐẠT" | sed 's/^psql:[^ ]* NOTICE:  /  /'
+done

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Làm bài kiểm tra</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › <a href="exams.html">Bài kiểm tra</a> › <span id="crumb-title">…</span></nav>
+    <h1 id="title">📝 Bài kiểm tra</h1>
+    <p class="subtitle" id="subtitle"></p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, examPaper, examSave, examSubmit } from "./js/auth.js";
+    import { escapeHtml } from "./js/common.js";
+    import { mountQuestions, countdown, fmtTime, fmtScore, REVIEW_LABEL } from "./js/examui.js";
+    const page = document.getElementById("page");
+    const attemptId = new URLSearchParams(location.search).get("a");
+    const fail = (e) => (page.innerHTML = `<p class="error">${escapeHtml(e.message || String(e))}</p><p><a href="exams.html">← Về danh sách bài kiểm tra</a></p>`);
+
+    async function show() {
+      const P = await examPaper(attemptId);
+      const A = P.attempt, E = P.exam;
+      document.title = E.title;
+      document.getElementById("title").textContent = `📝 ${E.title}`;
+      document.getElementById("crumb-title").textContent = E.title;
+      document.getElementById("subtitle").textContent = E.description || "";
+      if (A.submitted_at) return showSubmitted(P);
+      if (!A.mine) throw new Error("Lượt làm bài này chưa nộp.");
+      return showTaking(P);
+    }
+
+    function showSubmitted(P) {
+      const A = P.attempt, E = P.exam;
+      const pct = A.max_score > 0 ? Math.round((100 * A.score) / A.max_score) : 0;
+      const reviewNote = P.review ? "" : E.review_mode === "after_close"
+        ? `<p class="muted">Đáp án và lời giải sẽ hiện ở đây sau khi bài kiểm tra đóng${E.closes_at ? ` (${fmtTime(E.closes_at)})` : ""}.</p>`
+        : E.review_mode === "never" ? `<p class="muted">Giáo viên không mở đáp án cho bài kiểm tra này.</p>` : "";
+      page.innerHTML = `
+        <section class="panel exam-result">
+          <div class="big-score">${fmtScore(A.score, A.max_score)} <small>điểm (${pct}%)</small></div>
+          <p class="muted">${A.mine ? "Bạn đã nộp" : "Đã nộp"} lần ${A.attempt_no} lúc ${fmtTime(A.submitted_at)}. Điểm do máy chủ chấm.</p>
+          ${reviewNote}
+          <p><a href="exams.html">← Về danh sách bài kiểm tra</a></p>
+        </section>
+        <div id="qs"></div>`;
+      mountQuestions(document.getElementById("qs"), P.questions, { mode: "review", seed: A.id, review: P.review });
+    }
+
+    function showTaking(P) {
+      const A = P.attempt;
+      const offset = new Date(P.now).getTime() - Date.now();   // lệch giờ giữa máy chủ và máy học viên
+      page.innerHTML = `
+        <div class="exam-bar"><span id="timer" class="timer"></span><span id="progress" class="muted"></span>
+          <button type="button" id="submit" class="btn">Nộp bài</button></div>
+        <p class="muted small">Mỗi câu được lưu lên máy chủ ngay khi bạn chọn. Đóng trang rồi mở lại vẫn làm tiếp được (đồng hồ vẫn chạy). ${REVIEW_LABEL[P.exam.review_mode]}.</p>
+        <div id="qs"></div>
+        <p class="form-msg" id="msg"></p>
+        <p><button type="button" id="submit2" class="btn">Nộp bài</button></p>`;
+      const qs = document.getElementById("qs"), msg = document.getElementById("msg");
+      mountQuestions(qs, P.questions, { mode: "take", seed: A.id, review: false });
+      const answered = new Set(P.questions.filter((q) => (q.type === "numeric" ? q.value != null : (q.choice || []).length)).map((q) => q.qid));
+      const progress = () => (document.getElementById("progress").textContent = `Đã trả lời ${answered.size}/${P.questions.length} câu`);
+      progress();
+
+      const pending = new Map();   // qid -> promise lưu đang chạy
+      let inflight = 0;
+      const mark = (qid, text, bad = false) => {
+        const el = qs.querySelector(`[data-saved="${CSS.escape(qid)}"]`);
+        if (el) { el.textContent = text; el.classList.toggle("bad", bad); }
+      };
+      async function save(qid) {
+        const q = P.questions.find((x) => x.qid === qid);
+        let choice = null, value = null;
+        if (q.type === "numeric") {
+          const raw = qs.querySelector(`input[data-qid="${CSS.escape(qid)}"]`).value.trim().replace(",", ".");
+          if (raw !== "" && !Number.isFinite(Number(raw))) return mark(qid, "⚠️ chưa phải là số", true);
+          value = raw === "" ? null : Number(raw);
+        } else {
+          choice = [...qs.querySelectorAll(`input[data-qid="${CSS.escape(qid)}"]:checked`)].map((x) => +x.value);
+          if (!choice.length) choice = null;
+        }
+        mark(qid, "đang lưu…");
+        inflight++;
+        const p = examSave(A.id, qid, choice, value)
+          .finally(() => inflight--)
+          .then(() => { mark(qid, choice || value != null ? "✓ đã lưu" : ""); (choice || value != null) ? answered.add(qid) : answered.delete(qid); progress(); })
+          .catch((e) => { mark(qid, `⚠️ ${e.message}`, true); throw e; });
+        pending.set(qid, p);
+        return p.catch(() => {});
+      }
+      const timers = {};
+      qs.addEventListener("change", (e) => { if (e.target.dataset.qid) save(e.target.dataset.qid); });
+      qs.addEventListener("input", (e) => {
+        const qid = e.target.dataset.qid;
+        if (!qid || e.target.type !== "text") return;
+        clearTimeout(timers[qid]);
+        timers[qid] = setTimeout(() => save(qid), 700);
+      });
+
+      let submitting = false;
+      async function submit(auto) {
+        if (submitting) return;
+        const left = P.questions.length - answered.size;
+        if (!auto && !confirm(left ? `Bạn còn ${left} câu chưa trả lời. Vẫn nộp bài?` : "Nộp bài? Sau khi nộp sẽ không sửa được nữa.")) return;
+        submitting = true;
+        msg.textContent = auto ? "Hết giờ: đang nộp bài…" : "Đang nộp bài…"; msg.className = "form-msg";
+        // chờ các câu đang lưu dở (đổi ô nhập số rồi bấm nộp ngay)
+        Object.entries(timers).forEach(([qid, t]) => { clearTimeout(t); save(qid); });
+        await Promise.allSettled([...pending.values()]);
+        try { await examSubmit(A.id); }
+        catch (e) { if (!/đã nộp|hết giờ/i.test(e.message)) { msg.textContent = e.message; msg.className = "form-msg bad"; submitting = false; return; } }
+        stop();
+        await show().catch(fail);
+      }
+      const stop = countdown(document.getElementById("timer"), A.deadline, offset, () => submit(true));
+      document.getElementById("submit").addEventListener("click", () => submit(false));
+      document.getElementById("submit2").addEventListener("click", () => submit(false));
+      window.addEventListener("beforeunload", (e) => { if (inflight > 0) e.preventDefault(); });   // còn câu đang lưu dở
+    }
+
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = `login.html?next=${encodeURIComponent("exam.html" + location.search)}`; throw new Error("Cần đăng nhập."); }
+      if (!/^[0-9a-f-]{36}$/i.test(attemptId || "")) throw new Error("Thiếu mã lượt làm bài.");
+      await show();
+    } catch (e) { fail(e); }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>
