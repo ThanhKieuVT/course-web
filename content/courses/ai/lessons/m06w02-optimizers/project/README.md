@@ -29,7 +29,7 @@ Hoàn thành `starter/optimizers.py`. Mọi optimizer dùng chung giao diện `w
 Kiểm tra bài làm:
 
 ```bash
-cd content/lessons/m06w02-optimizers/project
+cd content/courses/ai/lessons/m06w02-optimizers/project
 python -m unittest discover -s tests -v
 ```
 

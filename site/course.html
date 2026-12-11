@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khoá học</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <nav class="crumb"><a href="index.html">Trang chủ</a> › <span id="crumb-course">Khoá</span></nav>
+      <h1 id="course-title">Khoá học</h1>
+      <p class="subtitle" id="course-subtitle"></p>
+      <div class="tabs"><a class="btn" id="graph-link" href="graph.html">🕸️ Bản đồ kiến thức của khoá</a></div>
+    </div>
+  </header>
+  <main class="wrap" id="modules"></main>
+  <script type="module">
+    import { loadCourse, currentCourseId, lessonUrl, getProgress, progressKey, escapeHtml } from "./js/common.js";
+    const $ = (id) => document.getElementById(id);
+    try {
+      const C = await loadCourse(await currentCourseId());
+      const prog = getProgress();
+      const counts = {};
+      C.list.forEach((c) => c.lesson && (counts[c.lesson] = (counts[c.lesson] || 0) + 1));
+      document.title = C.meta.title;
+      $("crumb-course").textContent = C.meta.title;
+      $("course-title").textContent = C.course.title;
+      $("course-subtitle").textContent = C.meta.subtitle || "";
+      $("graph-link").href = `graph.html?c=${encodeURIComponent(C.courseId)}`;
+      $("modules").innerHTML = C.course.modules.map((m) => `
+        <section class="module"><h2>${escapeHtml(m.title)}</h2><div class="cards">
+        ${m.lessons.map((l) => {
+          const ok = Object.values(prog[progressKey(C.courseId, l.id)]?.quiz || {}).filter((d) => d.correct).length;
+          return `<a class="card" href="${lessonUrl(C.courseId, l.id)}">
+            <span class="code">${l.code}</span><h3>${escapeHtml(l.title)}</h3><p>${escapeHtml(l.subtitle || "")}</p>
+            <div class="meta"><span>${counts[l.id] || 0} khái niệm</span><span>Quiz: ${ok} câu đúng</span></div></a>`;
+        }).join("")}</div></section>`).join("") || "<p>Khoá này chưa có bài.</p>";
+    } catch (err) {
+      $("modules").innerHTML = `<div class="error"><b>Lỗi:</b> ${escapeHtml(err.message)} — <a href="index.html">về danh sách khoá</a><br>
+        Nếu chưa chạy máy chủ: <code>python3 -m http.server 8000</code> (ở thư mục gốc repo) rồi vào <code>http://localhost:8000/site/</code></div>`;
+    }
+  </script>
+</body>
+</html>

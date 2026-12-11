@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "title": "AIO 2026 — Bài học tương tác",
+  "title": "Khoá AI — AIO 2026",
   "modules": [
     {
       "id": "M06",
@@ -20,5 +20,6 @@
         }
       ]
     }
-  ]
+  ],
+  "id": "ai"
 }

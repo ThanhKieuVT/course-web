@@ -1,4 +1,4 @@
-import { loadCourse, layerConcepts, lessonColor, conceptLink, escapeHtml } from "./common.js";
+import { loadCourse, currentCourseId, layerConcepts, lessonColor, conceptLink, escapeHtml } from "./common.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const COL_W = 200, ROW_H = 58, NODE_W = 168, NODE_H = 40, PAD = 24;
@@ -17,7 +17,9 @@ function closure(id, next) {
   return seen;
 }
 
-const C = await loadCourse();
+const C = await loadCourse(await currentCourseId());
+document.title = `Bản đồ kiến thức — ${C.meta.title}`;
+document.getElementById("crumb").innerHTML = `<a href="index.html">Trang chủ</a> › <a href="course.html?c=${encodeURIComponent(C.courseId)}">${escapeHtml(C.meta.title)}</a> › Bản đồ kiến thức`;
 const { layers, level } = layerConcepts(C.list);
 const children = {};
 C.list.forEach((c) => c.requires.forEach((r) => (children[r] ??= []).push(c.id)));
@@ -65,7 +67,7 @@ legend.innerHTML = C.lessons.map((l) => `<span><i style="border-color:${lessonCo
 
 function chip(id) {
   const c = C.concepts[id];
-  const href = conceptLink(c, C.byLesson);
+  const href = conceptLink(c);
   const label = `${escapeHtml(c.name)} <small>${c.lesson ? C.byLesson[c.lesson]?.code : "nền"}</small>`;
   return href ? `<a class="cchip" href="${href}">${label}</a>` : `<span class="cchip foundation">${label}</span>`;
 }
@@ -80,7 +82,7 @@ function select(id) {
     e.path.classList.toggle("dim", !on);
   });
   const c = C.concepts[id];
-  const href = conceptLink(c, C.byLesson);
+  const href = conceptLink(c);
   const order = (s) => [...s].sort((a, b) => level[a] - level[b]);
   document.getElementById("detail").innerHTML = `
     <h2>${escapeHtml(c.name)}</h2>

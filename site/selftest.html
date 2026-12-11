@@ -14,15 +14,17 @@
   <div id="host" hidden></div>
 </main>
 <script type="module">
-  import { loadCourse, loadJSON, resetLessonProgress } from "./js/common.js";
+  import { loadCatalog, loadCourse, loadJSON, resetLessonProgress } from "./js/common.js";
   import { mountQuiz } from "./js/quiz.js";
   const out = [];
   let fail = 0;
-  const C = await loadCourse();
+  const catalog = await loadCatalog();
+  for (const meta of catalog.courses) {
+  const C = await loadCourse(meta.id);
   for (const L of C.lessons) {
     const quiz = await loadJSON(`${L.path}/quiz.json`).catch(() => null);
     if (!quiz) continue;
-    const fakeId = `__selftest__${L.id}`;
+    const fakeId = `__selftest__/${meta.id}/${L.id}`;
     const host = document.getElementById("host");
     for (const mode of ["right", "wrong"]) {
       resetLessonProgress(fakeId);
@@ -42,11 +44,12 @@
         const ok = mode === "right" ? v.includes("ok") : v.includes("bad");
         const explainShown = !li.querySelector(".explain").hidden;
         const leak = mode === "wrong" && (explainShown || li.querySelector(".opts li.is-correct"));
-        if (!ok || leak) { fail++; out.push(`❌ ${L.code} ${q.id} (${mode}) verdict=${v} leak=${!!leak}`); }
+        if (!ok || leak) { fail++; out.push(`❌ [${meta.id}] ${L.code} ${q.id} (${mode}) verdict=${v} leak=${!!leak}`); }
       });
     }
     resetLessonProgress(fakeId);
-    out.push(`${L.code}: ${quiz.questions.length} câu × 2 chế độ`);
+    out.push(`[${meta.id}] ${L.code}: ${quiz.questions.length} câu × 2 chế độ`);
+  }
   }
   out.push(fail ? `THẤT BẠI: ${fail}` : "PASS: mọi câu chấm đúng, trả lời sai không lộ đáp án");
   document.getElementById("result").textContent = out.join("\n");

@@ -1,4 +1,4 @@
-import { loadCourse, loadJSON, loadText, md, escapeHtml, lessonRelations, conceptLink, getProgress } from "./common.js";
+import { loadCourse, currentCourseId, lessonUrl, loadJSON, loadText, md, escapeHtml, lessonRelations, conceptLink, getProgress, progressKey } from "./common.js";
 import { mountQuiz } from "./quiz.js";
 import { mountPlayground } from "./playground.js";
 
@@ -22,7 +22,7 @@ function goToAnchor(anchor) {
 }
 
 function conceptChip(c, byLesson, here) {
-  const href = conceptLink(c, byLesson);
+  const href = conceptLink(c);
   const where = !c.lesson ? "kiến thức nền · chưa có bài" : c.lesson === here ? "trong bài này" : byLesson[c.lesson]?.code;
   const inner = `<b>${escapeHtml(c.name)}</b><small>${where}</small>`;
   const tip = escapeHtml(c.summary || "");
@@ -32,11 +32,13 @@ function conceptChip(c, byLesson, here) {
 }
 
 async function main() {
-  const C = await loadCourse();
+  const courseId = await currentCourseId();
+  const C = await loadCourse(courseId);
+  const pkey = progressKey(courseId, lessonId);
   const L = C.byLesson[lessonId];
-  if (!L) { $("main").innerHTML = `<p class="error">Không tìm thấy bài <code>${escapeHtml(lessonId || "")}</code>. <a href="index.html">Về trang chủ</a></p>`; return; }
+  if (!L) { $("main").innerHTML = `<p class="error">Không tìm thấy bài <code>${escapeHtml(lessonId || "")}</code>. <a href="course.html?c=${encodeURIComponent(courseId)}">Về trang khoá</a></p>`; return; }
   document.title = `${L.code} — ${L.title}`;
-  $("#crumb").innerHTML = `<a href="index.html">Khóa học</a> › ${escapeHtml(L.module.title)} › ${L.code}`;
+  $("#crumb").innerHTML = `<a href="index.html">Trang chủ</a> › <a href="course.html?c=${encodeURIComponent(courseId)}">${escapeHtml(C.meta.title)}</a> › ${escapeHtml(L.module.title)} › ${L.code}`;
   $("#title").textContent = L.title;
   $("#subtitle").textContent = L.subtitle || "";
   $("#sources").innerHTML = (L.sources || []).map((s) => `<li>${escapeHtml(s)}</li>`).join("");
@@ -64,11 +66,11 @@ async function main() {
 
   // --- Quiz
   const updateBadge = () => {
-    const done = getProgress()[lessonId]?.quiz || {};
+    const done = getProgress()[pkey]?.quiz || {};
     const ok = quiz ? quiz.questions.filter((q) => done[q.id]?.correct).length : 0;
     $("#quiz-badge").textContent = quiz ? `${ok}/${quiz.questions.length}` : "—";
   };
-  if (quiz) mountQuiz($("#quiz"), quiz, { lessonId, concepts: C.concepts, onProgress: updateBadge });
+  if (quiz) mountQuiz($("#quiz"), quiz, { lessonId: pkey, concepts: C.concepts, onProgress: updateBadge });
   else $("#quiz").innerHTML = "<p>Bài này chưa có quiz.</p>";
   updateBadge();
 
@@ -98,14 +100,14 @@ async function main() {
         <td>${(quizByConcept[c.id] || []).map((n) => `<a href="#" data-quizq="${n}">Câu ${n}</a>`).join(", ") || "—"}</td></tr>`).join("")}
       </tbody></table></section>
     <section><h3>Bài sau dùng kiến thức này</h3>
-      <div class="chips">${rel.usedBy.map((c) => conceptChip(c, C.byLesson, lessonId)).join("") || "<i>Chưa có bài nào khác trên web dùng tới. Khi thêm bài mới và khai báo <code>requires</code> trong <code>content/concepts.json</code>, liên kết sẽ tự hiện ở đây.</i>"}</div></section>
-    <p><a class="btn" href="graph.html?focus=${encodeURIComponent(lessonId)}">Xem bản đồ kiến thức toàn khóa →</a></p>`;
+      <div class="chips">${rel.usedBy.map((c) => conceptChip(c, C.byLesson, lessonId)).join("") || "<i>Chưa có bài nào khác trên web dùng tới. Khi thêm bài mới và khai báo <code>requires</code> trong <code>concepts.json</code> của khoá, liên kết sẽ tự hiện ở đây.</i>"}</div></section>
+    <p><a class="btn" href="graph.html?c=${encodeURIComponent(courseId)}&focus=${encodeURIComponent(lessonId)}">Xem bản đồ kiến thức toàn khoá →</a></p>`;
 
   // --- Điều hướng
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-goto],[data-quizq]");
     if (!t) return;
-    if (t.dataset.tab) { showTab(t.dataset.tab); history.replaceState(null, "", `?id=${lessonId}&tab=${t.dataset.tab}`); }
+    if (t.dataset.tab) { showTab(t.dataset.tab); history.replaceState(null, "", lessonUrl(courseId, lessonId, `&tab=${t.dataset.tab}`)); }
     if (t.dataset.goto) { e.preventDefault(); goToAnchor(t.dataset.goto); }
     if (t.dataset.quizq) {
       e.preventDefault(); showTab("quiz");

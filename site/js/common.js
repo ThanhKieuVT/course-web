@@ -47,6 +47,8 @@ export function escapeHtml(s) {
 
 // ---------- Tiến độ (localStorage, chỉ trên máy người học) ----------
 const KEY = "aio-course-progress-v1";
+// Tiến độ lưu theo khoá: "ai/m06w02-optimizers" để hai khoá có bài trùng id không đè nhau.
+export const progressKey = (courseId, lessonId) => `${courseId}/${lessonId}`;
 export function getProgress() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
@@ -56,6 +58,14 @@ export function saveQuizResult(lessonId, qid, correct) {
   p[lessonId].quiz[qid] = { correct, at: new Date().toISOString() };
   localStorage.setItem(KEY, JSON.stringify(p));
 }
+function migrateProgress(courseId, lessons) {
+  const p = getProgress();
+  let changed = false;
+  lessons.forEach((l) => {
+    if (p[l.id] && !p[progressKey(courseId, l.id)]) { p[progressKey(courseId, l.id)] = p[l.id]; delete p[l.id]; changed = true; }
+  });
+  if (changed) localStorage.setItem(KEY, JSON.stringify(p));
+}
 export function resetLessonProgress(lessonId) {
   const p = getProgress();
   delete p[lessonId];
@@ -63,17 +73,39 @@ export function resetLessonProgress(lessonId) {
 }
 
 // ---------- Đồ thị khái niệm ----------
-export async function loadCourse() {
-  const [course, graph] = await Promise.all([loadJSON("course.json"), loadJSON("concepts.json")]);
-  const lessons = course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, module: m })));
-  const byLesson = Object.fromEntries(lessons.map((l) => [l.id, l]));
-  const concepts = Object.fromEntries(graph.concepts.map((c) => [c.id, c]));
-  return { course, lessons, byLesson, concepts, list: graph.concepts };
+export const loadCatalog = () => loadJSON("catalog.json");
+
+// Đọc id khoá từ URL (?c=ai); nếu chỉ có một khoá thì dùng luôn khoá đó.
+export async function currentCourseId() {
+  const c = new URLSearchParams(location.search).get("c");
+  if (c) return c;
+  const cat = await loadCatalog();
+  return cat.courses.length === 1 ? cat.courses[0].id : null;
 }
 
-export function conceptLink(c, byLesson) {
+export async function loadCourse(courseId) {
+  const catalog = await loadCatalog();
+  const meta = catalog.courses.find((c) => c.id === courseId);
+  if (!meta) throw new Error(`Không tìm thấy khoá "${courseId ?? ""}"`);
+  const [course, graph] = await Promise.all([
+    loadJSON(`${meta.path}/course.json`),
+    loadJSON(`${meta.path}/concepts.json`).catch(() => ({ concepts: [] })),
+  ]);
+  // L.path trở thành đường dẫn tính từ content/, ví dụ courses/ai/lessons/m06w02-optimizers
+  const lessons = course.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, path: `${meta.path}/${l.path}`, module: m })));
+  const byLesson = Object.fromEntries(lessons.map((l) => [l.id, l]));
+  graph.concepts.forEach((c) => (c.course = courseId));
+  const concepts = Object.fromEntries(graph.concepts.map((c) => [c.id, c]));
+  migrateProgress(courseId, lessons);
+  return { courseId, meta, catalog, course, lessons, byLesson, concepts, list: graph.concepts };
+}
+
+export const lessonUrl = (courseId, lessonId, extra = "") =>
+  `lesson.html?c=${encodeURIComponent(courseId)}&id=${encodeURIComponent(lessonId)}${extra}`;
+
+export function conceptLink(c) {
   if (!c.lesson) return null;
-  return `lesson.html?id=${encodeURIComponent(c.lesson)}#${c.anchor || ""}`;
+  return `${lessonUrl(c.course, c.lesson)}#${c.anchor || ""}`;
 }
 
 // Quan hệ giữa một bài và phần còn lại của khóa học.

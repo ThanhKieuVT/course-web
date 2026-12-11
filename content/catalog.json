@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "title": "Bài học tương tác",
+  "courses": [
+    {
+      "id": "ai",
+      "title": "Khoá AI",
+      "subtitle": "AIO 2026 — All-in-One: Machine Learning & Deep Learning",
+      "path": "courses/ai"
+    }
+  ]
+}
