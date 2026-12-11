@@ -1,8 +1,9 @@
 // Đăng nhập, vai trò và đồng bộ tiến độ với Supabase.
 // Quyền thật sự được kiểm tra trong cơ sở dữ liệu (supabase/schema.sql); phần giao diện ở đây
 // chỉ ẩn/hiện cho tiện, không phải lớp bảo mật.
-// config.js luôn được tải bản mới nhất (file rất nhỏ): đổi khoá xong không bị trình duyệt giữ bản cũ.
-const CONFIG = await import(`./config.js?v=${Date.now()}`);
+// Nạp tĩnh, KHÔNG dùng top-level await: Safari lỗi "Cannot access uninitialized variable"
+// khi module có await được hai script (trang + decor.js) cùng nạp.
+import * as CONFIG from "./config.js";
 import { setProgressOwner, getProgress, getGuestProgress, replaceProgress } from "./common.js";
 
 const { SUPABASE_URL, SUPABASE_ANON_KEY } = CONFIG;
