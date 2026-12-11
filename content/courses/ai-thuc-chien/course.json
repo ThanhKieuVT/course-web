@@ -4,6 +4,76 @@
   "title": "AI Thực Chiến",
   "modules": [
     {
+      "id": "A",
+      "title": "Phần A — Toán & tư duy định lượng",
+      "lessons": [
+        {
+          "id": "a1-quant",
+          "code": "A1",
+          "title": "Tỉ lệ, kinh tế & ước lượng chi phí AI",
+          "subtitle": "Phần trăm, trung bình có trọng số, hoàn vốn, chi phí token, độ trễ, bộ nhớ mô hình và vector",
+          "path": "lessons/a1-quant",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Phần B — Lập trình & dữ liệu",
+      "lessons": [
+        {
+          "id": "b1-python",
+          "code": "B1",
+          "title": "Python cốt lõi & tư duy hệ thống",
+          "subtitle": "Slicing, tham chiếu, sắp xếp, generator, regex, độ phức tạp, retry và cache",
+          "path": "lessons/b1-python",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/handcode.py",
+            "support": [
+              "tests/test_handcode.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "handcode",
+            "snippet": "h = load_student()   # file handcode.py của bạn\n\nprint(h.top_k_words(\"AI giúp người, người dùng AI. ai?\", 2))   # mong đợi: [('ai', 3), ('người', 2)]\nprint(h.merge_intervals([[8, 10], [1, 3], [2, 6]]))           # mong đợi: [[1, 6], [8, 10]]\n"
+          }
+        },
+        {
+          "id": "b2-data",
+          "code": "B2",
+          "title": "Dữ liệu: NumPy, pandas, SQL",
+          "subtitle": "Axis, broadcasting, groupby, NaN, merge nhân dòng, NULL, JOIN và hàm cửa sổ",
+          "path": "lessons/b2-data",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": [],
+          "codelab": {
+            "edit": "starter/data.py",
+            "support": [
+              "tests/test_data.py"
+            ],
+            "packages": [
+              "pandas"
+            ],
+            "tests": "tests",
+            "module": "data",
+            "snippet": "import pandas as pd\nd = load_student()   # file data.py của bạn\n\nraw = pd.DataFrame({\"order_id\": [1, 1], \"customer\": [\" An \", \"An\"],\n                    \"amount\": [\" 1,200 \", \"900\"], \"ts\": [\"2026-01-01 09:00\", \"2026-01-03 09:00\"]})\nprint(d.clean_orders(raw))   # mong đợi: 1 dòng, amount 900.0 (bản ghi mới nhất)\n"
+          }
+        }
+      ]
+    },
+    {
       "id": "C",
       "title": "Phần C — Kiến thức AI & tư duy sản phẩm",
       "lessons": [
@@ -28,6 +98,38 @@
             "module": "metrics",
             "snippet": "m = load_student()   # file metrics.py của bạn\n\ny_true = [1, 0, 1, 1, 0, 1, 0, 0, 1, 0]\ny_pred = [1, 0, 1, 0, 0, 1, 1, 0, 1, 0]\nprint(m.confusion_counts(y_true, y_pred))   # mong đợi: {'tp': 4, 'fp': 1, 'fn': 1, 'tn': 4}\nprint(m.f1(y_true, y_pred))                 # mong đợi: 0.8\n"
           }
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "title": "Phần D — Logic, đạo đức & hành vi",
+      "lessons": [
+        {
+          "id": "d1-logic",
+          "code": "D1",
+          "title": "Logic & tư duy phản biện",
+          "subtitle": "Kéo theo, phủ định, bài 4 thẻ, lời khai, ngụy biện, Simpson và lỗi suy luận từ số liệu",
+          "path": "lessons/d1-logic",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
+        },
+        {
+          "id": "d2-ethics",
+          "code": "D2",
+          "title": "Dữ liệu cá nhân, pháp luật & đạo đức AI",
+          "subtitle": "Luật Bảo vệ dữ liệu cá nhân 2025, Luật Trí tuệ nhân tạo 2025, công bằng, an toàn LLM và ứng xử",
+          "path": "lessons/d2-ethics",
+          "sources": [
+            "Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026), tóm tắt theo tài liệu quán triệt nội dung cơ bản của Luật.",
+            "Luật Trí tuệ nhân tạo số 134/2025/QH15 (hiệu lực 01/03/2026), văn bản luật.",
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
         }
       ]
     }

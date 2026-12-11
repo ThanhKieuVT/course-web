@@ -1,0 +1,542 @@
+{
+  "schema_version": 1,
+  "lesson": "b2-data",
+  "title": "Dữ liệu: NumPy, pandas, SQL",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "np-axis-broadcast",
+      "prompt": "Mảng `A` có shape `(4, 3)`. `A.mean(axis=0)` có shape gì?",
+      "options": [
+        {
+          "text": "`(3,)`",
+          "correct": true,
+          "why": "Trục 0 (4 hàng) bị gộp, còn lại 3 cột."
+        },
+        {
+          "text": "`(4,)`",
+          "correct": false,
+          "why": "Đây là kết quả của `axis=1`."
+        },
+        {
+          "text": "`(4, 3)`",
+          "correct": false,
+          "why": "mean theo một trục làm mất trục đó."
+        },
+        {
+          "text": "`()` (một số)",
+          "correct": false,
+          "why": "Chỉ khi không ghi axis."
+        }
+      ],
+      "explanation": "Trục ghi trong `axis` biến mất khỏi shape."
+    },
+    {
+      "id": "q02",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "np-axis-broadcast",
+      "prompt": "Phép cộng nào **hợp lệ** theo quy tắc broadcasting? (chọn tất cả)",
+      "options": [
+        {
+          "text": "`(32, 10) + (10,)`",
+          "correct": true,
+          "why": "Trục cuối 10 = 10."
+        },
+        {
+          "text": "`(3, 1) + (4,)`",
+          "correct": true,
+          "why": "Trục cuối 1 và 4 (có số 1); kết quả `(3, 4)`."
+        },
+        {
+          "text": "`(32, 10) + (32,)`",
+          "correct": false,
+          "why": "So trục cuối: 10 và 32 khác nhau, không có số 1. Phải reshape thành `(32, 1)`."
+        },
+        {
+          "text": "`(3,) + (4,)`",
+          "correct": false,
+          "why": "3 và 4 khác nhau, không có số 1."
+        },
+        {
+          "text": "`(5, 1, 7) + (6, 1)`",
+          "correct": true,
+          "why": "So từ cuối: 7 với 1, 1 với 6, 5 với (thiếu). Kết quả `(5, 6, 7)`."
+        }
+      ],
+      "explanation": "So từ trục cuối ngược lên: mỗi cặp phải bằng nhau hoặc có một bên bằng 1 (trục thiếu coi như 1)."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "np-axis-broadcast",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\na = np.arange(5)\nv = a[1:4]\nv[0] = 99\nprint(a)\n```",
+      "options": [
+        {
+          "text": "`[ 0 99  2  3  4]`",
+          "correct": true,
+          "why": "Slice là view: sửa `v` cũng là sửa `a`."
+        },
+        {
+          "text": "`[0 1 2 3 4]`",
+          "correct": false,
+          "why": "Đúng nếu `v = a[1:4].copy()` hoặc dùng list chỉ số `a[[1, 2, 3]]`."
+        },
+        {
+          "text": "`[99  1  2  3  4]`",
+          "correct": false,
+          "why": "`v[0]` ứng với `a[1]`, không phải `a[0]`."
+        },
+        {
+          "text": "Báo lỗi vì slice chỉ đọc",
+          "correct": false,
+          "why": "Slice NumPy ghi được."
+        }
+      ],
+      "explanation": "Khác list Python (slice là bản sao), slice NumPy là **view**."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "pd-select",
+      "prompt": "`df` có index `[10, 11, 12, 13]`. `df.loc[10:12]` trả về bao nhiêu dòng?",
+      "options": [
+        {
+          "text": "3",
+          "correct": true,
+          "why": "`loc` dùng nhãn và lấy **cả** nhãn cuối: 10, 11, 12."
+        },
+        {
+          "text": "2",
+          "correct": false,
+          "why": "Đây là cách hiểu theo kiểu Python (dừng trước điểm cuối), đúng với `iloc`."
+        },
+        {
+          "text": "0",
+          "correct": false,
+          "why": "Nhãn 10–12 đều tồn tại."
+        },
+        {
+          "text": "Báo `KeyError`",
+          "correct": false,
+          "why": "Các nhãn có trong index."
+        }
+      ],
+      "explanation": "`loc` theo nhãn, bao gồm điểm cuối; `iloc` theo vị trí, không bao gồm."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "dễ",
+      "concept": "pd-select",
+      "prompt": "Cách viết nào lọc đúng các dòng có `diem` từ 6 đến 8 (tính cả hai đầu)?",
+      "options": [
+        {
+          "text": "`df[(df.diem >= 6) & (df.diem <= 8)]`",
+          "correct": true,
+          "why": "Dùng `&` và đặt ngoặc quanh từng điều kiện."
+        },
+        {
+          "text": "`df[df.diem >= 6 and df.diem <= 8]`",
+          "correct": false,
+          "why": "`and` không dùng được với Series → ValueError."
+        },
+        {
+          "text": "`df[df.diem >= 6 & df.diem <= 8]`",
+          "correct": false,
+          "why": "`&` được tính trước `>=`, `<=` nên biểu thức sai và báo lỗi."
+        },
+        {
+          "text": "`df[6 <= df.diem <= 8]`",
+          "correct": false,
+          "why": "So sánh kép tạo ra `and` ngầm → ValueError."
+        }
+      ],
+      "explanation": "pandas: `&`, `|`, `~` và ngoặc cho từng điều kiện."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "pd-groupby",
+      "prompt": "Bảng `s` có cột `pb = [A, A, B, B, B]` và `luong = [10, 20, 30, NaN, 60]`. `s.groupby(\"pb\")[\"luong\"].count()` cho nhóm B bằng bao nhiêu?",
+      "options": [
+        {
+          "text": "2",
+          "correct": true,
+          "why": "`count` bỏ qua NaN."
+        },
+        {
+          "text": "3",
+          "correct": false,
+          "why": "Đây là `size()`: đếm số dòng, kể cả NaN."
+        },
+        {
+          "text": "90",
+          "correct": false,
+          "why": "Đây là `sum()`."
+        },
+        {
+          "text": "45",
+          "correct": false,
+          "why": "Đây là `mean()`."
+        }
+      ],
+      "explanation": "`size` đếm dòng; `count` đếm giá trị khác NaN."
+    },
+    {
+      "id": "q07",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "pd-nan",
+      "prompt": "Bảng `s` có cột `pb = [A, A, B, B, B]` và `luong = [10, 20, 30, NaN, 60]`. Tính `s[\"luong\"].fillna(0).mean()`.",
+      "answer": 24,
+      "tolerance": 0.001,
+      "explanation": "Điền 0 → tổng 120 chia cho **5** dòng = 24 (khác `mean()` không điền là 120/4 = 30)."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "pd-groupby",
+      "prompt": "Cần thêm cột `lech = luong - trung bình lương của phòng ban` cho **mọi nhân viên**. Dùng gì?",
+      "options": [
+        {
+          "text": "`df[\"luong\"] - df.groupby(\"pb\")[\"luong\"].transform(\"mean\")`",
+          "correct": true,
+          "why": "`transform` trả về Series cùng số dòng với `df`, nên trừ trực tiếp được."
+        },
+        {
+          "text": "`df[\"luong\"] - df.groupby(\"pb\")[\"luong\"].mean()`",
+          "correct": false,
+          "why": "`mean()` chỉ có một dòng mỗi phòng, index là tên phòng, không khớp index của `df`."
+        },
+        {
+          "text": "`df.groupby(\"pb\")[\"luong\"].agg(\"mean\")`",
+          "correct": false,
+          "why": "Chỉ ra trung bình từng phòng, không tạo cột cho từng người."
+        },
+        {
+          "text": "`df[\"luong\"].mean()`",
+          "correct": false,
+          "why": "Trung bình toàn công ty, không theo phòng."
+        }
+      ],
+      "explanation": "`transform` giữ nguyên số dòng và index."
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "level": "dễ",
+      "concept": "pd-nan",
+      "prompt": "Cột `ma` chứa chuỗi `[\"10\", \"9\", \"100\"]`. `sorted(...)` cho kết quả gì?",
+      "options": [
+        {
+          "text": "`['10', '100', '9']`",
+          "correct": true,
+          "why": "Chuỗi so từng ký tự: '1' < '9'."
+        },
+        {
+          "text": "`['9', '10', '100']`",
+          "correct": false,
+          "why": "Chỉ đúng khi đã chuyển sang số."
+        },
+        {
+          "text": "`['100', '10', '9']`",
+          "correct": false,
+          "why": "Đây không phải thứ tự tăng dần theo chuỗi hay số."
+        },
+        {
+          "text": "Báo lỗi",
+          "correct": false,
+          "why": "So sánh chuỗi hợp lệ."
+        }
+      ],
+      "explanation": "Chuyển kiểu số trước khi sắp xếp hay so sánh."
+    },
+    {
+      "id": "q10",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "pd-merge",
+      "prompt": "Bảng đơn hàng `dh` có 3 dòng: khách 1, 2, 3 với tiền 100, 200, 300. Bảng khách `kh` có 3 dòng nhưng **khách 2 xuất hiện 2 lần**. Sau `dh.merge(kh, on=\"kh\", how=\"left\")`, tổng cột `tien` là bao nhiêu?",
+      "answer": 800,
+      "tolerance": 0,
+      "explanation": "Đơn của khách 2 khớp với 2 dòng nên bị nhân đôi: 100 + 200 + 200 + 300 = 800 (tổng thật là 600)."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "pd-merge",
+      "prompt": "Tính tỉ lệ khách hàng **có** đơn hàng trong tháng. Bạn inner join bảng khách với bảng đơn rồi đếm. Vấn đề là gì?",
+      "options": [
+        {
+          "text": "Inner join loại mọi khách không có đơn, nên mẫu số sai và tỉ lệ luôn bằng 100%",
+          "correct": true,
+          "why": "Khách không có đơn biến mất khỏi kết quả."
+        },
+        {
+          "text": "Không có vấn đề gì",
+          "correct": false,
+          "why": "Mẫu số phải là toàn bộ khách."
+        },
+        {
+          "text": "Inner join làm trùng khách",
+          "correct": false,
+          "why": "Trùng là vấn đề riêng (khi khoá trùng), không phải lỗi chính ở đây."
+        },
+        {
+          "text": "Inner join chậm hơn left join",
+          "correct": false,
+          "why": "Không phải vấn đề về tốc độ."
+        }
+      ],
+      "explanation": "Dùng left join từ bảng khách và đếm số khách có đơn khác NaN."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "pd-time",
+      "prompt": "Log có nhiều bản ghi cho mỗi `uid`. Cách nào chắc chắn giữ bản ghi **mới nhất** của mỗi người?",
+      "options": [
+        {
+          "text": "`log.sort_values(\"ts\").drop_duplicates(\"uid\", keep=\"last\")`",
+          "correct": true,
+          "why": "Sắp theo thời gian trước, rồi giữ dòng cuối của mỗi uid."
+        },
+        {
+          "text": "`log.drop_duplicates(\"uid\", keep=\"last\")`",
+          "correct": false,
+          "why": "Giữ dòng nằm cuối trong bảng, không nhất thiết là mới nhất."
+        },
+        {
+          "text": "`log.drop_duplicates(\"uid\")`",
+          "correct": false,
+          "why": "Mặc định `keep=\"first\"`, giữ dòng đầu tiên."
+        },
+        {
+          "text": "`log.groupby(\"uid\").first()`",
+          "correct": false,
+          "why": "Lấy dòng đầu mỗi nhóm theo thứ tự hiện có."
+        }
+      ],
+      "explanation": "`drop_duplicates` không tự sắp xếp."
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "data-memory",
+      "prompt": "Một bảng có 5 triệu dòng, 10 cột `float64`. Ước lượng bộ nhớ dữ liệu theo **MB** (1 MB = $10^6$ byte).",
+      "answer": 400,
+      "tolerance": 1,
+      "explanation": "$5 \\times 10^6 \\times 10 \\times 8$ byte = $4 \\times 10^8$ byte = 400 MB. Đổi sang `float32` còn 200 MB."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "data-memory",
+      "prompt": "File CSV 20 GB, máy có 8 GB RAM, cần lọc các giao dịch gian lận. Cách nào hợp lý?",
+      "options": [
+        {
+          "text": "Đọc bằng `pd.read_csv(..., chunksize=...)`, lọc từng khúc và ghi nối kết quả",
+          "correct": true,
+          "why": "Chỉ một khúc nằm trong RAM mỗi lúc."
+        },
+        {
+          "text": "`pd.read_csv` cả file rồi lọc",
+          "correct": false,
+          "why": "Không đủ RAM."
+        },
+        {
+          "text": "Đổi đuôi file thành `.parquet`",
+          "correct": false,
+          "why": "Đổi tên không đổi định dạng; phải chuyển đổi thật."
+        },
+        {
+          "text": "Tăng swap lên 30 GB",
+          "correct": false,
+          "why": "Chạy rất chậm và không giải quyết gốc."
+        }
+      ],
+      "explanation": "Xử lý theo khúc (chunking) hoặc dùng công cụ đọc lười; về lâu dài lưu Parquet."
+    },
+    {
+      "id": "q15",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "sql-null",
+      "prompt": "Bảng `kh(id, ten, tinh)` có 4 khách; khách Bình có `tinh` là NULL, hai khách ở 'HN', một khách ở 'ĐN'. `SELECT COUNT(tinh) FROM kh` trả về bao nhiêu?",
+      "answer": 3,
+      "tolerance": 0,
+      "explanation": "`COUNT(cột)` bỏ NULL: 4 − 1 = 3."
+    },
+    {
+      "id": "q16",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "sql-null",
+      "prompt": "Bảng `kh(id, ten, tinh)` có 4 khách; khách Bình có `tinh` là NULL, hai khách ở 'HN', một khách ở 'ĐN'. `SELECT COUNT(*) FROM kh WHERE tinh <> 'HN'` trả về bao nhiêu?",
+      "answer": 1,
+      "tolerance": 0,
+      "explanation": "Chỉ khách ở 'ĐN'. So sánh `NULL <> 'HN'` cho kết quả *không biết*, nên dòng của Bình bị loại."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "sql-null",
+      "prompt": "Muốn chỉ giữ các **nhóm** khách có tổng chi tiêu trên 1 triệu. Điều kiện `SUM(tien) > 1000000` đặt ở đâu?",
+      "options": [
+        {
+          "text": "`HAVING`, sau `GROUP BY`",
+          "correct": true,
+          "why": "HAVING lọc nhóm sau khi gộp."
+        },
+        {
+          "text": "`WHERE`",
+          "correct": false,
+          "why": "WHERE chạy trước khi gộp, chưa có SUM."
+        },
+        {
+          "text": "`ON` của JOIN",
+          "correct": false,
+          "why": "ON là điều kiện ghép dòng."
+        },
+        {
+          "text": "`ORDER BY`",
+          "correct": false,
+          "why": "ORDER BY chỉ sắp xếp."
+        }
+      ],
+      "explanation": "Thứ tự: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "khó",
+      "concept": "sql-join",
+      "prompt": "Truy vấn đếm số đơn của mỗi khách dùng `kh LEFT JOIN dh` và `COUNT(*)`. Khách Dũng chưa có đơn nào. Kết quả của Dũng là gì?",
+      "options": [
+        {
+          "text": "1",
+          "correct": true,
+          "why": "LEFT JOIN vẫn tạo một dòng cho Dũng với các cột của `dh` là NULL; `COUNT(*)` đếm cả dòng đó."
+        },
+        {
+          "text": "0",
+          "correct": false,
+          "why": "Đúng khi dùng `COUNT(d.id)`."
+        },
+        {
+          "text": "Dũng không xuất hiện",
+          "correct": false,
+          "why": "LEFT JOIN giữ mọi khách."
+        },
+        {
+          "text": "NULL",
+          "correct": false,
+          "why": "COUNT không bao giờ trả NULL."
+        }
+      ],
+      "explanation": "Sau LEFT JOIN, đếm bằng một cột của bảng bên phải."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "khó",
+      "concept": "sql-join",
+      "prompt": "`SELECT k.ten, COUNT(d.id) FROM kh k LEFT JOIN dh d ON d.kh_id = k.id WHERE d.tien >= 200 GROUP BY k.id`. Khách chưa có đơn nào sẽ thế nào?",
+      "options": [
+        {
+          "text": "Bị mất khỏi kết quả",
+          "correct": true,
+          "why": "`d.tien` là NULL nên điều kiện WHERE không đúng; LEFT JOIN thành INNER JOIN."
+        },
+        {
+          "text": "Xuất hiện với số 0",
+          "correct": false,
+          "why": "Chỉ đúng nếu điều kiện được đặt trong `ON`."
+        },
+        {
+          "text": "Xuất hiện với số 1",
+          "correct": false,
+          "why": "Dòng đó đã bị WHERE loại."
+        },
+        {
+          "text": "Truy vấn báo lỗi",
+          "correct": false,
+          "why": "Truy vấn hợp lệ."
+        }
+      ],
+      "explanation": "Lọc bảng bên phải của LEFT JOIN: đặt điều kiện trong `ON`."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "sql-window",
+      "prompt": "Điểm thi sắp giảm dần: 95, 90, 90, 85. `RANK()` và `DENSE_RANK()` cho người được 85 hạng mấy?",
+      "options": [
+        {
+          "text": "RANK = 4, DENSE_RANK = 3",
+          "correct": true,
+          "why": "RANK nhảy cóc sau hai người đồng hạng 2; DENSE_RANK không nhảy."
+        },
+        {
+          "text": "RANK = 3, DENSE_RANK = 4",
+          "correct": false,
+          "why": "Bị đảo ngược."
+        },
+        {
+          "text": "Cả hai là 4",
+          "correct": false,
+          "why": "DENSE_RANK không nhảy cóc."
+        },
+        {
+          "text": "Cả hai là 3",
+          "correct": false,
+          "why": "RANK có nhảy cóc."
+        }
+      ],
+      "explanation": "Hạng: 1, 2, 2, 4 (RANK) và 1, 2, 2, 3 (DENSE_RANK)."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "sql-window",
+      "prompt": "Muốn lấy đơn lớn nhất của mỗi khách bằng `ROW_NUMBER() OVER (PARTITION BY kh_id ORDER BY tien DESC) AS rn`. Vì sao không viết được `WHERE rn = 1` trong **cùng** câu SELECT?",
+      "options": [
+        {
+          "text": "Vì WHERE chạy trước khi hàm cửa sổ được tính; phải lọc ở truy vấn ngoài (hoặc CTE)",
+          "correct": true,
+          "why": "Đúng thứ tự thực thi."
+        },
+        {
+          "text": "Vì ROW_NUMBER chỉ dùng được với GROUP BY",
+          "correct": false,
+          "why": "Hàm cửa sổ không cần GROUP BY."
+        },
+        {
+          "text": "Vì `rn` là từ khoá dành riêng",
+          "correct": false,
+          "why": "Không phải."
+        },
+        {
+          "text": "Vì PARTITION BY không cho phép lọc",
+          "correct": false,
+          "why": "Không liên quan."
+        }
+      ],
+      "explanation": "Đánh số trong truy vấn con, lọc `rn = 1` ở truy vấn ngoài."
+    }
+  ]
+}

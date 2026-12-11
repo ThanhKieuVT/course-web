@@ -1,0 +1,557 @@
+{
+  "schema_version": 1,
+  "lesson": "d1-logic",
+  "title": "Logic & tư duy phản biện",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "implication",
+      "prompt": "Quy tắc: *\"Nếu một tính năng AI được phát hành thì tính năng đó đã qua kiểm thử an toàn.\"* Tính năng F **chưa** qua kiểm thử an toàn. Kết luận nào chắc chắn đúng?",
+      "options": [
+        {
+          "text": "F chưa được phát hành",
+          "correct": true,
+          "why": "Phản đảo: không Q ⇒ không P."
+        },
+        {
+          "text": "F sẽ được phát hành sau khi kiểm thử",
+          "correct": false,
+          "why": "Quy tắc không nói qua kiểm thử thì sẽ phát hành."
+        },
+        {
+          "text": "F đã được phát hành",
+          "correct": false,
+          "why": "Mâu thuẫn với quy tắc."
+        },
+        {
+          "text": "Không kết luận được gì",
+          "correct": false,
+          "why": "Phản đảo luôn suy ra được."
+        }
+      ],
+      "explanation": "$P \\Rightarrow Q$ tương đương $\\neg Q \\Rightarrow \\neg P$."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "implication",
+      "prompt": "Quy tắc: *\"Nếu một tính năng AI được phát hành thì tính năng đó đã qua kiểm thử an toàn.\"* Tính năng G **đã** qua kiểm thử an toàn. Kết luận nào đúng?",
+      "options": [
+        {
+          "text": "Không đủ thông tin để biết G có được phát hành hay không",
+          "correct": true,
+          "why": "Kết luận \"G được phát hành\" là lỗi khẳng định hậu kiện."
+        },
+        {
+          "text": "G chắc chắn được phát hành",
+          "correct": false,
+          "why": "Qua kiểm thử là điều kiện cần, chưa phải điều kiện đủ."
+        },
+        {
+          "text": "G chắc chắn không được phát hành",
+          "correct": false,
+          "why": "Cũng không suy ra được."
+        },
+        {
+          "text": "Quy tắc bị vi phạm",
+          "correct": false,
+          "why": "Không có trường hợp P đúng Q sai."
+        }
+      ],
+      "explanation": "Biết Q đúng thì không suy ra được P."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "implication",
+      "prompt": "Câu *\"Chỉ những ai đã ký cam kết bảo mật mới được truy cập dữ liệu khách hàng\"* tương đương với câu nào?",
+      "options": [
+        {
+          "text": "Nếu được truy cập dữ liệu khách hàng thì đã ký cam kết bảo mật",
+          "correct": true,
+          "why": "\"Chỉ X mới Y\" nghĩa là Y ⇒ X."
+        },
+        {
+          "text": "Nếu đã ký cam kết bảo mật thì được truy cập dữ liệu khách hàng",
+          "correct": false,
+          "why": "Đây là mệnh đề đảo; ký là điều kiện cần, chưa đủ."
+        },
+        {
+          "text": "Nếu chưa được truy cập thì chưa ký cam kết",
+          "correct": false,
+          "why": "Đây là phủ định của mệnh đề đảo, không tương đương."
+        },
+        {
+          "text": "Ký cam kết khi và chỉ khi được truy cập",
+          "correct": false,
+          "why": "Câu gốc chỉ nói một chiều."
+        }
+      ],
+      "explanation": "Đưa về dạng P ⇒ Q trước: truy cập ⇒ đã ký."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "negation",
+      "prompt": "Phủ định của *\"Mọi mô hình trong danh sách đều đạt độ chính xác trên 90%\"* là gì?",
+      "options": [
+        {
+          "text": "Có ít nhất một mô hình trong danh sách đạt độ chính xác từ 90% trở xuống",
+          "correct": true,
+          "why": "Phủ định \"mọi… đều\" là \"có ít nhất một… không\"."
+        },
+        {
+          "text": "Mọi mô hình đều đạt độ chính xác từ 90% trở xuống",
+          "correct": false,
+          "why": "Câu này quá mạnh; chỉ cần một mô hình không đạt."
+        },
+        {
+          "text": "Không có mô hình nào đạt trên 90%",
+          "correct": false,
+          "why": "Tương tự đáp án trên, quá mạnh."
+        },
+        {
+          "text": "Có ít nhất một mô hình đạt trên 90%",
+          "correct": false,
+          "why": "Câu này có thể đúng cùng lúc với câu gốc."
+        }
+      ],
+      "explanation": "Phủ định của ∀ là ∃… không."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "negation",
+      "prompt": "Điều kiện được miễn phí vận chuyển là *\"khách VIP **hoặc** đơn trên 500.000đ\"*. Khi nào một đơn **không** được miễn phí?",
+      "options": [
+        {
+          "text": "Khách không phải VIP **và** đơn từ 500.000đ trở xuống",
+          "correct": true,
+          "why": "De Morgan: ¬(A ∨ B) ≡ ¬A ∧ ¬B."
+        },
+        {
+          "text": "Khách không phải VIP **hoặc** đơn từ 500.000đ trở xuống",
+          "correct": false,
+          "why": "Khách VIP có đơn nhỏ vẫn được miễn phí."
+        },
+        {
+          "text": "Khách VIP **và** đơn nhỏ",
+          "correct": false,
+          "why": "Khách VIP luôn được miễn phí."
+        },
+        {
+          "text": "Đơn từ 500.000đ trở xuống",
+          "correct": false,
+          "why": "Thiếu điều kiện không phải VIP."
+        }
+      ],
+      "explanation": "Phủ định của **hoặc** là **và** của các phủ định."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "khó",
+      "concept": "negation",
+      "prompt": "Phủ định của *\"Nếu request có token hợp lệ thì request được chấp nhận\"* là gì?",
+      "options": [
+        {
+          "text": "Có request có token hợp lệ nhưng không được chấp nhận",
+          "correct": true,
+          "why": "¬(P ⇒ Q) ≡ P ∧ ¬Q."
+        },
+        {
+          "text": "Nếu request có token hợp lệ thì request bị từ chối",
+          "correct": false,
+          "why": "Đây không phải phủ định; hai câu có thể cùng sai."
+        },
+        {
+          "text": "Nếu token không hợp lệ thì request được chấp nhận",
+          "correct": false,
+          "why": "Không liên quan tới phủ định."
+        },
+        {
+          "text": "Request không có token hợp lệ và bị từ chối",
+          "correct": false,
+          "why": "Trường hợp này làm câu gốc đúng."
+        }
+      ],
+      "explanation": "Phủ định của kéo theo là \"P xảy ra mà Q không xảy ra\"."
+    },
+    {
+      "id": "q07",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "rule-check",
+      "prompt": "Quy tắc: *\"Nếu dữ liệu có chứa số CCCD thì dữ liệu phải được mã hoá.\"* Bốn file chỉ lộ một thông tin: (1) có CCCD, (2) không có CCCD, (3) đã mã hoá, (4) chưa mã hoá. Phải mở những file nào để biết quy tắc có bị vi phạm? (chọn tất cả)",
+      "options": [
+        {
+          "text": "File (1): có CCCD",
+          "correct": true,
+          "why": "P đúng: cần xem đã mã hoá chưa."
+        },
+        {
+          "text": "File (4): chưa mã hoá",
+          "correct": true,
+          "why": "Q sai: cần xem có CCCD không."
+        },
+        {
+          "text": "File (3): đã mã hoá",
+          "correct": false,
+          "why": "Đã mã hoá thì không thể vi phạm, bất kể có CCCD hay không."
+        },
+        {
+          "text": "File (2): không có CCCD",
+          "correct": false,
+          "why": "Quy tắc không ràng buộc file không có CCCD."
+        }
+      ],
+      "explanation": "Kiểm tra thẻ lộ P và thẻ lộ không Q."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "khó",
+      "concept": "case-reasoning",
+      "prompt": "Một trong ba người Minh, Lan, Huy đã xoá nhầm bảng dữ liệu. Minh: \"Lan làm.\" Lan: \"Tôi không làm.\" Huy: \"Minh làm.\" Biết **đúng hai người nói thật**. Ai đã xoá nhầm?",
+      "options": [
+        {
+          "text": "Minh",
+          "correct": true,
+          "why": "Nếu Minh làm: Minh sai, Lan đúng, Huy đúng → 2 câu đúng."
+        },
+        {
+          "text": "Lan",
+          "correct": false,
+          "why": "Nếu Lan làm: chỉ câu của Minh đúng."
+        },
+        {
+          "text": "Huy",
+          "correct": false,
+          "why": "Nếu Huy làm: chỉ câu của Lan đúng."
+        },
+        {
+          "text": "Không xác định được",
+          "correct": false,
+          "why": "Chỉ có một giả thiết khớp."
+        }
+      ],
+      "explanation": "Thử từng người, đếm số câu đúng."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "case-reasoning",
+      "prompt": "Trong 200 mẫu dữ liệu: 120 mẫu có nhãn \"spam\", 90 mẫu có nhãn \"quảng cáo\", 30 mẫu không có nhãn nào. Có bao nhiêu mẫu mang **cả hai** nhãn?",
+      "answer": 40,
+      "tolerance": 0,
+      "explanation": "Mẫu có ít nhất một nhãn: 200 − 30 = 170. Cả hai = 120 + 90 − 170 = 40."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "dễ",
+      "concept": "fallacies",
+      "prompt": "Trong cuộc họp, một người nói: *\"Đề xuất đổi sang mô hình nhỏ của Nam không cần xem xét, Nam mới vào công ty được hai tháng.\"* Đây là ngụy biện gì?",
+      "options": [
+        {
+          "text": "Công kích cá nhân (ad hominem)",
+          "correct": true,
+          "why": "Bác đề xuất bằng đặc điểm của người nói, không bằng nội dung."
+        },
+        {
+          "text": "Người rơm",
+          "correct": false,
+          "why": "Người rơm là bóp méo nội dung đề xuất."
+        },
+        {
+          "text": "Lưỡng phân giả",
+          "correct": false,
+          "why": "Không có hai lựa chọn bị ép."
+        },
+        {
+          "text": "Post hoc",
+          "correct": false,
+          "why": "Không có suy luận nhân quả theo thời gian."
+        }
+      ],
+      "explanation": "Đánh giá đề xuất bằng bằng chứng, không bằng người đề xuất."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "dễ",
+      "concept": "fallacies",
+      "prompt": "*\"Bạn muốn thêm bước review code, tức là bạn không tin ai trong nhóm cả.\"* Đây là ngụy biện gì?",
+      "options": [
+        {
+          "text": "Người rơm (straw man)",
+          "correct": true,
+          "why": "Bóp méo đề xuất hợp lý thành một ý cực đoan rồi phản bác."
+        },
+        {
+          "text": "Dựa vào uy tín",
+          "correct": false,
+          "why": "Không viện dẫn người có uy tín."
+        },
+        {
+          "text": "Khái quát vội",
+          "correct": false,
+          "why": "Không rút ra kết luận chung từ vài ví dụ."
+        },
+        {
+          "text": "Lập luận vòng tròn",
+          "correct": false,
+          "why": "Kết luận không nằm sẵn trong tiền đề."
+        }
+      ],
+      "explanation": "Phản hồi đúng đề xuất thật, không phải phiên bản bị bóp méo."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "fallacies",
+      "prompt": "*\"Hoặc chúng ta triển khai chatbot trong tuần này, hoặc đối thủ sẽ chiếm hết thị trường.\"* Lập luận này mắc lỗi gì chính?",
+      "options": [
+        {
+          "text": "Lưỡng phân giả: bỏ qua các lựa chọn khác như ra mắt thử với một nhóm nhỏ",
+          "correct": true,
+          "why": "Chỉ đưa ra hai kết cục cực đoan."
+        },
+        {
+          "text": "Công kích cá nhân",
+          "correct": false,
+          "why": "Không nhắm vào người."
+        },
+        {
+          "text": "Hồi quy về trung bình",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Không có lỗi",
+          "correct": false,
+          "why": "Có nhiều lựa chọn ở giữa."
+        }
+      ],
+      "explanation": "Tìm các phương án trung gian."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "stat-pitfalls",
+      "prompt": "Dữ liệu cho thấy người dùng có bật thông báo đẩy mua hàng nhiều gấp đôi người tắt. Kết luận nào **hợp lý nhất**?",
+      "options": [
+        {
+          "text": "Chưa thể kết luận thông báo làm tăng mua hàng; người hay mua có thể cũng là người hay bật thông báo. Cần A/B test",
+          "correct": true,
+          "why": "Có biến gây nhiễu (mức độ gắn bó với ứng dụng)."
+        },
+        {
+          "text": "Bật thông báo làm số đơn tăng gấp đôi",
+          "correct": false,
+          "why": "Nhầm tương quan thành nhân quả."
+        },
+        {
+          "text": "Nên bắt buộc mọi người bật thông báo",
+          "correct": false,
+          "why": "Dựa trên kết luận nhân quả chưa được chứng minh."
+        },
+        {
+          "text": "Thông báo không có tác dụng",
+          "correct": false,
+          "why": "Cũng không kết luận được."
+        }
+      ],
+      "explanation": "Tương quan có thể do biến gây nhiễu; thí nghiệm ngẫu nhiên mới cho thấy nhân quả."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "stat-pitfalls",
+      "prompt": "Một bài báo phân tích 50 startup AI đã gọi vốn thành công và thấy 80% có nhà sáng lập bỏ học. Kết luận \"bỏ học giúp khởi nghiệp AI thành công\" mắc lỗi gì?",
+      "options": [
+        {
+          "text": "Thiên lệch người sống sót: không xét các startup thất bại",
+          "correct": true,
+          "why": "Có thể tỉ lệ bỏ học ở nhóm thất bại cũng cao như vậy."
+        },
+        {
+          "text": "Người rơm",
+          "correct": false,
+          "why": "Không bóp méo ý ai."
+        },
+        {
+          "text": "Phủ định tiền kiện",
+          "correct": false,
+          "why": "Không phải lỗi mệnh đề kéo theo."
+        },
+        {
+          "text": "Không có lỗi vì 80% là tỉ lệ cao",
+          "correct": false,
+          "why": "Tỉ lệ cao trong nhóm thành công chưa nói lên điều gì khi không có nhóm so sánh."
+        }
+      ],
+      "explanation": "Cần cả nhóm thất bại để so sánh."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "khó",
+      "concept": "stat-pitfalls",
+      "prompt": "Hai mô hình gợi ý được đo tỉ lệ chuyển đổi. Nhóm khách mới: A 48/60, B 70/100. Nhóm khách cũ: A 10/40, B 2/10. Nhận định nào đúng?",
+      "options": [
+        {
+          "text": "A tốt hơn trong cả hai nhóm, nhưng gộp lại B có tỉ lệ cao hơn (65,5% so với 58%)",
+          "correct": true,
+          "why": "Nghịch lý Simpson: A nhận nhiều khách cũ hơn, vốn là nhóm khó chuyển đổi."
+        },
+        {
+          "text": "B tốt hơn trong cả hai nhóm",
+          "correct": false,
+          "why": "A: 80% và 25%; B: 70% và 20%."
+        },
+        {
+          "text": "Gộp lại A cũng cao hơn",
+          "correct": false,
+          "why": "A: 58/100 = 58%; B: 72/110 ≈ 65,5%."
+        },
+        {
+          "text": "Hai mô hình như nhau",
+          "correct": false,
+          "why": "Khác nhau rõ ràng trong từng nhóm."
+        }
+      ],
+      "explanation": "Khi cơ cấu nhóm khác nhau, so sánh trong từng nhóm."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "stat-pitfalls",
+      "prompt": "Công ty chọn 10 cửa hàng có doanh thu **thấp nhất** tháng trước để áp dụng chương trình đào tạo mới. Tháng sau doanh thu các cửa hàng này tăng trung bình 15%. Cần cẩn thận điều gì nhất?",
+      "options": [
+        {
+          "text": "Hồi quy về trung bình: nhóm tệ nhất thường tự khá lên; cần nhóm đối chứng cũng thấp nhưng không đào tạo",
+          "correct": true,
+          "why": "Một phần doanh thu thấp là do may rủi tháng đó."
+        },
+        {
+          "text": "Thiên lệch người sống sót",
+          "correct": false,
+          "why": "Không có ai bị loại khỏi dữ liệu."
+        },
+        {
+          "text": "Công kích cá nhân",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Không có gì; 15% chắc chắn là nhờ đào tạo",
+          "correct": false,
+          "why": "Thiếu nhóm so sánh."
+        }
+      ],
+      "explanation": "Chọn theo kết quả cực trị rồi đo lại thì kết quả có xu hướng về gần trung bình."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "stat-pitfalls",
+      "prompt": "Nhóm hỗ trợ khách hàng được thưởng theo **thời gian xử lý trung bình mỗi ticket** (càng ngắn càng tốt). Rủi ro lớn nhất là gì?",
+      "options": [
+        {
+          "text": "Nhân viên đóng ticket sớm khi vấn đề chưa được giải quyết (định luật Goodhart)",
+          "correct": true,
+          "why": "Chỉ số bị tối ưu thay cho mục tiêu thật là sự hài lòng."
+        },
+        {
+          "text": "Ticket sẽ được giải quyết tốt hơn",
+          "correct": false,
+          "why": "Không chắc chắn; chỉ số dễ bị \"làm đẹp\"."
+        },
+        {
+          "text": "Không có rủi ro",
+          "correct": false,
+          "why": "Có rủi ro rõ ràng."
+        },
+        {
+          "text": "Nghịch lý Simpson",
+          "correct": false,
+          "why": "Không có cơ cấu nhóm bị gộp."
+        }
+      ],
+      "explanation": "Kết hợp nhiều chỉ số (tỉ lệ mở lại ticket, mức hài lòng) để tránh bị lách."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "khó",
+      "concept": "critical-reading",
+      "prompt": "Lập luận: *\"Từ khi có chatbot, số cuộc gọi tới tổng đài giảm 30%, vậy chatbot đã giải quyết 30% nhu cầu của khách.\"* Dữ kiện nào **làm yếu** lập luận nhiều nhất?",
+      "options": [
+        {
+          "text": "Cùng thời gian đó, tỉ lệ khách huỷ dịch vụ tăng mạnh",
+          "correct": true,
+          "why": "Khách có thể không gọi nữa vì bỏ cuộc, không phải vì được giải quyết."
+        },
+        {
+          "text": "Chatbot dùng một mô hình ngôn ngữ lớn",
+          "correct": false,
+          "why": "Không liên quan tới việc khách có được giải quyết hay không."
+        },
+        {
+          "text": "Khảo sát cho thấy khách hài lòng với chatbot",
+          "correct": false,
+          "why": "Dữ kiện này củng cố lập luận."
+        },
+        {
+          "text": "Tổng đài có 50 nhân viên",
+          "correct": false,
+          "why": "Không ảnh hưởng tới lập luận."
+        }
+      ],
+      "explanation": "Tìm giả định ngầm (giảm cuộc gọi = đã được giải quyết) rồi tìm dữ kiện bác bỏ nó."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "fallacies",
+      "prompt": "*\"Các công ty công nghệ lớn đều dùng mô hình 70 tỷ tham số, nên bài toán phân loại email nội bộ của chúng ta cũng cần mô hình 70 tỷ tham số.\"* Lỗi chính là gì?",
+      "options": [
+        {
+          "text": "Dựa vào số đông / uy tín thay vì yêu cầu thật của bài toán",
+          "correct": true,
+          "why": "Lựa chọn phải dựa trên dữ liệu, chi phí, độ trễ của chính bài toán."
+        },
+        {
+          "text": "Người rơm",
+          "correct": false,
+          "why": "Không bóp méo ý ai."
+        },
+        {
+          "text": "Hồi quy về trung bình",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Không có lỗi",
+          "correct": false,
+          "why": "Bài toán đơn giản có thể dùng mô hình nhỏ hơn nhiều."
+        }
+      ],
+      "explanation": "Hỏi: bài toán của mình cần gì, đo bằng gì."
+    }
+  ]
+}

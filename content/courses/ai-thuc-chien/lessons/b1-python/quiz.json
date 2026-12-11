@@ -1,0 +1,663 @@
+{
+  "schema_version": 1,
+  "lesson": "b1-python",
+  "title": "Python cốt lõi & tư duy hệ thống",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "py-slicing",
+      "prompt": "Với `a = [10, 20, 30, 40, 50, 60]`, biểu thức `a[1:5:2]` cho kết quả gì?",
+      "options": [
+        {
+          "text": "`[20, 40]`",
+          "correct": true,
+          "why": "Lấy vị trí 1 và 3; dừng trước vị trí 5."
+        },
+        {
+          "text": "`[20, 40, 60]`",
+          "correct": false,
+          "why": "Vị trí 5 (giá trị 60) không được lấy vì slicing dừng **trước** `stop`."
+        },
+        {
+          "text": "`[20, 30, 40, 50]`",
+          "correct": false,
+          "why": "Đây là `a[1:5]`, bỏ qua bước 2."
+        },
+        {
+          "text": "`[10, 30, 50]`",
+          "correct": false,
+          "why": "Đây là `a[::2]`, bắt đầu từ vị trí 0."
+        }
+      ],
+      "explanation": "Vị trí được lấy: 1, 3 (bước 2, dừng trước 5) → `[20, 40]`."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-slicing",
+      "prompt": "Với cùng list `a = [10, 20, 30, 40, 50, 60]`, `a[4:1:-1]` cho kết quả gì?",
+      "options": [
+        {
+          "text": "`[50, 40, 30]`",
+          "correct": true,
+          "why": "Bước âm đi ngược từ vị trí 4 về, dừng trước vị trí 1."
+        },
+        {
+          "text": "`[]`",
+          "correct": false,
+          "why": "Sẽ rỗng nếu bước dương (start > stop). Ở đây bước là −1 nên đi ngược được."
+        },
+        {
+          "text": "`[50, 40, 30, 20]`",
+          "correct": false,
+          "why": "Vị trí 1 (giá trị 20) là `stop`, không được lấy."
+        },
+        {
+          "text": "Báo `IndexError`",
+          "correct": false,
+          "why": "Slicing không bao giờ báo IndexError."
+        }
+      ],
+      "explanation": "Vị trí 4, 3, 2 → `[50, 40, 30]`."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-references",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\ng = [[0] * 3] * 2\ng[0][0] = 9\nprint(g)\n```",
+      "options": [
+        {
+          "text": "`[[9, 0, 0], [9, 0, 0]]`",
+          "correct": true,
+          "why": "`* 2` lặp lại **cùng một** list con hai lần, nên sửa một hàng là thấy ở cả hai."
+        },
+        {
+          "text": "`[[9, 0, 0], [0, 0, 0]]`",
+          "correct": false,
+          "why": "Đây là kết quả khi tạo bằng `[[0]*3 for _ in range(2)]`."
+        },
+        {
+          "text": "`[[9, 9, 9], [0, 0, 0]]`",
+          "correct": false,
+          "why": "`[0] * 3` với phần tử là số (bất biến) không gây chia sẻ ở mức phần tử."
+        },
+        {
+          "text": "Báo lỗi vì không gán được vào list lồng",
+          "correct": false,
+          "why": "Gán `g[0][0]` hoàn toàn hợp lệ."
+        }
+      ],
+      "explanation": "Nhân list chứa list → các phần tử là tham chiếu tới cùng một đối tượng. Dùng comprehension để tạo các hàng riêng."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-references",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\ndef add(x, ds=[]):\n    ds.append(x)\n    return ds\n\nprint(add(1), add(2))\n```",
+      "options": [
+        {
+          "text": "`[1, 2] [1, 2]`",
+          "correct": true,
+          "why": "Giá trị mặc định tạo một lần; hai lần gọi trả về cùng một list, lúc in list đó đã có cả 1 và 2."
+        },
+        {
+          "text": "`[1] [2]`",
+          "correct": false,
+          "why": "Chỉ đúng nếu mỗi lần gọi tạo list mới (dùng `ds=None`)."
+        },
+        {
+          "text": "`[1] [1, 2]`",
+          "correct": false,
+          "why": "Hai giá trị in ra là **cùng một đối tượng**, nên không thể khác nhau tại thời điểm `print` chạy."
+        },
+        {
+          "text": "Báo lỗi vì list không được làm giá trị mặc định",
+          "correct": false,
+          "why": "Python cho phép, chỉ là gây bẫy."
+        }
+      ],
+      "explanation": "Đừng dùng list/dict làm giá trị mặc định; dùng `None` rồi tạo mới trong thân hàm."
+    },
+    {
+      "id": "q05",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-references",
+      "prompt": "Sau đoạn code sau, `x` bằng gì?\n\n```python\nx = [[1, 2], [3]]\ns = x.copy()\ns[0].append(99)\ns.append([7])\n```",
+      "options": [
+        {
+          "text": "`[[1, 2, 99], [3]]`",
+          "correct": true,
+          "why": "Sao chép nông: list con `[1, 2]` dùng chung nên thấy 99; nhưng `append([7])` chỉ sửa list ngoài của `s`."
+        },
+        {
+          "text": "`[[1, 2], [3]]`",
+          "correct": false,
+          "why": "Đúng nếu dùng `copy.deepcopy`."
+        },
+        {
+          "text": "`[[1, 2, 99], [3], [7]]`",
+          "correct": false,
+          "why": "List ngoài của `s` là list mới, nên `s.append` không ảnh hưởng `x`."
+        },
+        {
+          "text": "`[[1, 2], [3], [7]]`",
+          "correct": false,
+          "why": "Ngược lại hoàn toàn với cơ chế sao chép nông."
+        }
+      ],
+      "explanation": "`.copy()` tạo list ngoài mới nhưng các list con vẫn dùng chung."
+    },
+    {
+      "id": "q06",
+      "type": "multi",
+      "level": "dễ",
+      "concept": "py-dict-str",
+      "prompt": "Biểu thức nào cho kết quả **`True`**? (chọn tất cả)",
+      "options": [
+        {
+          "text": "`bool(\"0\")`",
+          "correct": true,
+          "why": "Chuỗi không rỗng nên là True, dù nội dung là \"0\"."
+        },
+        {
+          "text": "`-7 // 2 == -4`",
+          "correct": true,
+          "why": "`//` làm tròn xuống về âm vô cùng: −3.5 → −4."
+        },
+        {
+          "text": "`0.1 + 0.2 == 0.3`",
+          "correct": false,
+          "why": "Sai số dấu phẩy động: 0.1 + 0.2 = 0.30000000000000004."
+        },
+        {
+          "text": "`round(2.5) == 3`",
+          "correct": false,
+          "why": "Python làm tròn về số chẵn gần nhất: `round(2.5)` là 2."
+        },
+        {
+          "text": "`bool([])`",
+          "correct": false,
+          "why": "List rỗng là False."
+        }
+      ],
+      "explanation": "Nhớ: chuỗi/list không rỗng là True; `//` làm tròn xuống; `round` về số chẵn; so sánh số thực bằng sai số cho phép."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "dễ",
+      "concept": "py-dict-str",
+      "prompt": "`f\"{0.0456:.1%}\"` cho chuỗi nào?",
+      "options": [
+        {
+          "text": "`'4.6%'`",
+          "correct": true,
+          "why": "Định dạng `%` nhân 100 rồi giữ 1 chữ số thập phân: 4.56 → 4.6."
+        },
+        {
+          "text": "`'0.0%'`",
+          "correct": false,
+          "why": "Định dạng `%` nhân với 100 trước khi làm tròn."
+        },
+        {
+          "text": "`'0.05%'`",
+          "correct": false,
+          "why": "Không nhân 100 thì mới ra thế này; và `.1` là 1 chữ số thập phân."
+        },
+        {
+          "text": "`'4.56%'`",
+          "correct": false,
+          "why": "`.1` chỉ giữ 1 chữ số thập phân."
+        }
+      ],
+      "explanation": "`:.1%` = nhân 100, 1 chữ số thập phân, thêm dấu %."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-sorting",
+      "prompt": "`sorted([\"kiwi\", \"fig\", \"apple\", \"pear\"], key=len, reverse=True)` cho kết quả gì?",
+      "options": [
+        {
+          "text": "`['apple', 'kiwi', 'pear', 'fig']`",
+          "correct": true,
+          "why": "Dài nhất trước; kiwi và pear cùng dài 4 nên giữ thứ tự ban đầu (sắp xếp ổn định)."
+        },
+        {
+          "text": "`['apple', 'pear', 'kiwi', 'fig']`",
+          "correct": false,
+          "why": "`reverse=True` không đảo thứ tự giữa các phần tử có cùng khoá."
+        },
+        {
+          "text": "`['fig', 'kiwi', 'pear', 'apple']`",
+          "correct": false,
+          "why": "Đây là thứ tự tăng dần (không có reverse)."
+        },
+        {
+          "text": "`['pear', 'kiwi', 'fig', 'apple']`",
+          "correct": false,
+          "why": "Sắp xếp theo độ dài, không theo chữ cái ngược."
+        }
+      ],
+      "explanation": "Python sắp xếp ổn định, kể cả khi `reverse=True`."
+    },
+    {
+      "id": "q09",
+      "type": "single",
+      "level": "dễ",
+      "concept": "py-sorting",
+      "prompt": "Sau `ds = [3, 1, 2]; ds = ds.sort()`, `ds` bằng gì?",
+      "options": [
+        {
+          "text": "`None`",
+          "correct": true,
+          "why": "`.sort()` sắp tại chỗ và trả về `None`; gán lại làm mất list."
+        },
+        {
+          "text": "`[1, 2, 3]`",
+          "correct": false,
+          "why": "Đúng nếu chỉ viết `ds.sort()` hoặc `ds = sorted(ds)`."
+        },
+        {
+          "text": "`[3, 1, 2]`",
+          "correct": false,
+          "why": "`ds` bị gán thành giá trị trả về của `.sort()`."
+        },
+        {
+          "text": "Báo lỗi",
+          "correct": false,
+          "why": "Không lỗi, chỉ mất dữ liệu."
+        }
+      ],
+      "explanation": "`sorted(x)` trả list mới; `x.sort()` trả `None`."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-advanced",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\nfs = [lambda: i for i in range(3)]\nprint([f() for f in fs])\n```",
+      "options": [
+        {
+          "text": "`[2, 2, 2]`",
+          "correct": true,
+          "why": "Các lambda đọc biến `i` khi được **gọi**, lúc đó vòng lặp đã xong và `i = 2`."
+        },
+        {
+          "text": "`[0, 1, 2]`",
+          "correct": false,
+          "why": "Đúng nếu viết `lambda i=i: i` để chụp giá trị lúc tạo."
+        },
+        {
+          "text": "`[3, 3, 3]`",
+          "correct": false,
+          "why": "`range(3)` dừng ở 2, không lên 3."
+        },
+        {
+          "text": "Báo `NameError`",
+          "correct": false,
+          "why": "Biến `i` vẫn truy cập được qua closure."
+        }
+      ],
+      "explanation": "Late binding: closure lưu *biến*, không lưu *giá trị*."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-advanced",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\ngen = (i * i for i in range(4))\nprint(sum(gen), sum(gen))\n```",
+      "options": [
+        {
+          "text": "`14 0`",
+          "correct": true,
+          "why": "0 + 1 + 4 + 9 = 14; lần hai generator đã cạn nên tổng là 0."
+        },
+        {
+          "text": "`14 14`",
+          "correct": false,
+          "why": "Đúng nếu là list `[i*i for i in range(4)]`."
+        },
+        {
+          "text": "`30 0`",
+          "correct": false,
+          "why": "range(4) là 0..3, tổng bình phương là 14."
+        },
+        {
+          "text": "Báo lỗi ở lần `sum` thứ hai",
+          "correct": false,
+          "why": "Generator cạn không báo lỗi, chỉ không sinh thêm phần tử."
+        }
+      ],
+      "explanation": "Generator chỉ duyệt được một lần."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "khó",
+      "concept": "py-advanced",
+      "prompt": "Đoạn code sau in ra gì?\n\n```python\nclass Cart:\n    items = []\n    def add(self, x):\n        self.items.append(x)\n\nc1, c2 = Cart(), Cart()\nc1.add(\"táo\")\nprint(len(c2.items))\n```",
+      "options": [
+        {
+          "text": "`1`",
+          "correct": true,
+          "why": "`items` là thuộc tính của lớp, dùng chung cho mọi đối tượng."
+        },
+        {
+          "text": "`0`",
+          "correct": false,
+          "why": "Đúng nếu `self.items = []` được tạo trong `__init__`."
+        },
+        {
+          "text": "Báo `AttributeError`",
+          "correct": false,
+          "why": "`c2.items` tìm thấy ở lớp."
+        },
+        {
+          "text": "`2`",
+          "correct": false,
+          "why": "Chỉ có một lần `add`."
+        }
+      ],
+      "explanation": "Thuộc tính lớp mutable bị dùng chung; tạo trong `__init__` hoặc dùng `field(default_factory=list)` với dataclass."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-regex",
+      "prompt": "`re.findall(r\"(\\w+)@(\\w+)\\.com\", \"a@x.com, b@y.com\")` trả về gì?",
+      "options": [
+        {
+          "text": "`[('a', 'x'), ('b', 'y')]`",
+          "correct": true,
+          "why": "Có 2 nhóm nên mỗi kết quả là tuple các nhóm."
+        },
+        {
+          "text": "`['a@x.com', 'b@y.com']`",
+          "correct": false,
+          "why": "Đúng nếu mẫu không có nhóm `( )`."
+        },
+        {
+          "text": "`['a', 'x', 'b', 'y']`",
+          "correct": false,
+          "why": "Các nhóm được gói thành tuple cho từng lần khớp, không trải phẳng."
+        },
+        {
+          "text": "`[('a@x.com',), ('b@y.com',)]`",
+          "correct": false,
+          "why": "Nhóm chỉ lấy phần trong ngoặc."
+        }
+      ],
+      "explanation": "Khi mẫu có nhóm, `findall` trả nội dung các nhóm."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "py-regex",
+      "prompt": "`re.search(r\"<.+>\", \"<b>đậm</b>\").group()` trả về gì?",
+      "options": [
+        {
+          "text": "`'<b>đậm</b>'`",
+          "correct": true,
+          "why": "`.+` tham lam: khớp dài nhất có thể, tới dấu `>` cuối cùng."
+        },
+        {
+          "text": "`'<b>'`",
+          "correct": false,
+          "why": "Đây là kết quả của mẫu không tham lam `<.+?>`."
+        },
+        {
+          "text": "`'b'`",
+          "correct": false,
+          "why": "Không có nhóm; `.group()` trả cả chuỗi khớp."
+        },
+        {
+          "text": "`None`",
+          "correct": false,
+          "why": "Có khớp."
+        }
+      ],
+      "explanation": "Thêm `?` sau `*`/`+` để khớp ngắn nhất."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "dễ",
+      "concept": "big-o",
+      "prompt": "Cần kiểm tra 1 triệu lần xem một mã có nằm trong danh sách 100.000 mã hợp lệ không. Cách nào nhanh nhất?",
+      "options": [
+        {
+          "text": "Chuyển danh sách mã hợp lệ thành `set` một lần, rồi dùng `in`",
+          "correct": true,
+          "why": "Mỗi lần kiểm tra $O(1)$ trung bình."
+        },
+        {
+          "text": "Dùng `in` trực tiếp trên list",
+          "correct": false,
+          "why": "Mỗi lần $O(n)$ → tổng khoảng $10^6 \\times 10^5$ phép so sánh."
+        },
+        {
+          "text": "Sắp xếp list rồi duyệt tuần tự mỗi lần",
+          "correct": false,
+          "why": "Vẫn $O(n)$ mỗi lần nếu duyệt tuần tự."
+        },
+        {
+          "text": "Chuyển thành tuple",
+          "correct": false,
+          "why": "Tuple tìm kiếm vẫn $O(n)$."
+        }
+      ],
+      "explanation": "Tìm kiếm thành viên lặp lại nhiều lần → dùng set/dict."
+    },
+    {
+      "id": "q16",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "big-o",
+      "prompt": "Đoạn code sau tăng biến `c` bao nhiêu lần?\n\n```python\nc = 0\nfor i in range(20):\n    for j in range(i):\n        c += 1\n```",
+      "answer": 190,
+      "tolerance": 0,
+      "explanation": "$0 + 1 + \\dots + 19 = \\dfrac{20 \\cdot 19}{2} = 190$.",
+      "hint": "Tổng $0 + 1 + \\dots + (n-1)$."
+    },
+    {
+      "id": "q17",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "big-o",
+      "prompt": "Một thuật toán $O(n^2)$ chạy hết **3 giây** với $n = 20\\,000$. Ước lượng thời gian (giây) khi $n = 60\\,000$.",
+      "answer": 27,
+      "tolerance": 0.5,
+      "explanation": "$n$ tăng 3 lần → thời gian tăng $3^2 = 9$ lần → khoảng 27 giây."
+    },
+    {
+      "id": "q18",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "concurrency",
+      "prompt": "Cần gọi API của một LLM cho 500 đoạn văn, mỗi lần gọi mất khoảng 2 giây chờ mạng. Cách nào hợp lý nhất?",
+      "options": [
+        {
+          "text": "Gọi đồng thời bằng `asyncio` hoặc thread pool, giới hạn khoảng vài chục request cùng lúc",
+          "correct": true,
+          "why": "Việc chờ I/O không bị GIL cản; giới hạn đồng thời để không chạm rate limit."
+        },
+        {
+          "text": "Dùng `multiprocessing` với 500 tiến trình",
+          "correct": false,
+          "why": "Tiến trình tốn bộ nhớ; việc ở đây là chờ mạng, không cần nhiều lõi CPU."
+        },
+        {
+          "text": "Gọi tuần tự để tránh GIL",
+          "correct": false,
+          "why": "Tuần tự mất khoảng 1.000 giây; GIL không cản việc chờ I/O."
+        },
+        {
+          "text": "Gửi cả 500 request cùng lúc không giới hạn",
+          "correct": false,
+          "why": "Dễ bị lỗi 429 (rate limit) từ nhà cung cấp."
+        }
+      ],
+      "explanation": "I/O-bound → asyncio/thread + giới hạn đồng thời. CPU-bound Python thuần → process."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "sys-reliability",
+      "prompt": "Ứng dụng gọi API trừ tiền, bị timeout nên tự thử lại 3 lần, và khách bị trừ tiền 3 lần. Cách sửa **đúng gốc rễ** nhất?",
+      "options": [
+        {
+          "text": "Gửi kèm một idempotency key cố định cho giao dịch; server gặp lại key đã xử lý thì trả kết quả cũ",
+          "correct": true,
+          "why": "Thử lại bao nhiêu lần cũng chỉ trừ tiền một lần."
+        },
+        {
+          "text": "Tắt retry hoàn toàn",
+          "correct": false,
+          "why": "Mất khả năng phục hồi khi lỗi mạng thật; không giải quyết được việc server đã xử lý mà client không biết."
+        },
+        {
+          "text": "Tăng timeout lên 5 phút",
+          "correct": false,
+          "why": "Giảm khả năng xảy ra nhưng không loại bỏ được."
+        },
+        {
+          "text": "Retry ngay lập tức thay vì chờ",
+          "correct": false,
+          "why": "Càng dễ gây trừ tiền nhiều lần."
+        }
+      ],
+      "explanation": "Thao tác có tác dụng phụ cần idempotency key để retry an toàn."
+    },
+    {
+      "id": "q20",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "sys-reliability",
+      "prompt": "Phát biểu nào **đúng** về retry khi gọi dịch vụ ngoài? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Nên chờ tăng dần (1 s, 2 s, 4 s…) và thêm một khoảng ngẫu nhiên nhỏ",
+          "correct": true,
+          "why": "Exponential backoff + jitter tránh dồn tải cùng lúc."
+        },
+        {
+          "text": "Lỗi 429 (Too Many Requests) và 503 thường đáng thử lại",
+          "correct": true,
+          "why": "Đây là lỗi tạm thời."
+        },
+        {
+          "text": "Lỗi 400 (sai tham số) nên thử lại vài lần",
+          "correct": false,
+          "why": "Lỗi do yêu cầu sai; thử lại vẫn sai."
+        },
+        {
+          "text": "Nên thử lại vô hạn cho đến khi thành công",
+          "correct": false,
+          "why": "Phải giới hạn số lần thử và báo lỗi rõ khi hết lượt."
+        }
+      ],
+      "explanation": "Retry: lỗi tạm thời, backoff + jitter, giới hạn số lần."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "sys-reliability",
+      "prompt": "Một câu hỏi phổ biến được cache với TTL 10 phút. Đúng lúc cache hết hạn, 3.000 request đến cùng lúc và cùng gọi LLM, làm hệ thống quá tải. Đây là hiện tượng gì và cách chống?",
+      "options": [
+        {
+          "text": "Cache stampede; chỉ cho một request tính lại (single-flight) và cho TTL lệch nhau ngẫu nhiên",
+          "correct": true,
+          "why": "Đúng tên và đúng hai cách chống chính."
+        },
+        {
+          "text": "Cache poisoning; mã hoá dữ liệu cache",
+          "correct": false,
+          "why": "Poisoning là bị chèn dữ liệu độc vào cache, khác hẳn."
+        },
+        {
+          "text": "Rò rỉ bộ nhớ; tăng RAM",
+          "correct": false,
+          "why": "Không liên quan tới bộ nhớ."
+        },
+        {
+          "text": "Deadlock; dùng thêm thread",
+          "correct": false,
+          "why": "Không có tình trạng chờ khoá lẫn nhau."
+        }
+      ],
+      "explanation": "Stampede (thundering herd) xảy ra khi khoá nóng hết hạn cùng lúc."
+    },
+    {
+      "id": "q22",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "hand-coding",
+      "prompt": "Một test đôi khi đạt, đôi khi không (chập chờn). Nguyên nhân **có thể** là gì? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Test phụ thuộc giờ hệ thống thật",
+          "correct": true,
+          "why": "Kết quả đổi theo thời điểm chạy."
+        },
+        {
+          "text": "Dùng số ngẫu nhiên không cố định seed",
+          "correct": true,
+          "why": "Mỗi lần chạy một dữ liệu khác."
+        },
+        {
+          "text": "Gọi dịch vụ thật qua mạng",
+          "correct": true,
+          "why": "Mạng chậm hoặc lỗi làm test thất bại ngẫu nhiên."
+        },
+        {
+          "text": "Hàm được kiểm tra là hàm thuần (không trạng thái, không I/O)",
+          "correct": false,
+          "why": "Hàm thuần cho cùng kết quả mỗi lần, không gây chập chờn."
+        }
+      ],
+      "explanation": "Cố định seed, truyền đồng hồ/hàm sleep vào làm tham số, thay dịch vụ thật bằng bản giả trong test."
+    },
+    {
+      "id": "q23",
+      "type": "single",
+      "level": "dễ",
+      "concept": "hand-coding",
+      "prompt": "Tính trung bình trượt cửa sổ $k$ trên dãy $n$ phần tử. Cách nào chạy $O(n)$?",
+      "options": [
+        {
+          "text": "Giữ tổng cửa sổ; mỗi bước cộng phần tử mới và trừ phần tử vừa rơi ra",
+          "correct": true,
+          "why": "Mỗi bước $O(1)$, tổng $O(n)$."
+        },
+        {
+          "text": "Mỗi vị trí gọi `sum(xs[i:i+k])`",
+          "correct": false,
+          "why": "Mỗi lần sum tốn $O(k)$ → $O(nk)$."
+        },
+        {
+          "text": "Sắp xếp dãy trước rồi tính",
+          "correct": false,
+          "why": "Sắp xếp làm mất thứ tự thời gian, sai bài toán."
+        },
+        {
+          "text": "Dùng hai vòng lặp lồng",
+          "correct": false,
+          "why": "$O(nk)$."
+        }
+      ],
+      "explanation": "Mẫu cửa sổ trượt."
+    }
+  ]
+}

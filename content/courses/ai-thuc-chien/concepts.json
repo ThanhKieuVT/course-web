@@ -142,6 +142,443 @@
         "multiclass-metrics"
       ],
       "summary": "Chọn metric theo chi phí của từng loại lỗi và nối với metric kinh doanh."
+    },
+    {
+      "id": "py-slicing",
+      "name": "Chỉ số và slicing",
+      "lesson": "b1-python",
+      "anchor": "slicing",
+      "requires": [],
+      "summary": "a[start:stop:step]: dừng trước stop, bước âm đi ngược, vượt biên không báo lỗi."
+    },
+    {
+      "id": "py-references",
+      "name": "Tham chiếu, mutable, sao chép",
+      "lesson": "b1-python",
+      "anchor": "tham-chieu",
+      "requires": [
+        "py-slicing"
+      ],
+      "summary": "b = a không sao chép; [[0]*3]*2 dùng chung list con; mặc định list tạo một lần; copy nông và sâu; == và is."
+    },
+    {
+      "id": "py-dict-str",
+      "name": "Dict, chuỗi, comprehension, f-string",
+      "lesson": "b1-python",
+      "anchor": "dict-chuoi",
+      "requires": [],
+      "summary": "dict.get để đếm, split/strip/join, f-string định dạng, // và % với số âm, round về số chẵn, sai số số thực."
+    },
+    {
+      "id": "py-sorting",
+      "name": "Sắp xếp",
+      "lesson": "b1-python",
+      "anchor": "sap-xep",
+      "requires": [
+        "py-dict-str"
+      ],
+      "summary": "sorted trả list mới, .sort() trả None; ổn định; khoá tuple nhiều tiêu chí; chữ hoa đứng trước."
+    },
+    {
+      "id": "py-advanced",
+      "name": "Generator, closure, finally, thuộc tính lớp",
+      "lesson": "b1-python",
+      "anchor": "nang-cao",
+      "requires": [
+        "py-references"
+      ],
+      "summary": "Generator dùng một lần; lambda bắt biến muộn; finally luôn chạy; thuộc tính lớp mutable dùng chung."
+    },
+    {
+      "id": "py-regex",
+      "name": "Regex cơ bản",
+      "lesson": "b1-python",
+      "anchor": "regex",
+      "requires": [
+        "py-dict-str"
+      ],
+      "summary": "findall trả nhóm khi có ( ); . là ký tự bất kỳ; tham lam và không tham lam; match chỉ ở đầu chuỗi."
+    },
+    {
+      "id": "big-o",
+      "name": "Độ phức tạp thuật toán",
+      "lesson": "b1-python",
+      "anchor": "do-phuc-tap",
+      "requires": [
+        "py-sorting"
+      ],
+      "summary": "list vs set khi tìm kiếm, vòng lồng n(n-1)/2, chia đôi log n, heap cho top-k, ước lượng thời gian khi n tăng."
+    },
+    {
+      "id": "concurrency",
+      "name": "Thread, process, asyncio và GIL",
+      "lesson": "b1-python",
+      "anchor": "dong-thoi",
+      "requires": [
+        "big-o"
+      ],
+      "summary": "Chờ I/O dùng asyncio/thread; tính toán Python thuần dùng process; giới hạn số request đồng thời."
+    },
+    {
+      "id": "sys-reliability",
+      "name": "Retry, idempotency, cache, hàng đợi",
+      "lesson": "b1-python",
+      "anchor": "he-thong",
+      "requires": [
+        "concurrency"
+      ],
+      "summary": "Backoff + jitter, không retry lỗi 4xx; idempotency key; cache stampede, khoá cache đủ thông tin; rate limit."
+    },
+    {
+      "id": "hand-coding",
+      "name": "Viết code tay và kiểm thử",
+      "lesson": "b1-python",
+      "anchor": "code-tay",
+      "requires": [
+        "big-o",
+        "py-advanced"
+      ],
+      "summary": "Hỏi đầu vào, ví dụ tay, code đúng trước; mẫu cửa sổ trượt, gộp khoảng, bỏ trùng; test biên, test chập chờn, code review."
+    },
+    {
+      "id": "np-axis-broadcast",
+      "name": "NumPy: axis và broadcasting",
+      "lesson": "b2-data",
+      "anchor": "numpy",
+      "requires": [],
+      "summary": "Trục ghi trong axis biến mất; broadcasting so từ trục cuối, bằng nhau hoặc bằng 1; z-score theo cột; view và copy."
+    },
+    {
+      "id": "pd-select",
+      "name": "pandas: loc, iloc, lọc",
+      "lesson": "b2-data",
+      "anchor": "pandas-loc",
+      "requires": [
+        "np-axis-broadcast"
+      ],
+      "summary": "loc theo nhãn (lấy cả điểm cuối), iloc theo vị trí; & | và ngoặc; isin."
+    },
+    {
+      "id": "pd-groupby",
+      "name": "pandas: groupby, agg, transform",
+      "lesson": "b2-data",
+      "anchor": "groupby",
+      "requires": [
+        "pd-select"
+      ],
+      "summary": "size đếm dòng, count bỏ NaN; agg thu gọn, transform giữ số dòng; value_counts."
+    },
+    {
+      "id": "pd-nan",
+      "name": "NaN và kiểu dữ liệu",
+      "lesson": "b2-data",
+      "anchor": "nan",
+      "requires": [
+        "pd-groupby"
+      ],
+      "summary": "fillna(0) làm đổi trung bình; astype(int) lỗi với NaN; số dạng chuỗi sắp sai."
+    },
+    {
+      "id": "pd-merge",
+      "name": "merge và concat",
+      "lesson": "b2-data",
+      "anchor": "merge",
+      "requires": [
+        "pd-select"
+      ],
+      "summary": "Khoá trùng làm nhân dòng; inner làm mất dòng và mẫu số; validate=; hậu tố _x _y."
+    },
+    {
+      "id": "pd-time",
+      "name": "Dữ liệu thời gian",
+      "lesson": "b2-data",
+      "anchor": "thoi-gian",
+      "requires": [
+        "pd-groupby"
+      ],
+      "summary": "sort rồi drop_duplicates keep=last để giữ bản ghi mới nhất; resample tạo đủ khung kể cả khung rỗng."
+    },
+    {
+      "id": "data-memory",
+      "name": "Dữ liệu lớn và bộ nhớ",
+      "lesson": "b2-data",
+      "anchor": "bo-nho",
+      "requires": [
+        "pd-nan"
+      ],
+      "summary": "float32, category, chunksize, Parquet; ước lượng dòng × cột × byte."
+    },
+    {
+      "id": "sql-null",
+      "name": "SQL: NULL, WHERE, HAVING",
+      "lesson": "b2-data",
+      "anchor": "sql-null",
+      "requires": [],
+      "summary": "So sánh với NULL là không biết; IS NULL; COUNT(col) bỏ NULL; NOT IN gặp NULL; WHERE trước, HAVING sau khi gộp."
+    },
+    {
+      "id": "sql-join",
+      "name": "SQL: JOIN",
+      "lesson": "b2-data",
+      "anchor": "sql-join",
+      "requires": [
+        "sql-null"
+      ],
+      "summary": "LEFT JOIN + COUNT(cột bên phải); WHERE trên bảng phải biến LEFT thành INNER; lọc trong ON."
+    },
+    {
+      "id": "sql-window",
+      "name": "SQL: hàm cửa sổ",
+      "lesson": "b2-data",
+      "anchor": "sql-window",
+      "requires": [
+        "sql-join"
+      ],
+      "summary": "ROW_NUMBER, RANK nhảy cóc, DENSE_RANK; PARTITION BY; top-N mỗi nhóm lọc ở truy vấn ngoài; tổng luỹ kế."
+    },
+    {
+      "id": "implication",
+      "name": "Mệnh đề kéo theo, phản đảo",
+      "lesson": "d1-logic",
+      "anchor": "keo-theo",
+      "requires": [],
+      "summary": "P⇒Q chỉ sai khi P đúng Q sai; tương đương phản đảo; khẳng định hậu kiện và phủ định tiền kiện là lỗi; 'chỉ khi', điều kiện cần/đủ."
+    },
+    {
+      "id": "negation",
+      "name": "Phủ định lượng từ, De Morgan",
+      "lesson": "d1-logic",
+      "anchor": "phu-dinh",
+      "requires": [
+        "implication"
+      ],
+      "summary": "Phủ định 'mọi' là 'có ít nhất một… không'; De Morgan đổi và/hoặc; phủ định P⇒Q là P và không Q."
+    },
+    {
+      "id": "rule-check",
+      "name": "Kiểm tra quy tắc (4 thẻ)",
+      "lesson": "d1-logic",
+      "anchor": "wason",
+      "requires": [
+        "implication"
+      ],
+      "summary": "Chỉ kiểm tra các trường hợp có thể là P đúng Q sai: thẻ lộ P và thẻ lộ không Q."
+    },
+    {
+      "id": "case-reasoning",
+      "name": "Lời khai và đếm trường hợp",
+      "lesson": "d1-logic",
+      "anchor": "suy-luan",
+      "requires": [
+        "negation"
+      ],
+      "summary": "Thử từng giả thiết, lập bảng đúng/sai, đếm; bao hàm – loại trừ."
+    },
+    {
+      "id": "fallacies",
+      "name": "Ngụy biện",
+      "lesson": "d1-logic",
+      "anchor": "nguy-bien",
+      "requires": [],
+      "summary": "Công kích cá nhân, người rơm, lưỡng phân giả, dốc trượt, số đông/uy tín, post hoc, khái quát vội, vòng tròn."
+    },
+    {
+      "id": "stat-pitfalls",
+      "name": "Suy luận sai từ số liệu",
+      "lesson": "d1-logic",
+      "anchor": "thong-ke-sai",
+      "requires": [
+        "fallacies"
+      ],
+      "summary": "Tương quan ≠ nhân quả, biến gây nhiễu, người sống sót, chọn mẫu, Simpson, hồi quy về trung bình, Goodhart."
+    },
+    {
+      "id": "critical-reading",
+      "name": "Đọc lập luận như người phản biện",
+      "lesson": "d1-logic",
+      "anchor": "phan-bien",
+      "requires": [
+        "stat-pitfalls"
+      ],
+      "summary": "Tách kết luận, bằng chứng, giả định ngầm; tìm dữ kiện củng cố hoặc làm yếu."
+    },
+    {
+      "id": "pd-concepts",
+      "name": "Dữ liệu cá nhân: khái niệm và các bên",
+      "lesson": "d2-ethics",
+      "anchor": "dlcn-khai-niem",
+      "requires": [],
+      "summary": "Cơ bản và nhạy cảm; khử nhận dạng khác mã hoá; băm chưa phải khử nhận dạng; bên kiểm soát, bên xử lý."
+    },
+    {
+      "id": "pd-principles",
+      "name": "Nguyên tắc, quyền, nghĩa vụ",
+      "lesson": "d2-ethics",
+      "anchor": "dlcn-nguyen-tac",
+      "requires": [
+        "pd-concepts"
+      ],
+      "summary": "Đúng mục đích, tối thiểu, chính xác, lưu trữ có thời hạn; 6 quyền của chủ thể dữ liệu."
+    },
+    {
+      "id": "consent",
+      "name": "Sự đồng ý",
+      "lesson": "d2-ethics",
+      "anchor": "dong-y",
+      "requires": [
+        "pd-principles"
+      ],
+      "summary": "Tự nguyện, biết rõ, từng mục đích, lưu lại được; im lặng không phải đồng ý; rút lại; 4 trường hợp không cần đồng ý."
+    },
+    {
+      "id": "pd-violations",
+      "name": "Hành vi cấm, phạt, thông báo vi phạm",
+      "lesson": "d2-ethics",
+      "anchor": "dlcn-cam",
+      "requires": [
+        "consent"
+      ],
+      "summary": "Cấm mua bán dữ liệu (phạt tới 10 lần khoản thu); xuyên biên giới tới 5% doanh thu; 72 giờ thông báo."
+    },
+    {
+      "id": "pd-sectors",
+      "name": "Trẻ em, tuyển dụng, AI, sinh trắc học",
+      "lesson": "d2-ethics",
+      "anchor": "dlcn-linh-vuc",
+      "requires": [
+        "pd-principles"
+      ],
+      "summary": "Trẻ từ đủ 7 tuổi; không tuyển thì xoá hồ sơ; giám sát nhân viên phải cho biết; AI phân loại rủi ro."
+    },
+    {
+      "id": "ai-law",
+      "name": "Luật Trí tuệ nhân tạo 2025",
+      "lesson": "d2-ethics",
+      "anchor": "luat-ai",
+      "requires": [
+        "pd-concepts"
+      ],
+      "summary": "Vai trò nhà phát triển/cung cấp/bên triển khai; 3 mức rủi ro; minh bạch, gắn nhãn; sự cố; bên triển khai bồi thường; chuyển tiếp 12/18 tháng."
+    },
+    {
+      "id": "fairness",
+      "name": "Công bằng thuật toán",
+      "lesson": "d2-ethics",
+      "anchor": "cong-bang",
+      "requires": [],
+      "summary": "Demographic parity, quy tắc 4/5, equal opportunity (TPR), equalized odds; biến proxy; không thể đạt mọi tiêu chí cùng lúc."
+    },
+    {
+      "id": "oversight",
+      "name": "Minh bạch và con người giám sát",
+      "lesson": "d2-ethics",
+      "anchor": "minh-bach",
+      "requires": [
+        "fairness"
+      ],
+      "summary": "Giải thích theo người nhận; automation bias; kênh yêu cầu con người xem xét lại."
+    },
+    {
+      "id": "eu-ai-act",
+      "name": "EU AI Act",
+      "lesson": "d2-ethics",
+      "anchor": "eu-ai-act",
+      "requires": [
+        "ai-law"
+      ],
+      "summary": "Bị cấm, rủi ro cao, rủi ro hạn chế, rủi ro tối thiểu."
+    },
+    {
+      "id": "llm-security",
+      "name": "An toàn ứng dụng LLM",
+      "lesson": "d2-ethics",
+      "anchor": "an-toan-llm",
+      "requires": [
+        "oversight"
+      ],
+      "summary": "Prompt injection, xử lý đầu ra, quyền quá rộng, lộ dữ liệu và system prompt, tiêu thụ không giới hạn."
+    },
+    {
+      "id": "conduct",
+      "name": "Ứng xử nghề nghiệp",
+      "lesson": "d2-ethics",
+      "anchor": "ung-xu",
+      "requires": [],
+      "summary": "Báo sớm, nhận trách nhiệm, post-mortem không đổ lỗi, không làm đẹp số liệu, bảo mật dữ liệu công ty."
+    },
+    {
+      "id": "percent",
+      "name": "Phần trăm và điểm phần trăm",
+      "lesson": "a1-quant",
+      "anchor": "phan-tram",
+      "requires": [],
+      "summary": "Tăng giảm liên tiếp thì nhân; giảm r cần tăng r/(1−r) để về cũ; điểm phần trăm khác phần trăm tương đối."
+    },
+    {
+      "id": "weighted-avg",
+      "name": "Trung bình có trọng số",
+      "lesson": "a1-quant",
+      "anchor": "trung-binh",
+      "requires": [
+        "percent"
+      ],
+      "summary": "Gộp tỉ lệ theo số mẫu; trung bình của tỉ lệ thường sai; trung bình điều hoà cho tốc độ."
+    },
+    {
+      "id": "business-math",
+      "name": "ROI, hoàn vốn, hoà vốn, kỳ vọng",
+      "lesson": "a1-quant",
+      "anchor": "kinh-te",
+      "requires": [
+        "weighted-avg"
+      ],
+      "summary": "Hoàn vốn = đầu tư / lợi ích ròng mỗi kỳ; hoà vốn = cố định / (giá − biến đổi); giá trị kỳ vọng."
+    },
+    {
+      "id": "token-cost",
+      "name": "Chi phí token LLM",
+      "lesson": "a1-quant",
+      "anchor": "chi-phi-token",
+      "requires": [
+        "business-math"
+      ],
+      "summary": "Giá theo 1 triệu token, đầu ra đắt hơn; prompt caching; agent nhiều bước ngữ cảnh lớn dần; router."
+    },
+    {
+      "id": "latency",
+      "name": "Độ trễ và thông lượng",
+      "lesson": "a1-quant",
+      "anchor": "do-tre",
+      "requires": [],
+      "summary": "Nối tiếp cộng, song song lấy max; TTFT + token/tốc độ; streaming; batch tăng thông lượng."
+    },
+    {
+      "id": "memory-estimate",
+      "name": "Ước lượng bộ nhớ mô hình và vector",
+      "lesson": "a1-quant",
+      "anchor": "bo-nho",
+      "requires": [],
+      "summary": "Tham số × byte; KV cache tuyến tính theo ngữ cảnh; vector DB = N × d × 4 byte."
+    },
+    {
+      "id": "optimization-basic",
+      "name": "Tối ưu đơn giản",
+      "lesson": "a1-quant",
+      "anchor": "toi-uu",
+      "requires": [
+        "business-math"
+      ],
+      "summary": "Đỉnh parabol −b/2a; liệt kê tổ hợp theo ngân sách, tránh tham lam."
+    },
+    {
+      "id": "fermi",
+      "name": "Ước lượng Fermi",
+      "lesson": "a1-quant",
+      "anchor": "fermi",
+      "requires": [
+        "percent"
+      ],
+      "summary": "Tách thành thừa số ước lượng được, nói rõ giả định, tính cả cao điểm."
     }
   ]
 }

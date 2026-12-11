@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "lesson": "a1-quant",
+  "title": "Tỉ lệ, kinh tế & ước lượng chi phí AI",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "dễ",
+      "concept": "percent",
+      "prompt": "Giá API tăng 20% rồi sau đó giảm 20%. So với giá ban đầu, giá cuối:",
+      "options": [
+        {
+          "text": "Thấp hơn 4%",
+          "correct": true,
+          "why": "$1{,}2 \\times 0{,}8 = 0{,}96$."
+        },
+        {
+          "text": "Bằng giá ban đầu",
+          "correct": false,
+          "why": "Hai lần thay đổi tính trên hai mức gốc khác nhau."
+        },
+        {
+          "text": "Cao hơn 4%",
+          "correct": false,
+          "why": "Thử với 100: 120 rồi 96."
+        },
+        {
+          "text": "Thấp hơn 20%",
+          "correct": false,
+          "why": "Không đúng."
+        }
+      ],
+      "explanation": "Tăng giảm liên tiếp: nhân các hệ số."
+    },
+    {
+      "id": "q02",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "percent",
+      "prompt": "Lưu lượng truy cập giảm 25% sau một sự cố. Cần tăng bao nhiêu **phần trăm** (so với mức sau sự cố) để quay lại mức cũ? Làm tròn 1 chữ số thập phân.",
+      "answer": 33.3,
+      "tolerance": 0.1,
+      "explanation": "Cần $1/0{,}75 - 1 \\approx 33{,}3\\%$."
+    },
+    {
+      "id": "q03",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "percent",
+      "prompt": "Hai đợt giảm giá liên tiếp 15% và 10%. Giá cuối bằng bao nhiêu **phần trăm** giá gốc? (Ví dụ 80 nghĩa là 80%.)",
+      "answer": 76.5,
+      "tolerance": 0.05,
+      "explanation": "$0{,}85 \\times 0{,}9 = 0{,}765$ → 76,5%, tức giảm tổng cộng 23,5% chứ không phải 25%."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "percent",
+      "prompt": "Tỉ lệ click tăng từ 4% lên 5%. Cách mô tả nào **đúng**?",
+      "options": [
+        {
+          "text": "Tăng 1 điểm phần trăm, tức tăng 25% tương đối",
+          "correct": true,
+          "why": "$5 - 4 = 1$ điểm; $1/4 = 25\\%$."
+        },
+        {
+          "text": "Tăng 1%",
+          "correct": false,
+          "why": "Mơ hồ, dễ hiểu nhầm là tăng tương đối 1%."
+        },
+        {
+          "text": "Tăng 20% tương đối",
+          "correct": false,
+          "why": "$1/5$ là tính trên mức mới, sai."
+        },
+        {
+          "text": "Tăng 25 điểm phần trăm",
+          "correct": false,
+          "why": "Nhầm hai khái niệm."
+        }
+      ],
+      "explanation": "Điểm phần trăm = hiệu; phần trăm tương đối = hiệu / mức cũ."
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "weighted-avg",
+      "prompt": "Mô hình đạt độ chính xác 95% trên 300 câu tiếng Việt và 80% trên 700 câu tiếng Anh. Độ chính xác chung trên 1.000 câu là bao nhiêu **phần trăm**?",
+      "answer": 84.5,
+      "tolerance": 0.05,
+      "explanation": "$(0{,}95 \\times 300 + 0{,}8 \\times 700) / 1000 = 0{,}845$. Không phải $(95 + 80)/2 = 87{,}5$."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "weighted-avg",
+      "prompt": "Một job đọc dữ liệu đi qua hai đoạn mạng có cùng dung lượng: đoạn đầu tốc độ 100 MB/s, đoạn sau 50 MB/s. Tốc độ trung bình cho cả hai đoạn là:",
+      "options": [
+        {
+          "text": "Khoảng 66,7 MB/s",
+          "correct": true,
+          "why": "Trung bình điều hoà: $2/(1/100 + 1/50) \\approx 66{,}7$."
+        },
+        {
+          "text": "75 MB/s",
+          "correct": false,
+          "why": "Trung bình cộng chỉ đúng khi thời gian mỗi đoạn bằng nhau."
+        },
+        {
+          "text": "50 MB/s",
+          "correct": false,
+          "why": "Đó là tốc độ đoạn chậm."
+        },
+        {
+          "text": "150 MB/s",
+          "correct": false,
+          "why": "Không cộng tốc độ."
+        }
+      ],
+      "explanation": "Cùng quãng (cùng dung lượng) → trung bình điều hoà."
+    },
+    {
+      "id": "q07",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "business-math",
+      "prompt": "Hệ thống AI tốn 900 triệu ban đầu, chi phí vận hành 45 triệu/tháng, giúp tiết kiệm 120 triệu/tháng. Sau bao nhiêu **tháng** thì hoàn vốn?",
+      "answer": 12,
+      "tolerance": 0.01,
+      "explanation": "$900 / (120 - 45) = 12$ tháng."
+    },
+    {
+      "id": "q08",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "business-math",
+      "prompt": "Một gói dịch vụ AI bán 80.000đ, chi phí biến đổi (API, hạ tầng) 55.000đ mỗi gói, chi phí cố định 200 triệu/tháng. Cần bán bao nhiêu gói mỗi tháng để hoà vốn?",
+      "answer": 8000,
+      "tolerance": 0,
+      "explanation": "$200\\,000\\,000 / (80\\,000 - 55\\,000) = 8\\,000$ gói."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "business-math",
+      "prompt": "Một tính năng có 30% khả năng thành công, mang lại 0,6 tỷ; 70% thất bại và mất chi phí 0,1 tỷ. Giá trị kỳ vọng là bao nhiêu **tỷ đồng**?",
+      "answer": 0.11,
+      "tolerance": 0.001,
+      "explanation": "$0{,}3 \\times 0{,}6 - 0{,}7 \\times 0{,}1 = 0{,}11$ tỷ."
+    },
+    {
+      "id": "q10",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "token-cost",
+      "prompt": "Giá: 2,5 USD / 1 triệu token đầu vào, 10 USD / 1 triệu token đầu ra. Mỗi request 2.000 token vào, 500 token ra; 20.000 request/ngày. Chi phí 30 ngày là bao nhiêu **USD**?",
+      "answer": 6000,
+      "tolerance": 0.5,
+      "explanation": "Mỗi request: $(2000 \\times 2{,}5 + 500 \\times 10)/10^6 = 0{,}01$ USD → $0{,}01 \\times 20\\,000 \\times 30 = 6\\,000$ USD."
+    },
+    {
+      "id": "q11",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "token-cost",
+      "prompt": "Agent chạy 6 bước. Bước 1 gửi 3.000 token đầu vào; mỗi bước sau gửi thêm 800 token so với bước trước (vì lịch sử dài ra). Tổng số token **đầu vào** của cả 6 bước là bao nhiêu?",
+      "answer": 30000,
+      "tolerance": 0,
+      "explanation": "$3000 + 3800 + 4600 + 5400 + 6200 + 7000 = 30\\,000$ (cấp số cộng: $6 \\times (3000 + 7000)/2$)."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "token-cost",
+      "prompt": "Đội muốn tận dụng prompt caching cho system prompt dài 4.000 token. Cách nào làm **hỏng** việc cache?",
+      "options": [
+        {
+          "text": "Chèn thời gian hiện tại (tới từng giây) vào đầu system prompt",
+          "correct": true,
+          "why": "Phần đầu prompt khác nhau ở mỗi request nên không trúng cache."
+        },
+        {
+          "text": "Đặt phần cố định ở đầu, câu hỏi của người dùng ở cuối",
+          "correct": false,
+          "why": "Đây là cách làm đúng."
+        },
+        {
+          "text": "Giữ nguyên system prompt giữa các request",
+          "correct": false,
+          "why": "Giúp cache trúng."
+        },
+        {
+          "text": "Gửi nhiều request liên tiếp trong thời gian ngắn",
+          "correct": false,
+          "why": "Không làm hỏng cache."
+        }
+      ],
+      "explanation": "Phần được cache phải giống hệt từng ký tự và nằm ở đầu."
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "token-cost",
+      "prompt": "Router gửi 70% câu cho mô hình nhỏ (0,001 USD/câu) và 30% cho mô hình lớn (0,02 USD/câu). Chi phí trung bình mỗi câu là bao nhiêu **USD**?",
+      "answer": 0.0067,
+      "tolerance": 5e-05,
+      "explanation": "$0{,}7 \\times 0{,}001 + 0{,}3 \\times 0{,}02 = 0{,}0067$ USD, so với 0,02 USD nếu gửi hết cho mô hình lớn."
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "latency",
+      "prompt": "Pipeline: hai bước truy xuất **chạy song song** (300 ms và 700 ms), sau đó rerank 250 ms, rồi LLM có TTFT 500 ms và sinh 400 token với tốc độ 80 token/giây. Tổng thời gian tới khi có câu trả lời đầy đủ là bao nhiêu **ms**?",
+      "answer": 6450,
+      "tolerance": 1,
+      "explanation": "$\\max(300, 700) + 250 + 500 + 400/80 \\times 1000 = 700 + 250 + 500 + 5000 = 6\\,450$ ms."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "latency",
+      "prompt": "Người dùng than chatbot \"chậm\", dù tổng thời gian trả lời bằng đối thủ. Cải thiện nào giúp **cảm nhận** nhanh hơn rõ nhất mà không đổi mô hình?",
+      "options": [
+        {
+          "text": "Stream câu trả lời để người dùng thấy token đầu tiên sớm",
+          "correct": true,
+          "why": "Thời gian tới chữ đầu tiên quyết định cảm giác nhanh."
+        },
+        {
+          "text": "Tăng batch size trên server",
+          "correct": false,
+          "why": "Thường tăng thông lượng nhưng có thể làm từng request chậm hơn."
+        },
+        {
+          "text": "Tăng max_tokens",
+          "correct": false,
+          "why": "Câu trả lời dài hơn, chậm hơn."
+        },
+        {
+          "text": "Thêm bước rerank",
+          "correct": false,
+          "why": "Thêm độ trễ."
+        }
+      ],
+      "explanation": "TTFT và streaming quyết định cảm nhận tốc độ."
+    },
+    {
+      "id": "q16",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "memory-estimate",
+      "prompt": "Mô hình 13 tỷ tham số lưu ở FP16 cần khoảng bao nhiêu **GB** cho trọng số (1 GB = $10^9$ byte)?",
+      "answer": 26,
+      "tolerance": 0.1,
+      "explanation": "$13 \\times 10^9 \\times 2$ byte = 26 GB."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "memory-estimate",
+      "prompt": "GPU có 8 GB bộ nhớ. Muốn chạy mô hình 8 tỷ tham số, lựa chọn nào **khả thi nhất**?",
+      "options": [
+        {
+          "text": "Lượng tử hoá INT4 (khoảng 4 GB trọng số), còn chỗ cho KV cache",
+          "correct": true,
+          "why": "$8 \\times 10^9 \\times 0{,}5$ byte = 4 GB."
+        },
+        {
+          "text": "Chạy FP16",
+          "correct": false,
+          "why": "Cần khoảng 16 GB chỉ riêng trọng số."
+        },
+        {
+          "text": "Chạy INT8 và ngữ cảnh 128K token",
+          "correct": false,
+          "why": "INT8 cần 8 GB trọng số, không còn chỗ cho KV cache."
+        },
+        {
+          "text": "Chạy FP32",
+          "correct": false,
+          "why": "Cần khoảng 32 GB."
+        }
+      ],
+      "explanation": "Bộ nhớ trọng số = tham số × byte; còn phải chừa chỗ cho KV cache."
+    },
+    {
+      "id": "q18",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "memory-estimate",
+      "prompt": "5 triệu đoạn văn được embed thành vector 1.024 chiều kiểu float32. Dung lượng vector thô khoảng bao nhiêu **GB** ($10^9$ byte)?",
+      "answer": 20.48,
+      "tolerance": 0.05,
+      "explanation": "$5 \\times 10^6 \\times 1024 \\times 4 = 2{,}048 \\times 10^{10}$ byte ≈ 20,48 GB."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "memory-estimate",
+      "prompt": "Giữ nguyên mô hình và batch, tăng độ dài ngữ cảnh từ 8K lên 32K token. KV cache thay đổi thế nào?",
+      "options": [
+        {
+          "text": "Tăng khoảng 4 lần",
+          "correct": true,
+          "why": "KV cache tỉ lệ tuyến tính với số token."
+        },
+        {
+          "text": "Tăng khoảng 16 lần",
+          "correct": false,
+          "why": "Đó là chi phí tính attention ($n^2$), không phải bộ nhớ KV cache."
+        },
+        {
+          "text": "Không đổi",
+          "correct": false,
+          "why": "Mỗi token thêm vào đều cần lưu key và value."
+        },
+        {
+          "text": "Tăng khoảng 2 lần",
+          "correct": false,
+          "why": "Ngữ cảnh gấp 4."
+        }
+      ],
+      "explanation": "KV cache = 2 × lớp × đầu KV × chiều × byte × số token × batch."
+    },
+    {
+      "id": "q20",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "optimization-basic",
+      "prompt": "Lợi nhuận theo giá $x$ là $P(x) = -3x^2 + 60x - 100$. Giá $x$ cho lợi nhuận lớn nhất là bao nhiêu?",
+      "answer": 10,
+      "tolerance": 0.001,
+      "explanation": "$x^* = -b/(2a) = -60/(-6) = 10$; $P(10) = -300 + 600 - 100 = 200$."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "optimization-basic",
+      "prompt": "Ngân sách 10 người-tháng. Ba dự án (chi phí, giá trị): A (6, 9), B (5, 7), C (5, 6). Chọn thế nào để tổng giá trị lớn nhất?",
+      "options": [
+        {
+          "text": "B và C, giá trị 13",
+          "correct": true,
+          "why": "Tốn đúng 10 người-tháng."
+        },
+        {
+          "text": "Chỉ A, giá trị 9",
+          "correct": false,
+          "why": "Chọn tham lam theo giá trị lớn nhất bỏ lỡ tổ hợp tốt hơn."
+        },
+        {
+          "text": "A và B, giá trị 16",
+          "correct": false,
+          "why": "Tốn 11 người-tháng, vượt ngân sách."
+        },
+        {
+          "text": "A và C",
+          "correct": false,
+          "why": "Tốn 11, vượt ngân sách."
+        }
+      ],
+      "explanation": "Số phương án ít thì liệt kê hết các tổ hợp hợp lệ."
+    },
+    {
+      "id": "q22",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "fermi",
+      "prompt": "Ước lượng số câu hỏi mỗi ngày mà chatbot của một ứng dụng có 2 triệu người dùng phải xử lý. Cách trình bày nào **tốt nhất**?",
+      "options": [
+        {
+          "text": "Nêu giả định (ví dụ 5% người dùng hỏi mỗi ngày, mỗi người 4 câu) → khoảng 400.000 câu/ngày, rồi nhân hệ số cao điểm",
+          "correct": true,
+          "why": "Giả định rõ ràng, kiểm tra được, có tính cao điểm."
+        },
+        {
+          "text": "Đưa ra một con số mà không giải thích",
+          "correct": false,
+          "why": "Người chấm không đánh giá được lập luận."
+        },
+        {
+          "text": "Nói không thể ước lượng vì thiếu dữ liệu",
+          "correct": false,
+          "why": "Bài Fermi đòi hỏi ước lượng với giả định hợp lý."
+        },
+        {
+          "text": "Lấy số người dùng làm số câu hỏi mỗi ngày",
+          "correct": false,
+          "why": "Bỏ qua tỉ lệ người dùng thật sự hỏi."
+        }
+      ],
+      "explanation": "Fermi: tách thừa số, nêu giả định, tính bậc độ lớn."
+    }
+  ]
+}
