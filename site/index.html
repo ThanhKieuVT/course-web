@@ -8,9 +8,13 @@
 </head>
 <body>
   <header class="top">
-    <div class="wrap">
-      <h1 id="site-title">Bài học tương tác</h1>
-      <p class="subtitle">Chọn một khoá. Mỗi bài gồm: nội dung có sân chơi tương tác · quiz có giải thích từng phương án · project thực hành · liên kết kiến thức giữa các bài trong khoá.</p>
+    <div class="wrap hero">
+      <div>
+        <span class="eyebrow">🍀 Học từng bài, hiểu từng bước</span>
+        <h1 id="site-title">Bài học tương tác</h1>
+        <p class="subtitle">Chọn một khoá để bắt đầu. Mỗi bài có nội dung kèm sân chơi tương tác, quiz giải thích từng phương án, project thực hành và bản đồ nối kiến thức giữa các bài.</p>
+      </div>
+      <img src="img/cat-reading.svg" alt="" aria-hidden="true" width="230" height="172">
     </div>
   </header>
   <main class="wrap" id="courses"></main>
@@ -20,15 +24,21 @@
       const cat = await loadCatalog();
       const prog = getProgress();
       document.getElementById("site-title").textContent = cat.title;
-      const cards = await Promise.all(cat.courses.map(async (k) => {
+      const cards = await Promise.all(cat.courses.map(async (k, i) => {
         const course = await loadJSON(`${k.path}/course.json`);
         const lessons = course.modules.flatMap((m) => m.lessons);
+        const quizzes = await Promise.all(lessons.map((l) => loadJSON(`${k.path}/${l.path}/quiz.json`).catch(() => null)));
+        const total = quizzes.reduce((n, q) => n + (q?.questions.length || 0), 0);
         const ok = lessons.reduce((n, l) =>
           n + Object.values(prog[progressKey(k.id, l.id)]?.quiz || prog[l.id]?.quiz || {}).filter((d) => d.correct).length, 0);
-        return `<a class="card" href="course.html?c=${encodeURIComponent(k.id)}">
+        const pct = total ? Math.round((100 * ok) / total) : 0;
+        return `<a class="card${i === 0 ? " peek" : ""}" href="course.html?c=${encodeURIComponent(k.id)}">
           <span class="code">${escapeHtml(k.id.toUpperCase())}</span><h3>${escapeHtml(k.title)}</h3>
           <p>${escapeHtml(k.subtitle || "")}</p>
-          <div class="meta"><span>${course.modules.length} module · ${lessons.length} bài</span><span>Quiz: ${ok} câu đúng</span></div></a>`;
+          <div class="meta"><span>📚 ${course.modules.length} module</span><span>📖 ${lessons.length} bài</span><span>📝 ${total} câu quiz</span></div>
+          <div class="pbar" title="${ok}/${total} câu quiz đã làm đúng"><span style="width:${pct}%"></span></div>
+          <small class="muted">Đã làm đúng ${ok}/${total} câu quiz</small>
+          <span class="go">Vào khoá →</span></a>`;
       }));
       document.getElementById("courses").innerHTML = `<section class="module"><h2>Các khoá</h2><div class="cards">${cards.join("")}</div></section>`;
     } catch (err) {
@@ -36,5 +46,6 @@
         Hãy mở web qua máy chủ cục bộ: <code>python3 -m http.server 8000</code> (ở thư mục gốc repo) rồi vào <code>http://localhost:8000/site/</code></div>`;
     }
   </script>
+  <script src="js/decor.js"></script>
 </body>
 </html>

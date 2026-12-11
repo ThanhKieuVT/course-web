@@ -32,7 +32,7 @@ const W = PAD * 2 + layers.length * COL_W, H = PAD * 2 + maxRows * ROW_H;
 svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
 svg.setAttribute("width", W);
 svg.setAttribute("height", H);
-el("defs", {}, svg).innerHTML = `<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#a0aec0"/></marker>`;
+el("defs", {}, svg).innerHTML = `<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#bdb7a8"/></marker>`;
 
 const pos = {};
 layers.forEach((L, k) => {
@@ -52,7 +52,7 @@ C.list.forEach((c) => c.requires.forEach((r) => {
 const nodes = {};
 C.list.forEach((c) => {
   const g = el("g", { class: "node", transform: `translate(${pos[c.id].x},${pos[c.id].y})`, tabindex: 0 }, nodeLayer);
-  el("rect", { width: NODE_W, height: NODE_H, rx: 9, fill: "#fff", stroke: lessonColor(c.lesson, C.lessons), "stroke-width": 2, "stroke-dasharray": c.lesson ? "" : "5 4" }, g);
+  el("rect", { width: NODE_W, height: NODE_H, rx: 12, fill: "#fff", stroke: lessonColor(c.lesson, C.lessons), "stroke-width": 2, "stroke-dasharray": c.lesson ? "" : "5 4" }, g);
   const t = el("text", { x: NODE_W / 2, y: NODE_H / 2 + 4, "text-anchor": "middle" }, g);
   t.textContent = c.name.length > 24 ? c.name.slice(0, 23) + "…" : c.name;
   el("title", {}, g).textContent = `${c.name}\n${c.summary || ""}`;

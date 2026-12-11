@@ -154,6 +154,6 @@ export function layerConcepts(list) {
 export function lessonColor(lessonId, lessons) {
   if (!lessonId) return "var(--c-foundation)";
   const i = lessons.findIndex((l) => l.id === lessonId);
-  const palette = ["#2f7d4f", "#2b6cb0", "#b7791f", "#9b2c8f", "#c05621", "#276749"];
+  const palette = ["#5c6748", "#8a6a2a", "#a3542e", "#4f7088", "#7a5c86", "#3f6f5f"];
   return palette[i % palette.length];
 }
