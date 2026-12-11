@@ -1341,6 +1341,69 @@
         "mock-essay"
       ],
       "summary": "Thiết kế bài toán churn và phát hiện lỗi sản phẩm; viết IoU và NMS."
+    },
+    {
+      "id": "rl-basics",
+      "name": "Học tăng cường: khái niệm",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "rl",
+      "requires": [
+        "expectation"
+      ],
+      "summary": "Agent, trạng thái, hành động, phần thưởng, chính sách; chiết khấu γ; ε-greedy."
+    },
+    {
+      "id": "q-learning",
+      "name": "Q-learning",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "q-learning",
+      "requires": [
+        "rl-basics"
+      ],
+      "summary": "Q ← Q + α(r + γ max Q' − Q); DQN, policy gradient, PPO ở mức tên gọi."
+    },
+    {
+      "id": "rl-usage",
+      "name": "Khi nào dùng RL, bandit",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "ung-dung-rl",
+      "requires": [
+        "rl-basics",
+        "ab-testing"
+      ],
+      "summary": "Bandit cho chọn phương án; RL cho chuỗi quyết định có mô phỏng; reward hacking; RLHF."
+    },
+    {
+      "id": "ts-baseline",
+      "name": "Chuỗi thời gian: thành phần và baseline",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "chuoi-thoi-gian",
+      "requires": [
+        "descriptive"
+      ],
+      "summary": "Xu hướng, mùa vụ, nhiễu; naive, seasonal naive, trung bình trượt; làm trơn hàm mũ."
+    },
+    {
+      "id": "ts-models",
+      "name": "ARIMA và đặc trưng trễ",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "arima",
+      "requires": [
+        "ts-baseline",
+        "data-leakage"
+      ],
+      "summary": "Tính dừng, sai phân; ARIMA(p, d, q); boosting với đặc trưng trễ chỉ nhìn quá khứ."
+    },
+    {
+      "id": "ts-eval",
+      "name": "Đánh giá dự báo",
+      "lesson": "c5-rl-timeseries",
+      "anchor": "danh-gia-ts",
+      "requires": [
+        "ts-models",
+        "regression-metrics"
+      ],
+      "summary": "Backtesting theo thời gian; MAE, RMSE, MAPE và bẫy giá trị gần 0; khoảng dự báo."
     }
   ]
 }

@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "lesson": "c5-rl-timeseries",
+  "title": "Học tăng cường & chuỗi thời gian (nhận biết)",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "rl-basics",
+      "prompt": "Hệ số chiết khấu $\\gamma = 0{,}5$, agent nhận thưởng 1 ở **mọi** bước mãi mãi. Tổng phần thưởng chiết khấu là bao nhiêu?",
+      "answer": 2,
+      "tolerance": 0.001,
+      "explanation": "$1/(1 - 0{,}5) = 2$."
+    },
+    {
+      "id": "q02",
+      "type": "single",
+      "level": "dễ",
+      "concept": "rl-basics",
+      "prompt": "Điểm khác biệt chính giữa học tăng cường và học có giám sát?",
+      "options": [
+        {
+          "text": "Không có đáp án đúng cho từng bước, chỉ có phần thưởng (thường đến muộn); agent phải tự thử",
+          "correct": true,
+          "why": "Ví dụ chỉ biết thắng thua ở cuối ván cờ."
+        },
+        {
+          "text": "Học tăng cường không cần dữ liệu",
+          "correct": false,
+          "why": "Cần dữ liệu tương tác, thường rất nhiều."
+        },
+        {
+          "text": "Học tăng cường chỉ dùng cho ảnh",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Học có giám sát không dùng gradient",
+          "correct": false,
+          "why": "Có dùng."
+        }
+      ],
+      "explanation": "Phần thưởng thay cho nhãn."
+    },
+    {
+      "id": "q03",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "rl-basics",
+      "prompt": "$\\varepsilon$-greedy với $\\varepsilon = 0{,}2$ và 5 hành động. Xác suất chọn hành động đang tốt nhất là bao nhiêu?",
+      "answer": 0.84,
+      "tolerance": 0.001,
+      "explanation": "$0{,}8 + 0{,}2/5 = 0{,}84$: lúc chọn ngẫu nhiên vẫn có thể trúng."
+    },
+    {
+      "id": "q04",
+      "type": "single",
+      "level": "dễ",
+      "concept": "rl-basics",
+      "prompt": "Vì sao agent cần **khám phá** thay vì luôn chọn hành động đang có giá trị cao nhất?",
+      "options": [
+        {
+          "text": "Ước lượng hiện tại có thể sai; không thử thì không bao giờ biết hành động khác tốt hơn",
+          "correct": true,
+          "why": "Đánh đổi khám phá và khai thác."
+        },
+        {
+          "text": "Để huấn luyện nhanh hơn trong mọi trường hợp",
+          "correct": false,
+          "why": "Khám phá tốn chi phí."
+        },
+        {
+          "text": "Vì phần thưởng luôn ngẫu nhiên",
+          "correct": false,
+          "why": "Không phải lý do."
+        },
+        {
+          "text": "Không cần khám phá",
+          "correct": false,
+          "why": "Cần."
+        }
+      ],
+      "explanation": "ε-greedy là cách đơn giản nhất."
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "q-learning",
+      "prompt": "Q-learning: $Q(s,a) = 0$, nhận $r = 2$, $\\max Q(s', \\cdot) = 10$, $\\gamma = 0{,}9$, $\\alpha = 0{,}5$. Giá trị $Q(s,a)$ mới?",
+      "answer": 5.5,
+      "tolerance": 0.001,
+      "explanation": "$0 + 0{,}5 \\times (2 + 9 - 0) = 5{,}5$.",
+      "hint": "Q + α(r + γ·maxQ' − Q)."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rl-usage",
+      "prompt": "Sàn thương mại điện tử muốn chọn 1 trong 4 banner, mỗi lượt hiển thị biết ngay có click hay không, và muốn giảm lượt hiển thị \"phí\" cho banner kém trong lúc thử. Cách hợp lý?",
+      "options": [
+        {
+          "text": "Multi-armed bandit (ví dụ Thompson sampling, ε-greedy)",
+          "correct": true,
+          "why": "Tự dồn lưu lượng sang banner tốt trong lúc học."
+        },
+        {
+          "text": "RL đầy đủ với mô phỏng môi trường",
+          "correct": false,
+          "why": "Quá phức tạp; không có chuỗi trạng thái."
+        },
+        {
+          "text": "Học có giám sát trên dữ liệu chưa có",
+          "correct": false,
+          "why": "Chưa có dữ liệu."
+        },
+        {
+          "text": "K-means",
+          "correct": false,
+          "why": "Không phù hợp."
+        }
+      ],
+      "explanation": "Muốn kết luận thống kê chặt chẽ thì A/B test cố định vẫn rõ ràng hơn."
+    },
+    {
+      "id": "q07",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "rl-usage",
+      "prompt": "Hệ gợi ý video được thưởng theo **tổng thời gian xem**. Sau một thời gian, nó đẩy mạnh nội dung giật gân, gây tranh cãi. Hiện tượng này gọi là gì?",
+      "options": [
+        {
+          "text": "Reward hacking: tối ưu đúng con số nhưng sai ý định",
+          "correct": true,
+          "why": "Cần thêm chỉ số bảo vệ (khiếu nại, chất lượng nội dung) và người giám sát."
+        },
+        {
+          "text": "Overfitting",
+          "correct": false,
+          "why": "Không phải."
+        },
+        {
+          "text": "Gradient biến mất",
+          "correct": false,
+          "why": "Không liên quan."
+        },
+        {
+          "text": "Cold start",
+          "correct": false,
+          "why": "Không phải."
+        }
+      ],
+      "explanation": "Phần thưởng là đại diện, không phải mục tiêu thật."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "dễ",
+      "concept": "rl-usage",
+      "prompt": "Trong RLHF để căn chỉnh LLM, \"phần thưởng\" đến từ đâu?",
+      "options": [
+        {
+          "text": "Một mô hình thưởng được huấn luyện từ việc con người so sánh, chọn câu trả lời tốt hơn",
+          "correct": true,
+          "why": "Sau đó tối ưu LLM bằng RL (thường là PPO)."
+        },
+        {
+          "text": "Từ số lượt tải ứng dụng",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Từ perplexity",
+          "correct": false,
+          "why": "Không."
+        },
+        {
+          "text": "Từ người dùng gõ điểm cho từng token",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "DPO tối ưu trực tiếp trên cặp câu trả lời, không cần mô hình thưởng riêng."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "ts-baseline",
+      "prompt": "Làm trơn hàm mũ với $\\alpha = 0{,}3$, mức hiện tại 110, quan sát mới 130. Mức mới là bao nhiêu?",
+      "answer": 116,
+      "tolerance": 0.01,
+      "explanation": "$0{,}3 \\times 130 + 0{,}7 \\times 110 = 116$."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "dễ",
+      "concept": "ts-baseline",
+      "prompt": "Doanh số siêu thị có mùa vụ theo tuần rất rõ (cuối tuần cao). Baseline hợp lý nhất để so sánh mô hình mới?",
+      "options": [
+        {
+          "text": "Seasonal naive: dự báo bằng giá trị cùng thứ của tuần trước",
+          "correct": true,
+          "why": "Bắt được mùa vụ tuần."
+        },
+        {
+          "text": "Naive: bằng giá trị hôm qua",
+          "correct": false,
+          "why": "Dự báo thứ Bảy bằng thứ Sáu sẽ sai."
+        },
+        {
+          "text": "Trung bình toàn bộ lịch sử",
+          "correct": false,
+          "why": "Bỏ qua cả xu hướng và mùa vụ."
+        },
+        {
+          "text": "Không cần baseline",
+          "correct": false,
+          "why": "Luôn cần baseline."
+        }
+      ],
+      "explanation": "Mô hình phức tạp phải thắng baseline mới đáng dùng."
+    },
+    {
+      "id": "q11",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ts-models",
+      "prompt": "Trong ARIMA(p, d, q), tham số $d$ nghĩa là gì?",
+      "options": [
+        {
+          "text": "Số lần lấy sai phân để chuỗi trở nên dừng",
+          "correct": true,
+          "why": "I = integrated."
+        },
+        {
+          "text": "Số giá trị quá khứ dùng để dự báo",
+          "correct": false,
+          "why": "Đó là p."
+        },
+        {
+          "text": "Số sai số dự báo quá khứ",
+          "correct": false,
+          "why": "Đó là q."
+        },
+        {
+          "text": "Độ dài chu kỳ mùa vụ",
+          "correct": false,
+          "why": "Đó là phần mùa vụ của SARIMA."
+        }
+      ],
+      "explanation": "Chỉ cần nhớ ý nghĩa ký hiệu."
+    },
+    {
+      "id": "q12",
+      "type": "single",
+      "level": "khó",
+      "concept": "ts-models",
+      "prompt": "Dự báo doanh số **7 ngày tới** bằng gradient boosting. Đặc trưng nào **không** dùng được cho dự báo ngày thứ 7?",
+      "options": [
+        {
+          "text": "Doanh số của ngày hôm trước ngày cần dự báo (ngày thứ 6), vì lúc dự báo chưa có",
+          "correct": true,
+          "why": "Đặc trưng phải có sẵn tại thời điểm ra dự báo."
+        },
+        {
+          "text": "Doanh số cùng thứ tuần trước",
+          "correct": false,
+          "why": "Đã có."
+        },
+        {
+          "text": "Ngày trong tuần, ngày lễ",
+          "correct": false,
+          "why": "Biết trước."
+        },
+        {
+          "text": "Lịch khuyến mãi đã lên kế hoạch",
+          "correct": false,
+          "why": "Biết trước nếu đã lên kế hoạch."
+        }
+      ],
+      "explanation": "Rò rỉ theo thời gian rất dễ xảy ra khi dự báo nhiều bước."
+    },
+    {
+      "id": "q13",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "ts-eval",
+      "prompt": "Thực tế 50, 100, 200; dự báo 60, 90, 200. Tính MAPE (dạng thập phân).",
+      "answer": 0.1,
+      "tolerance": 0.001,
+      "explanation": "$(10/50 + 10/100 + 0)/3 = (0{,}2 + 0{,}1 + 0)/3 = 0{,}1$."
+    },
+    {
+      "id": "q14",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ts-eval",
+      "prompt": "Nhóm chia dữ liệu doanh số 3 năm **ngẫu nhiên** 80/20 để đánh giá mô hình dự báo, kết quả rất tốt. Vấn đề?",
+      "options": [
+        {
+          "text": "Dùng tương lai đoán quá khứ; phải chia theo thời gian (backtesting)",
+          "correct": true,
+          "why": "Ngày kiểm tra nằm xen giữa các ngày huấn luyện."
+        },
+        {
+          "text": "Tỉ lệ 80/20 quá nhỏ",
+          "correct": false,
+          "why": "Không phải vấn đề chính."
+        },
+        {
+          "text": "Cần dùng MAPE thay MAE",
+          "correct": false,
+          "why": "Không giải quyết rò rỉ."
+        },
+        {
+          "text": "Không có vấn đề",
+          "correct": false,
+          "why": "Có rò rỉ."
+        }
+      ],
+      "explanation": "Train quá khứ, kiểm tra tương lai."
+    },
+    {
+      "id": "q15",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ts-eval",
+      "prompt": "Dự báo nhu cầu cho hàng nghìn sản phẩm, nhiều sản phẩm có ngày bán 0 hoặc 1 cái. Chỉ số nào **không** nên dùng làm chính?",
+      "options": [
+        {
+          "text": "MAPE",
+          "correct": true,
+          "why": "Chia cho giá trị thực gần 0 làm chỉ số bùng nổ hoặc không xác định."
+        },
+        {
+          "text": "MAE",
+          "correct": false,
+          "why": "Dùng được."
+        },
+        {
+          "text": "WAPE (tổng lỗi tuyệt đối / tổng thực tế)",
+          "correct": false,
+          "why": "Ổn định hơn MAPE."
+        },
+        {
+          "text": "So sánh với baseline seasonal naive",
+          "correct": false,
+          "why": "Nên làm."
+        }
+      ],
+      "explanation": "Kèm khoảng dự báo để ra quyết định nhập hàng."
+    }
+  ]
+}

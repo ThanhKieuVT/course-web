@@ -212,6 +212,18 @@
           ],
           "status": "ready",
           "resources": []
+        },
+        {
+          "id": "c5-rl-timeseries",
+          "code": "C5",
+          "title": "Học tăng cường & chuỗi thời gian (nhận biết)",
+          "subtitle": "Bài bổ sung, không đi sâu: phần thưởng, chiết khấu, ε-greedy, Q-learning, bandit; baseline, ARIMA, đặc trưng trễ, backtesting, MAPE",
+          "path": "lessons/c5-rl-timeseries",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
         }
       ]
     },
