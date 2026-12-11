@@ -30,8 +30,8 @@ document.body.insertAdjacentHTML("beforeend", `
 // Menu theo vai trò đang dùng. Chỉ để điều hướng; quyền thật do cơ sở dữ liệu kiểm tra.
 const MENU = {
   student: [["exams.html", "📝 Bài kiểm tra"], ["account.html", "📈 Tiến độ của tôi"]],
-  teacher: [["dashboard.html", "📊 Bảng điểm lớp"], ["exam-admin.html", "🧪 Soạn bài kiểm tra"], ["account.html", "👤 Tài khoản"]],
-  admin: [["dashboard.html", "📊 Bảng điểm lớp"], ["exam-admin.html", "🧪 Soạn bài kiểm tra"], ["admin.html", "🛡️ Phân quyền"], ["account.html", "👤 Tài khoản"]],
+  teacher: [["manage.html", "🛠️ Trang quản trị"], ["dashboard.html", "📊 Bảng điểm lớp"], ["exam-admin.html", "🧪 Soạn bài kiểm tra"], ["account.html", "👤 Tài khoản"]],
+  admin: [["manage.html", "🛠️ Trang quản trị"], ["dashboard.html", "📊 Bảng điểm lớp"], ["exam-admin.html", "🧪 Soạn bài kiểm tra"], ["admin.html", "🛡️ Phân quyền"], ["account.html", "👤 Tài khoản"]],
 };
 
 async function renderAccount() {

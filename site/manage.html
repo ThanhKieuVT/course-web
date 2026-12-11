@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8D%80%3C/text%3E%3C/svg%3E">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trang quản trị</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › Trang quản trị</nav>
+    <h1>🛠️ Trang quản trị</h1>
+    <p class="subtitle">Tình hình lớp học trong một trang: ai đang học, phần nào khó, việc gì cần làm.</p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, activeRole, hasRole, ROLE_LABEL, listProfiles, listRoles, allQuizResults, allVisits, roleAudit, examList, examResults, displayName } from "./js/auth.js";
+    import { loadAll, loadJSON, escapeHtml, lessonUrl, typeset } from "./js/common.js";
+
+    const page = document.getElementById("page");
+    const DAY = 86400000;
+    const fmtDate = (t) => (t ? new Date(t).toLocaleDateString("vi-VN") : "—");
+    const fmtTime = (t) => (t ? new Date(t).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" }) : "—");
+    const ago = (t) => { const d = Math.floor((Date.now() - new Date(t)) / DAY); return d <= 0 ? "hôm nay" : `${d} ngày trước`; };
+    const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const plain = (s) => String(s || "").replace(/\$\$/g, "$").replace(/\*\*|`/g, "").replace(/\s+/g, " ").trim();
+    // Cắt ngắn đề nhưng không cắt giữa công thức $…$ (công thức được KaTeX hiển thị).
+    const cut = (s, n = 90) => {
+      if (s.length <= n) return s;
+      let t = s.slice(0, n);
+      if ((t.match(/\$/g) || []).length % 2) t = t.slice(0, t.lastIndexOf("$"));
+      return t.trimEnd() + "…";
+    };
+    const PERIODS = { 7: "7 ngày", 30: "30 ngày", 0: "Tất cả" };
+    const PERIOD_ORDER = [7, 30, 0];
+
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = "login.html?next=manage.html"; throw new Error("Cần đăng nhập."); }
+      if (!(hasRole("teacher") || hasRole("admin"))) throw new Error("Trang này dành cho Giáo viên và Quản trị. Nếu bạn là giáo viên, hãy nhờ Quản trị gán vai trò.");
+      if (!["teacher", "admin"].includes(activeRole()))
+        throw new Error(`Bạn đang dùng vai trò ${ROLE_LABEL[activeRole()]}. Chuyển sang Giáo viên hoặc Quản trị (bấm vào tên ở góc trên) để xem trang này.`);
+      const isAdmin = activeRole() === "admin";
+
+      const A = await loadAll();
+      const [profiles, roles, results, visits, audit, quizzes, exams] = await Promise.all([
+        listProfiles(), listRoles(), allQuizResults(), allVisits(),
+        isAdmin ? roleAudit(5) : Promise.resolve([]),
+        Promise.all(A.lessons.map(async (l) => [l.key, (await loadJSON(`${l.path}/quiz.json`).catch(() => null))?.questions || []])).then(Object.fromEntries),
+        Promise.all(A.catalog.courses.map((c) => examList(c.id).catch(() => []))).then((x) => x.flat()),
+      ]);
+      // Số bài đã nộp của từng bài kiểm tra (giới hạn 30 bài gần nhất cho nhẹ).
+      const examStats = Object.fromEntries(await Promise.all(exams.filter((e) => e.status !== "draft").slice(0, 30).map(async (e) => {
+        const r = await examResults(e.id).catch(() => null);
+        return [e.id, r ? r.attempts.filter((a) => a.submitted_at) : []];
+      })));
+
+      const rolesOf = {};
+      roles.forEach((r) => (rolesOf[r.user_id] ??= []).push(r.role));
+      const byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
+      const qText = {};
+      Object.entries(quizzes).forEach(([key, qs]) => qs.forEach((q) => (qText[`${key}|${q.id}`] = plain(q.prompt))));
+
+      const params = new URLSearchParams(location.search);
+      let course = params.get("c") || "", period = Number(params.get("p") ?? 7);
+      if (!(period in PERIODS)) period = 7;
+
+      function render() {
+        const since = period ? Date.now() - period * DAY : 0;
+        const inCourse = (r) => !course || r.course_id === course;
+        const R = results.filter(inCourse), V = visits.filter(inCourse);
+        const students = profiles.filter((p) => rolesOf[p.id]?.includes("student"));
+        const newStudents = students.filter((p) => +new Date(p.created_at) >= since);
+
+        // Lần hoạt động gần nhất của mỗi người (mở bài hoặc trả lời quiz).
+        const lastAct = {};
+        const bump = (u, t) => { if (t && (!lastAct[u] || t > lastAct[u])) lastAct[u] = t; };
+        V.forEach((v) => bump(v.user_id, v.last_at));
+        R.forEach((r) => bump(r.user_id, r.updated_at));
+        const active = students.filter((p) => lastAct[p.id] && +new Date(lastAct[p.id]) >= since);
+
+        const Rp = R.filter((r) => +new Date(r.updated_at) >= since);
+        const okPct = Rp.length ? Math.round((100 * Rp.filter((r) => r.correct).length) / Rp.length) : null;
+
+        const E = exams.filter((e) => !course || e.course_id === course);
+        const openE = E.filter((e) => e.status === "open");
+        const submittedInPeriod = E.reduce((s, e) => s + (examStats[e.id] || []).filter((a) => +new Date(a.submitted_at) >= since).length, 0);
+
+        // ----- Biểu đồ: số người hoạt động mỗi ngày -----
+        const nDays = period || 30;
+        const days = Array.from({ length: nDays }, (_, i) => dayKey(Date.now() - (nDays - 1 - i) * DAY));
+        const perDay = Object.fromEntries(days.map((d) => [d, new Set()]));
+        const perDayQ = Object.fromEntries(days.map((d) => [d, 0]));
+        V.forEach((v) => perDay[dayKey(v.last_at)]?.add(v.user_id));
+        R.forEach((r) => { const k = dayKey(r.updated_at); if (k in perDay) { perDay[k].add(r.user_id); perDayQ[k]++; } });
+        const counts = days.map((d) => perDay[d].size);
+        const max = Math.max(1, ...counts);
+        const tick = max <= 4 ? 1 : Math.ceil(max / 4);
+        const top = Math.ceil(max / tick) * tick;
+        const label = (d) => { const [, m, dd] = d.split("-"); return `${+dd}/${+m}`; };
+        const every = nDays <= 7 ? 1 : nDays <= 14 ? 2 : 5;
+        const chart = `
+          <div class="bars" role="img" aria-label="Số người học mỗi ngày trong ${nDays} ngày qua">
+            <div class="bars-grid">${Array.from({ length: top / tick + 1 }, (_, i) => `<span style="bottom:${(100 * i * tick) / top}%"><em>${i * tick}</em></span>`).join("")}</div>
+            <div class="bars-plot" style="--n:${nDays}">${days.map((d, i) => `
+              <div class="bar-col" tabindex="0" data-tip="${label(d)}: ${counts[i]} người học · ${perDayQ[d]} câu quiz">
+                <span class="bar" style="height:${(100 * counts[i]) / top}%"></span>
+                <small>${i % every === (nDays - 1) % every ? label(d) : ""}</small></div>`).join("")}</div>
+          </div>
+          <details class="small"><summary>Xem dạng bảng</summary>
+            <table class="ctable"><thead><tr><th>Ngày</th><th>Người học</th><th>Câu quiz</th></tr></thead><tbody>
+            ${days.slice().reverse().map((d) => `<tr><td>${label(d)}</td><td>${perDay[d].size}</td><td>${perDayQ[d]}</td></tr>`).join("")}</tbody></table></details>
+          <p class="small muted">Mỗi bài và mỗi câu quiz chỉ lưu lần gần nhất, nên một người học nhiều ngày chỉ được tính vào ngày gần nhất của từng bài. Số ở các ngày cũ có thể thấp hơn thực tế.</p>`;
+
+        // ----- Cần chú ý -----
+        const weekAgo = Date.now() - 7 * DAY;
+        const idle = students.filter((p) => lastAct[p.id] && +new Date(lastAct[p.id]) < weekAgo)
+          .sort((a, b) => (lastAct[a.id] < lastAct[b.id] ? -1 : 1));
+        const never = students.filter((p) => !lastAct[p.id] && +new Date(p.created_at) < Date.now() - 2 * DAY);
+        const names = (list) => list.slice(0, 5).map((p) => `<b>${escapeHtml(displayName(p))}</b>${lastAct[p.id] ? ` <span class="muted">(${ago(lastAct[p.id])})</span>` : ""}`).join(", ") + (list.length > 5 ? ` và ${list.length - 5} người khác` : "");
+        const attn = [];
+        if (idle.length) attn.push(["😴", `${idle.length} học viên chưa học 7 ngày`, names(idle)]);
+        if (never.length) attn.push(["🆕", `${never.length} học viên đăng ký nhưng chưa học bài nào`, names(never)]);
+        openE.filter((e) => !(examStats[e.id] || []).length).forEach((e) =>
+          attn.push(["📝", `Bài kiểm tra "${escapeHtml(e.title)}" đang mở nhưng chưa ai nộp`, `<a href="exam-admin.html?id=${e.id}&view=results">Xem kết quả</a>`]));
+        openE.filter((e) => e.closes_at && +new Date(e.closes_at) - Date.now() < 3 * DAY).forEach((e) =>
+          attn.push(["⏰", `Bài kiểm tra "${escapeHtml(e.title)}" đóng lúc ${fmtTime(e.closes_at)}`, `${(examStats[e.id] || []).length} bài đã nộp`]));
+        const drafts = E.filter((e) => e.status === "draft");
+        if (drafts.length) attn.push(["✏️", `${drafts.length} bài kiểm tra còn là bản nháp`, drafts.slice(0, 3).map((e) => `<a href="exam-admin.html?id=${e.id}">${escapeHtml(e.title)}</a>`).join(", ")]);
+
+        // ----- Câu quiz khó nhất -----
+        const qs = {};
+        R.forEach((r) => {
+          const k = `${r.course_id}/${r.lesson_id}|${r.question_id}`;
+          const s = (qs[k] ??= { k, n: 0, ok: 0, tries: 0 });
+          s.n++; s.ok += r.correct ? 1 : 0; s.tries += r.attempts;
+        });
+        const hard = Object.values(qs).filter((s) => s.n >= 1)
+          .sort((a, b) => a.ok / a.n - b.ok / b.n || b.n - a.n).slice(0, 5);
+        const hardHtml = hard.length ? `<ol class="hard">${hard.map((s) => {
+          const [key, qid] = s.k.split("|"), l = A.byLesson[key], pct = Math.round((100 * s.ok) / s.n);
+          return `<li><a href="${l ? lessonUrl(l.course, l.id, "&tab=quiz") : "#"}"><b>${escapeHtml(qid)}</b> ${escapeHtml(cut(qText[s.k] || ""))}</a>
+            <div class="hard-meta"><span class="meter"><span style="width:${pct}%"></span></span><b>${pct}%</b> đúng <span class="muted">· ${s.n} người làm · ${s.tries} lượt trả lời${l ? ` · ${escapeHtml(l.code || l.title)}` : ""}</span></div></li>`;
+        }).join("")}</ol>` : `<p class="muted">Chưa có ai làm quiz.</p>`;
+
+        // ----- Người mới đăng ký -----
+        const recent = profiles.slice().sort((a, b) => (a.created_at < b.created_at ? 1 : -1)).slice(0, 5);
+
+        const courseOpts = A.catalog.courses.length > 1
+          ? `<label>Khoá <select id="f-course"><option value="">Tất cả khoá</option>${A.catalog.courses.map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === course ? "selected" : ""}>${escapeHtml(c.title)}</option>`).join("")}</select></label>` : "";
+        page.innerHTML = `
+          <div class="toolbar">${courseOpts}
+            <div class="seg" role="group" aria-label="Khoảng thời gian">${PERIOD_ORDER.map((v) => [v, PERIODS[v]]).map(([v, t]) => `<button type="button" data-p="${v}" class="${+v === period ? "active" : ""}" aria-pressed="${+v === period}">${t}</button>`).join("")}</div>
+            <span class="muted small">Cập nhật ${fmtTime(new Date())} · <button type="button" class="linklike" id="reload">tải lại</button></span></div>
+
+          <div class="stat-grid">
+            <div class="stat"><span class="stat-ico">👥</span><b>${students.length}</b><span>học viên</span><small>${period ? `+${newStudents.length} mới trong ${PERIODS[period]}` : `${profiles.length} tài khoản`}</small></div>
+            <div class="stat"><span class="stat-ico">🔥</span><b>${active.length}</b><span>học viên ${period ? `có học trong ${PERIODS[period]}` : "đã từng học"}</span><small>${students.length ? Math.round((100 * active.length) / students.length) : 0}% số học viên</small></div>
+            <div class="stat"><span class="stat-ico">✅</span><b>${okPct === null ? "—" : okPct + "%"}</b><span>câu quiz làm đúng</span><small>${Rp.length} câu được làm${period ? ` trong ${PERIODS[period]}` : ""}</small></div>
+            <div class="stat"><span class="stat-ico">📝</span><b>${openE.length}</b><span>bài kiểm tra đang mở</span><small>${submittedInPeriod} bài nộp${period ? ` trong ${PERIODS[period]}` : ""}</small></div>
+          </div>
+
+          <section class="panel"><h3>📈 Số người học mỗi ngày <span class="muted small">(${nDays} ngày qua)</span></h3>${chart}</section>
+
+          <div class="two-col">
+            <section class="panel"><h3>⚠️ Cần chú ý</h3>
+              ${attn.length ? `<ul class="attn">${attn.map(([i, t, d]) => `<li><span>${i}</span><div><b>${t}</b><div class="small">${d}</div></div></li>`).join("")}</ul>` : `<p class="muted">Không có gì cần lo 🎉</p>`}
+            </section>
+            <section class="panel"><h3>❓ Câu quiz khó nhất</h3>${hardHtml}
+              <p class="small muted">Tính trên kết quả mới nhất của mỗi người, mọi thời gian.</p></section>
+          </div>
+
+          <section class="panel"><h3>🧭 Lối tắt</h3>
+            <div class="shortcuts">
+              <a class="btn ghost" href="dashboard.html">📊 Bảng điểm lớp</a>
+              <a class="btn ghost" href="exam-admin.html">🧪 Soạn bài kiểm tra</a>
+              <a class="btn ghost" href="exams.html">📝 Danh sách bài kiểm tra</a>
+              ${isAdmin ? `<a class="btn ghost" href="admin.html">🛡️ Phân quyền & nhật ký</a>` : ""}
+            </div></section>
+
+          <div class="two-col">
+            <section class="panel"><h3>🙋 Mới đăng ký</h3>
+              <table class="ctable"><tbody>${recent.map((p) => `<tr><td><b>${escapeHtml(displayName(p))}</b><div class="small muted">${escapeHtml(p.email)}</div></td>
+                <td class="small">${fmtDate(p.created_at)}</td>
+                <td class="small">${(rolesOf[p.id] || []).map((r) => ROLE_LABEL[r]).join(", ")}</td>
+                ${isAdmin ? `<td><a href="admin.html?q=${encodeURIComponent(p.email)}">Gán vai trò</a></td>` : ""}</tr>`).join("") || `<tr><td class="muted">Chưa có ai.</td></tr>`}</tbody></table></section>
+            ${isAdmin ? `<section class="panel"><h3>📜 Thay đổi vai trò gần đây</h3>
+              ${audit.length ? `<ul class="audit">${audit.map((a) => `<li><span class="muted small">${fmtTime(a.at)}</span> <b>${escapeHtml(displayName(byId[a.actor]) || "?")}</b> ${a.action === "grant" ? "gán" : "thu hồi"} <b>${ROLE_LABEL[a.role]}</b> ${a.action === "grant" ? "cho" : "của"} <b>${escapeHtml(displayName(byId[a.target]) || "?")}</b></li>`).join("")}</ul>` : "<p class='muted'>Chưa có thay đổi nào.</p>"}
+              <p class="small"><a href="admin.html">Xem đầy đủ →</a></p></section>` : ""}
+          </div>
+          <div id="tip" class="tip" hidden></div>`;
+        typeset(page.querySelector(".hard") || page);
+
+        document.getElementById("f-course")?.addEventListener("change", (e) => { course = e.target.value; sync(); render(); });
+        page.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => { period = +b.dataset.p; sync(); render(); }));
+        document.getElementById("reload").addEventListener("click", () => location.reload());
+        const tip = document.getElementById("tip");
+        const show = (el) => { const r = el.getBoundingClientRect(); tip.textContent = el.dataset.tip; tip.hidden = false;
+          tip.style.left = `${r.left + r.width / 2 + scrollX}px`; tip.style.top = `${r.top + scrollY - 8}px`; };
+        page.querySelectorAll(".bar-col").forEach((c) => {
+          c.addEventListener("mouseenter", () => show(c)); c.addEventListener("focus", () => show(c));
+          c.addEventListener("mouseleave", () => (tip.hidden = true)); c.addEventListener("blur", () => (tip.hidden = true));
+        });
+      }
+      function sync() {
+        const u = new URLSearchParams();
+        if (course) u.set("c", course);
+        if (period !== 7) u.set("p", period);
+        history.replaceState(null, "", `manage.html${u.size ? "?" + u : ""}`);
+      }
+      render();
+    } catch (err) {
+      page.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

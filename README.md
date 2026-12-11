@@ -46,6 +46,7 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 ├── lesson.html?c=<course-id>&id=<lesson-id>
 ├── graph.html?c=<course-id>        # bản đồ kiến thức của khoá
 ├── login.html, account.html        # đăng nhập / đăng ký; tiến độ của tôi
+├── manage.html                     # trang quản trị: số liệu lớp, cần chú ý, câu quiz khó (Giáo viên/Quản trị)
 ├── dashboard.html, admin.html      # bảng điểm lớp (Giáo viên); phân quyền (Quản trị)
 ├── exams.html, exam.html?a=<id>    # danh sách bài kiểm tra; làm bài / xem kết quả
 ├── exam-admin.html                 # soạn bài kiểm tra, xem kết quả (Giáo viên)
@@ -54,7 +55,7 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 └── js/codelab.js, js/pyworker.js   # trình chạy Python (Pyodide) trong tab Project
 supabase/schema.sql                 # bảng, luật RLS, hàm gán vai trò, bài kiểm tra — dán vào SQL Editor
 supabase/tests/run_local.sh         # chạy test_policies.sql + test_exams.sql trên Postgres cục bộ
-tests/e2e/                          # run.mjs: giao diện với Supabase giả; codelab.mjs: trình chạy code
+tests/e2e/                          # run.mjs, manage.mjs: giao diện với Supabase giả; codelab.mjs: trình chạy code
 scripts/validate_content.py     # kiểm tra nội dung trước khi commit
 ```
 

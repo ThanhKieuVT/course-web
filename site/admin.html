@@ -38,10 +38,15 @@
         <section class="panel"><h3>Nhật ký gần đây</h3>
           ${audit.length ? `<ul class="audit">${audit.map((a) => `<li><span class="muted small">${fmt(a.at)}</span> <b>${escapeHtml(nameOf[a.actor] || "?")}</b> ${a.action === "grant" ? "gán" : "thu hồi"} <b>${ROLE_LABEL[a.role]}</b> ${a.action === "grant" ? "cho" : "của"} <b>${escapeHtml(nameOf[a.target] || "?")}</b></li>`).join("")}</ul>` : "<p class='muted'>Chưa có thay đổi nào.</p>"}
         </section>`;
-      document.getElementById("search").addEventListener("input", (e) => {
-        const q = e.target.value.trim().toLowerCase();
+      const search = document.getElementById("search");
+      const filter = () => {
+        const q = search.value.trim().toLowerCase();
         page.querySelectorAll("tbody tr[data-name]").forEach((tr) => (tr.hidden = q && !tr.dataset.name.includes(q)));
-      });
+      };
+      search.addEventListener("input", filter);
+      // admin.html?q=email (từ Trang quản trị → "Gán vai trò"): lọc sẵn người đó.
+      const q0 = new URLSearchParams(location.search).get("q");
+      if (q0 && !search.value) { search.value = q0; filter(); }
       page.querySelectorAll("input[data-role]").forEach((box) => box.addEventListener("change", async () => {
         const msg = document.getElementById("msg"), grant = box.checked;
         const who = profiles.find((p) => p.id === box.dataset.user);

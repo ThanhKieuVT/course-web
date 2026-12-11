@@ -12,6 +12,13 @@
 8. Học viên làm bài: đáp án không có trong trang, câu trả lời tự lưu, mở lại làm tiếp, nộp, xem điểm.
 9. Giáo viên xem kết quả; đề bị khoá khi đã có người làm.
 
+`manage.mjs` kiểm tra Trang quản trị với dữ liệu mẫu:
+
+- học viên không vào được; Giáo viên vào được nhưng không thấy phần phân quyền;
+- 4 ô số, biểu đồ theo ngày, đổi 7/30 ngày;
+- mục Cần chú ý (bỏ học 7 ngày, chưa học bài nào, bài kiểm tra chưa ai nộp) và câu quiz khó nhất;
+- nút Gán vai trò mở trang Phân quyền đã lọc sẵn người đó.
+
 `codelab.mjs` kiểm tra trình chạy code với Pyodide thật, nên **cần mạng**:
 
 - code starter đạt 1/19 test, lời giải đạt 19/19;
@@ -33,6 +40,7 @@ Nó không gọi mạng và không đụng tới config thật.
 ```bash
 npm i --no-save puppeteer-core      # một lần
 node tests/e2e/run.mjs              # cần Google Chrome; đường dẫn khác thì đặt biến CHROME=...
+node tests/e2e/manage.mjs           # Trang quản trị
 node tests/e2e/codelab.mjs          # cần mạng (tải Pyodide từ CDN)
 ```
 

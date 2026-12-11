@@ -129,6 +129,18 @@ Bấm vào **tên mình** ở góc phải trên cùng, chọn vai trò trong ô 
 
 "Vai trò đang dùng" giúp chị xem web đúng như học viên thấy. Quyền thật vẫn do các vai trò đã được cấp quyết định.
 
+### Trang quản trị (Giáo viên / Quản trị)
+
+Menu tên → **🛠️ Trang quản trị**. Chọn xem 7 ngày, 30 ngày hoặc tất cả:
+
+- **4 ô số:** số học viên (và số người mới), số người có học, tỉ lệ câu quiz làm đúng, số bài kiểm tra đang mở.
+- **Số người học mỗi ngày:** rê chuột vào cột để xem số người và số câu quiz. Web chỉ lưu lần học gần nhất của mỗi bài, nên số ở các ngày cũ có thể thấp hơn thực tế.
+- **Cần chú ý:** người chưa học 7 ngày, người đăng ký mà chưa học bài nào, bài kiểm tra đang mở chưa ai nộp, bài sắp đóng, bài còn là bản nháp.
+- **Câu quiz khó nhất:** 5 câu có tỉ lệ đúng thấp nhất; bấm để mở tab Quiz của bài.
+- **Mới đăng ký:** 5 người mới nhất. Quản trị có nút **Gán vai trò** dẫn thẳng tới người đó trong trang Phân quyền.
+
+Giáo viên thấy cùng trang, trừ phần phân quyền và nhật ký vai trò.
+
 ### Gán vai trò cho người khác (Quản trị)
 
 1. Chuyển sang vai trò **Quản trị**, mở **🛡️ Phân quyền**.
