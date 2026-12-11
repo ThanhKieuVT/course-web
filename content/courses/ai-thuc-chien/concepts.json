@@ -897,6 +897,158 @@
         "agents"
       ],
       "summary": "Hành động không đảo ngược được, giá trị lớn, không chắc chắn thì cần người duyệt; quyền tối thiểu."
+    },
+    {
+      "id": "reproducibility",
+      "name": "Tái lập và training-serving skew",
+      "lesson": "c4-mlops-product",
+      "anchor": "tai-lap",
+      "requires": [
+        "data-leakage"
+      ],
+      "summary": "Ghi code, dữ liệu (hash), cấu hình, môi trường, mô hình; tính đặc trưng bằng chung một đoạn code ở cả hai phía."
+    },
+    {
+      "id": "safe-deploy",
+      "name": "Triển khai an toàn",
+      "lesson": "c4-mlops-product",
+      "anchor": "trien-khai",
+      "requires": [
+        "reproducibility"
+      ],
+      "summary": "Shadow, canary, blue-green, rollback chuẩn bị trước; n request không lỗi thì cận trên 95% ≈ 3/n."
+    },
+    {
+      "id": "drift-monitoring",
+      "name": "Drift và giám sát",
+      "lesson": "c4-mlops-product",
+      "anchor": "drift",
+      "requires": [
+        "safe-deploy",
+        "weighted-avg"
+      ],
+      "summary": "Data drift, concept drift, label shift, lỗi pipeline; PSI = Σ(a−e)ln(a/e); chia chỉ số theo phân khúc."
+    },
+    {
+      "id": "eval-gate",
+      "name": "Cổng đánh giá và LLM làm giám khảo",
+      "lesson": "c4-mlops-product",
+      "anchor": "eval-gate",
+      "requires": [
+        "drift-monitoring"
+      ],
+      "summary": "Golden set, hồi quy theo phân khúc; thiên lệch vị trí, độ dài, tự ưu ái; kappa = (po − pe)/(1 − pe)."
+    },
+    {
+      "id": "ops-capacity",
+      "name": "Vận hành định lượng",
+      "lesson": "c4-mlops-product",
+      "anchor": "van-hanh",
+      "requires": [
+        "latency"
+      ],
+      "summary": "Little: L = λW; số GPU, chi phí, batching, autoscaling, định tuyến mô hình."
+    },
+    {
+      "id": "ai-product",
+      "name": "Sản phẩm AI: offline và online",
+      "lesson": "c4-mlops-product",
+      "anchor": "san-pham",
+      "requires": [
+        "ab-testing"
+      ],
+      "summary": "Chỉ số offline lệch mục tiêu, vòng phản hồi; A/B với chỉ số chính và guardrail; novelty; cold start, thiên lệch phổ biến."
+    },
+    {
+      "id": "explainability",
+      "name": "Giải thích mô hình",
+      "lesson": "c4-mlops-product",
+      "anchor": "giai-thich",
+      "requires": [
+        "ai-product"
+      ],
+      "summary": "Feature importance, SHAP, counterfactual; giải thích theo người nhận; không phải nhân quả."
+    },
+    {
+      "id": "prod-incident",
+      "name": "Xử lý accuracy giảm trong production",
+      "lesson": "c4-mlops-product",
+      "anchor": "tinh-huong",
+      "requires": [
+        "drift-monitoring",
+        "eval-gate"
+      ],
+      "summary": "Xác minh và chia phân khúc, loại lỗi kỹ thuật, tìm drift, giảm thiểu, gán nhãn và huấn luyện lại qua eval gate."
+    },
+    {
+      "id": "mock-strategy",
+      "name": "Chiến lược làm bài 90 phút",
+      "lesson": "t1-mock",
+      "anchor": "cau-truc",
+      "requires": [],
+      "summary": "Chia thời gian theo phần, làm câu dễ trước, đánh dấu câu khó, chừa thời gian kiểm tra."
+    },
+    {
+      "id": "mock-a",
+      "name": "Đề thi thử: Toán & định lượng",
+      "lesson": "t1-mock",
+      "anchor": "phan-trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "bayes",
+        "token-cost"
+      ],
+      "summary": "Phần trăm, chi phí token, cosine, gradient descent, softmax, Bayes, sai số chuẩn."
+    },
+    {
+      "id": "mock-b",
+      "name": "Đề thi thử: Lập trình & dữ liệu",
+      "lesson": "t1-mock",
+      "anchor": "phan-trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "sql-join",
+        "py-references"
+      ],
+      "summary": "Tham chiếu Python, sắp xếp, pandas, NaN, SQL NULL/JOIN/RANK, broadcasting."
+    },
+    {
+      "id": "mock-c",
+      "name": "Đề thi thử: Kiến thức AI",
+      "lesson": "t1-mock",
+      "anchor": "phan-trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "precision-recall",
+        "rag-eval",
+        "safe-deploy"
+      ],
+      "summary": "F1, rò rỉ dữ liệu, overfitting, RAG, agent, Little, canary."
+    },
+    {
+      "id": "mock-d",
+      "name": "Đề thi thử: Logic & đạo đức",
+      "lesson": "t1-mock",
+      "anchor": "phan-trac-nghiem",
+      "requires": [
+        "mock-strategy",
+        "implication",
+        "consent",
+        "fairness"
+      ],
+      "summary": "Kéo theo, phủ định, 4 thẻ, lời khai, luật dữ liệu cá nhân và luật AI, công bằng."
+    },
+    {
+      "id": "mock-essay",
+      "name": "Tự luận tình huống",
+      "lesson": "t1-mock",
+      "anchor": "tu-luan",
+      "requires": [
+        "mock-c",
+        "mock-d",
+        "prod-incident"
+      ],
+      "summary": "Trả lời có cấu trúc: làm rõ, phương án, đánh đổi, đo lường, rủi ro."
     }
   ]
 }

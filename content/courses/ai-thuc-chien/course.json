@@ -156,6 +156,18 @@
             "module": "retrieval",
             "snippet": "r = load_student()   # file retrieval.py của bạn\n\nprint(r.rrf([[\"D3\", \"D1\", \"D7\", \"D2\"], [\"D1\", \"D9\", \"D3\", \"D4\"]])[:2])   # D1 rồi D3\nprint(r.recall_at_k([\"D4\", \"D2\", \"D9\", \"D1\", \"D5\"], {\"D1\", \"D2\", \"D8\"}, 5))  # mong đợi: 0.666...\n"
           }
+        },
+        {
+          "id": "c4-mlops-product",
+          "code": "C4",
+          "title": "MLOps & sản phẩm AI",
+          "subtitle": "Tái lập, triển khai an toàn, drift và PSI, eval gate, định luật Little, A/B và giải thích mô hình",
+          "path": "lessons/c4-mlops-product",
+          "sources": [
+            "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
         }
       ]
     },
@@ -185,6 +197,24 @@
             "Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 (hiệu lực 01/01/2026), tóm tắt theo tài liệu quán triệt nội dung cơ bản của Luật.",
             "Luật Trí tuệ nhân tạo số 134/2025/QH15 (hiệu lực 01/03/2026), văn bản luật.",
             "Tổng hợp từ tài liệu ôn tập riêng và các sổ tay ôn thi do cộng đồng chia sẻ (không chính thức). Câu hỏi và ví dụ được soạn mới, mọi con số đã tính lại."
+          ],
+          "status": "ready",
+          "resources": []
+        }
+      ]
+    },
+    {
+      "id": "T",
+      "title": "Luyện đề",
+      "lessons": [
+        {
+          "id": "t1-mock",
+          "code": "T1",
+          "title": "Đề thi thử 01 (90 phút)",
+          "subtitle": "40 câu trắc nghiệm A–D có điểm, 3 tình huống và 1 bài viết code có đáp án mẫu và rubric",
+          "path": "lessons/t1-mock",
+          "sources": [
+            "Đề thi thử do khoá học tự soạn, cấu trúc không phải của kỳ thi chính thức. Mọi con số đã tính lại bằng code."
           ],
           "status": "ready",
           "resources": []

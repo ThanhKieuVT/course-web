@@ -11,7 +11,7 @@ const ROOT = path.resolve(HERE, "../..");
 const PORT = 8767;
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const SOLUTION = readFileSync(path.join(ROOT, "content/courses/ai/lessons/m06w02-optimizers/project/solution/optimizers.py"), "utf8");
-const SOLUTION_C1 = readFileSync(path.join(ROOT, "content/courses/ai-thuc-chien/lessons/c1-ml-metrics/project/solution/metrics.py"), "utf8");
+const ATC = (lesson, file) => readFileSync(path.join(ROOT, `content/courses/ai-thuc-chien/lessons/${lesson}/project/solution/${file}`), "utf8");
 let failed = 0;
 const ok = (c, n) => { console.log(`${c ? "  ok" : "  FAIL"}: ${n}`); if (!c) failed++; };
 
@@ -75,18 +75,26 @@ try {
   await waitDone();
   ok((await text("pre.cl-out")).trim() === "False", "code Python không chạm được localStorage (nơi giữ phiên đăng nhập)");
 
-  // Khoá AI Thực Chiến — bài C1: code lab không cần gói ngoài (packages rỗng)
-  await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=ai-thuc-chien&id=c1-ml-metrics&tab=project`, { waitUntil: "networkidle0" });
-  await page.waitForSelector("[data-act=open]");
-  await page.$eval("[data-act=open]", (b) => b.click());
-  await page.waitForFunction(() => document.querySelector(".cl-editor")?.value.includes("def confusion_counts"));
-  await page.$eval("[data-act=test]", (b) => b.click());
-  await waitDone();
-  ok((await text(".cl-status")).includes("Chưa đạt hết"), `C1: code khung chưa đạt: ${(await text(".cl-status")).trim()}`);
-  await setEditor(".cl-editor", SOLUTION_C1);
-  await page.$eval("[data-act=test]", (b) => b.click());
-  await waitDone();
-  ok((await text(".cl-status")).includes("Đạt hết: 26/26"), `C1: lời giải mẫu đạt 26/26 test: ${(await text(".cl-status")).trim()}`);
+  // Khoá AI Thực Chiến: mỗi project chạy code khung (chưa đạt) rồi lời giải mẫu (đạt hết)
+  const ATC_LABS = [
+    ["C1", "c1-ml-metrics", "metrics.py", "def confusion_counts", 26],
+    ["B1", "b1-python", "handcode.py", "def top_k_words", 23],
+    ["B2", "b2-data", "data.py", "def clean_orders", 14], // cần pandas + sqlite3 trong Pyodide
+    ["C3", "c3-rag-agent", "retrieval.py", "def chunk_words", 17],
+  ];
+  for (const [code, lesson, file, marker, n] of ATC_LABS) {
+    await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=ai-thuc-chien&id=${lesson}&tab=project`, { waitUntil: "networkidle0" });
+    await page.waitForSelector("[data-act=open]");
+    await page.$eval("[data-act=open]", (b) => b.click());
+    await page.waitForFunction((m) => document.querySelector(".cl-editor")?.value.includes(m), {}, marker);
+    await page.$eval("[data-act=test]", (b) => b.click());
+    await waitDone();
+    ok((await text(".cl-status")).includes("Chưa đạt hết"), `${code}: code khung chưa đạt: ${(await text(".cl-status")).trim()}`);
+    await setEditor(".cl-editor", ATC(lesson, file));
+    await page.$eval("[data-act=test]", (b) => b.click());
+    await waitDone();
+    ok((await text(".cl-status")).includes(`Đạt hết: ${n}/${n}`), `${code}: lời giải mẫu đạt ${n}/${n} test: ${(await text(".cl-status")).trim()}`);
+  }
 
   ok(errors.length === 0, `không có lỗi JavaScript${errors.length ? ": " + errors.join(" | ") : ""}`);
 } catch (e) {

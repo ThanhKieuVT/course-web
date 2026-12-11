@@ -142,7 +142,16 @@ Bài có mục `codelab` trong `course.json` sẽ có trình chạy Python ở t
 
 Code của học viên chỉ lưu trong localStorage của trình duyệt. Kết quả test không được ghi điểm.
 
-## Project của bài C1 (Khoá AI Thực Chiến)
+## Project của khoá AI Thực Chiến
+
+Mỗi project có `starter/` (code khung có TODO), `solution/` (lời giải mẫu) và `tests/`. Mặc định test chấm `starter/`; đặt biến môi trường để chấm lời giải mẫu.
+
+| Bài | Thư mục `project/` | Biến môi trường | Số test | Cần gói |
+|---|---|---|---|---|
+| B1 | `lessons/b1-python/project` | `HANDCODE_IMPL=solution` | 23 | không |
+| B2 | `lessons/b2-data/project` | `DATA_IMPL=solution` | 14 | pandas (đã thử 2.2 và 3.0) |
+| C1 | `lessons/c1-ml-metrics/project` | `METRICS_IMPL=solution` | 26 | không |
+| C3 | `lessons/c3-rag-agent/project` | `RETRIEVAL_IMPL=solution` | 17 | không |
 
 ```bash
 cd content/courses/ai-thuc-chien/lessons/c1-ml-metrics/project
@@ -150,9 +159,17 @@ python3 -m unittest discover -s tests -v                          # chấm start
 METRICS_IMPL=solution python3 -m unittest discover -s tests -v    # lời giải mẫu: 26/26
 ```
 
+`node tests/e2e/codelab.mjs` chạy cả 4 project này trong trình duyệt (Pyodide; B2 dùng pandas và sqlite3).
+
+## Đề thi thử cho chế độ kiểm tra
+
+`content/courses/ai-thuc-chien/exams/de-thi-thu-01.json`: 40 câu trắc nghiệm (69 điểm) của bài T1, đúng định dạng nhập của trang `exam-admin.html` (`{title, questions}`, mỗi câu có `points`, loại `single` / `multi` / `numeric`). Giáo viên bấm **📂 Chọn file đề (.json)** khi tạo bài kiểm tra. File được sinh cùng `quiz.json` của bài T1 nên hai bản luôn khớp nhau.
+
 ## Nguồn nội dung
 
 Khoá **AI Thực Chiến** là tài liệu ôn tập tự soạn, tổng hợp từ tài liệu ôn riêng và các sổ tay ôn thi do cộng đồng chia sẻ. Đây **không phải** tài liệu chính thức của kỳ thi. Câu hỏi được viết mới, không chép từ ngân hàng đề; mọi con số trong bài và quiz đã được tính lại bằng code.
+
+Phần pháp luật (bài D2) theo **Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15** (hiệu lực 01/01/2026, thay cho Nghị định 13/2023) và **Luật Trí tuệ nhân tạo số 134/2025/QH15** (hiệu lực 01/03/2026). Khi có văn bản hướng dẫn mới cần rà lại bài D2 và các câu liên quan trong T1.
 
 Bài M06W02 được biên soạn lại từ tài liệu AIO2026:
 

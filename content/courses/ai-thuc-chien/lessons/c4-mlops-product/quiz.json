@@ -1,0 +1,569 @@
+{
+  "schema_version": 1,
+  "lesson": "c4-mlops-product",
+  "title": "MLOps & sản phẩm AI",
+  "questions": [
+    {
+      "id": "q01",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "reproducibility",
+      "prompt": "Mô hình đạt AUC 0,90 lúc huấn luyện nhưng chỉ 0,70 ngay ngày đầu chạy thật. Kiểm tra cho thấy đặc trưng \"số đơn 30 ngày\" lúc huấn luyện tính cả đơn huỷ, còn dịch vụ chạy thật thì bỏ đơn huỷ. Đây là gì?",
+      "options": [
+        {
+          "text": "Training-serving skew",
+          "correct": true,
+          "why": "Cùng đặc trưng nhưng tính hai cách khác nhau."
+        },
+        {
+          "text": "Concept drift",
+          "correct": false,
+          "why": "Quan hệ X → Y ngoài đời không đổi trong một ngày; lỗi nằm ở code."
+        },
+        {
+          "text": "Overfitting",
+          "correct": false,
+          "why": "Overfitting không giải thích việc đặc trưng bị tính khác."
+        },
+        {
+          "text": "Label shift",
+          "correct": false,
+          "why": "Tỉ lệ nhãn không phải vấn đề ở đây."
+        }
+      ],
+      "explanation": "Phòng bằng cách dùng chung code (hoặc feature store) cho cả huấn luyện và chạy thật."
+    },
+    {
+      "id": "q02",
+      "type": "multi",
+      "level": "dễ",
+      "concept": "reproducibility",
+      "prompt": "Để chạy lại ra đúng mô hình đã triển khai 6 tháng trước, cần lưu những gì? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Commit của code huấn luyện",
+          "correct": true,
+          "why": "Code."
+        },
+        {
+          "text": "Phiên bản hoặc mã băm của dữ liệu huấn luyện",
+          "correct": true,
+          "why": "Dữ liệu thay đổi theo thời gian."
+        },
+        {
+          "text": "Siêu tham số và seed",
+          "correct": true,
+          "why": "Cấu hình."
+        },
+        {
+          "text": "Phiên bản thư viện / Docker image",
+          "correct": true,
+          "why": "Môi trường."
+        },
+        {
+          "text": "Ảnh chụp màn hình slide báo cáo kết quả",
+          "correct": false,
+          "why": "Không đủ để chạy lại."
+        }
+      ],
+      "explanation": "Code + dữ liệu + cấu hình + môi trường, liên kết trong model registry."
+    },
+    {
+      "id": "q03",
+      "type": "single",
+      "level": "dễ",
+      "concept": "safe-deploy",
+      "prompt": "Đội muốn kiểm tra độ trễ và lỗi của mô hình mới trên lưu lượng thật mà **không** ảnh hưởng tới người dùng nào. Nên dùng cách nào?",
+      "options": [
+        {
+          "text": "Shadow: mô hình mới nhận bản sao request, kết quả chỉ ghi log",
+          "correct": true,
+          "why": "Người dùng vẫn nhận kết quả từ mô hình cũ."
+        },
+        {
+          "text": "Canary 5%",
+          "correct": false,
+          "why": "5% người dùng nhận kết quả từ mô hình mới."
+        },
+        {
+          "text": "Blue-green",
+          "correct": false,
+          "why": "Chuyển toàn bộ lưu lượng."
+        },
+        {
+          "text": "A/B test 50/50",
+          "correct": false,
+          "why": "Một nửa người dùng bị ảnh hưởng."
+        }
+      ],
+      "explanation": "Shadow trước, canary sau."
+    },
+    {
+      "id": "q04",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "safe-deploy",
+      "prompt": "Canary chạy 600 request, không có lỗi nào. Theo quy tắc số 3, cận trên 95% của tỉ lệ lỗi là bao nhiêu? Trả lời dạng số thập phân (ví dụ 0,01 cho 1%).",
+      "answer": 0.005,
+      "tolerance": 0.0002,
+      "explanation": "$3/600 = 0{,}005$, tức 0,5%. Không lỗi trong 600 request không có nghĩa tỉ lệ lỗi bằng 0.",
+      "hint": "Cận trên ≈ 3/n."
+    },
+    {
+      "id": "q05",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "safe-deploy",
+      "prompt": "Muốn khẳng định (độ tin cậy 95%) tỉ lệ lỗi dưới 0,1%, canary cần ít nhất khoảng bao nhiêu request liên tiếp không lỗi?",
+      "answer": 3000,
+      "tolerance": 50,
+      "explanation": "$3/n = 0{,}001 \\Rightarrow n = 3000$. Kiểm tra: $0{,}999^{3000} \\approx 0{,}05$."
+    },
+    {
+      "id": "q06",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "drift-monitoring",
+      "prompt": "Mô hình phát hiện gian lận vẫn nhận đầu vào có phân phối như cũ, nhưng kẻ gian đổi chiêu nên các giao dịch \"trông bình thường\" giờ lại là gian lận. Đây là loại thay đổi nào?",
+      "options": [
+        {
+          "text": "Concept drift: quan hệ P(Y | X) thay đổi",
+          "correct": true,
+          "why": "Cùng đầu vào nhưng nhãn đúng đã khác."
+        },
+        {
+          "text": "Data drift: P(X) thay đổi",
+          "correct": false,
+          "why": "Đề bài nói phân phối đầu vào như cũ."
+        },
+        {
+          "text": "Training-serving skew",
+          "correct": false,
+          "why": "Không có dấu hiệu tính đặc trưng khác nhau."
+        },
+        {
+          "text": "Lỗi pipeline",
+          "correct": false,
+          "why": "Không có dấu hiệu."
+        }
+      ],
+      "explanation": "PSI trên đầu vào sẽ **không** bắt được loại này; cần nhãn mới."
+    },
+    {
+      "id": "q07",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "drift-monitoring",
+      "prompt": "Một đặc trưng chia 2 nhóm. Lúc huấn luyện: 50% và 50%. Hiện tại: 60% và 40%. Tính PSI. Làm tròn 3 chữ số.",
+      "answer": 0.041,
+      "tolerance": 0.002,
+      "explanation": "$0{,}1 \\ln(0{,}6/0{,}5) + (-0{,}1)\\ln(0{,}4/0{,}5) = 0{,}1 \\times (0{,}182 + 0{,}223) \\approx 0{,}041$, dưới 0,1: ổn định."
+    },
+    {
+      "id": "q08",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "drift-monitoring",
+      "prompt": "PSI của đặc trưng \"thu nhập\" nhảy từ 0,02 lên 3,5 chỉ sau một đêm, ngay sau khi đội dữ liệu cập nhật API nguồn. Giả thuyết nên kiểm tra **đầu tiên**?",
+      "options": [
+        {
+          "text": "Lỗi pipeline, ví dụ đổi đơn vị (nghìn đồng sang đồng) hoặc cột bị null",
+          "correct": true,
+          "why": "Thay đổi đột ngột, đúng lúc đổi hệ thống: thường là lỗi kỹ thuật, không phải hành vi khách hàng."
+        },
+        {
+          "text": "Thu nhập người dân tăng mạnh qua đêm",
+          "correct": false,
+          "why": "Không thực tế."
+        },
+        {
+          "text": "Mô hình bị overfitting",
+          "correct": false,
+          "why": "PSI đo đầu vào, không liên quan mô hình."
+        },
+        {
+          "text": "Cần huấn luyện lại ngay",
+          "correct": false,
+          "why": "Huấn luyện trên dữ liệu lỗi chỉ làm tệ thêm."
+        }
+      ],
+      "explanation": "Loại trừ lỗi dữ liệu trước khi kết luận drift thật."
+    },
+    {
+      "id": "q09",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "drift-monitoring",
+      "prompt": "Mô hình có accuracy 95% với khách cũ và 80% với khách mới, không đổi theo thời gian. Tháng trước khách cũ chiếm 80%; tháng này chỉ còn 50%. Accuracy tổng tháng này là bao nhiêu? Trả lời dạng số thập phân.",
+      "answer": 0.875,
+      "tolerance": 0.001,
+      "explanation": "Tháng này: $0{,}5 \\times 0{,}95 + 0{,}5 \\times 0{,}80 = 0{,}875$ (tháng trước $0{,}92$). Giảm 4,5 điểm chỉ vì tỉ lệ phân khúc đổi."
+    },
+    {
+      "id": "q10",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "eval-gate",
+      "prompt": "LLM giám khảo được hỏi \"câu trả lời A hay B tốt hơn?\". Đổi chỗ A và B thì nó đổi ý trong 30% trường hợp. Đây là thiên lệch gì và cách giảm?",
+      "options": [
+        {
+          "text": "Thiên lệch vị trí; chấm cả hai thứ tự, chỉ tính khi kết quả nhất quán",
+          "correct": true,
+          "why": "Kết quả phụ thuộc thứ tự trình bày."
+        },
+        {
+          "text": "Thiên lệch độ dài; cắt ngắn câu trả lời",
+          "correct": false,
+          "why": "Đổi chỗ không làm đổi độ dài."
+        },
+        {
+          "text": "Tự ưu ái; đổi giám khảo",
+          "correct": false,
+          "why": "Không phải dấu hiệu của tự ưu ái."
+        },
+        {
+          "text": "Không có vấn đề gì",
+          "correct": false,
+          "why": "30% đổi ý là rất không ổn định."
+        }
+      ],
+      "explanation": "Hoán vị thứ tự là cách kiểm tra chuẩn."
+    },
+    {
+      "id": "q11",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "eval-gate",
+      "prompt": "Điều nào **đúng** về golden set dùng làm cổng đánh giá? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Gồm cả ca khó, ca hiếm và ca từng gây sự cố",
+          "correct": true,
+          "why": "Không chỉ ca dễ."
+        },
+        {
+          "text": "Không dùng để tinh chỉnh prompt hay mô hình",
+          "correct": true,
+          "why": "Nếu tối ưu trên nó thì nó không còn khách quan."
+        },
+        {
+          "text": "So sánh bản mới với bản cũ theo từng phân khúc",
+          "correct": true,
+          "why": "Chỉ số tổng có thể che sự sụt giảm ở nhóm nhỏ."
+        },
+        {
+          "text": "Chỉ cần 5 ví dụ là đủ",
+          "correct": false,
+          "why": "Quá ít để kết luận."
+        }
+      ],
+      "explanation": "Golden set đại diện, có đáp án do người kiểm, giữ riêng."
+    },
+    {
+      "id": "q12",
+      "type": "numeric",
+      "level": "khó",
+      "concept": "eval-gate",
+      "prompt": "Người và LLM chấm 100 câu \"đạt / không đạt\". Cả hai cùng \"đạt\" 45 câu, cùng \"không đạt\" 45 câu, mỗi bên có 5 câu bất đồng theo mỗi chiều (mỗi bên đều chấm \"đạt\" đúng 50 câu). Tính kappa của Cohen.",
+      "answer": 0.8,
+      "tolerance": 0.005,
+      "explanation": "$p_o = 0{,}9$; $p_e = 0{,}5 \\times 0{,}5 + 0{,}5 \\times 0{,}5 = 0{,}5$; $\\kappa = 0{,}4/0{,}5 = 0{,}8$.",
+      "hint": "κ = (po − pe)/(1 − pe)."
+    },
+    {
+      "id": "q13",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "eval-gate",
+      "prompt": "LLM giám khảo đồng ý với người chấm 80%, nhưng kappa chỉ khoảng 0,53. Diễn giải đúng?",
+      "options": [
+        {
+          "text": "Một phần đáng kể của 80% có thể do ngẫu nhiên (khi hai bên đều hay chấm \"đạt\"); mức đồng thuận thật chỉ vừa phải",
+          "correct": true,
+          "why": "Kappa trừ phần đồng ý do may mắn."
+        },
+        {
+          "text": "Kappa tính sai, vì 80% thì kappa phải 0,8",
+          "correct": false,
+          "why": "Kappa khác tỉ lệ đồng ý thô."
+        },
+        {
+          "text": "LLM tốt hơn người",
+          "correct": false,
+          "why": "Kappa không cho biết ai đúng."
+        },
+        {
+          "text": "Kappa thấp nghĩa là LLM luôn chấm ngược",
+          "correct": false,
+          "why": "Ngược hoàn toàn cho kappa âm."
+        }
+      ],
+      "explanation": "Luôn báo kappa (hoặc chỉ số tương tự) cùng tỉ lệ đồng ý thô."
+    },
+    {
+      "id": "q14",
+      "type": "numeric",
+      "level": "dễ",
+      "concept": "ops-capacity",
+      "prompt": "Dịch vụ nhận 200 request/giây, mỗi request xử lý trung bình 0,5 giây. Theo định luật Little, trung bình có bao nhiêu request đang được xử lý cùng lúc?",
+      "answer": 100,
+      "tolerance": 0.5,
+      "explanation": "$L = \\lambda W = 200 \\times 0{,}5 = 100$."
+    },
+    {
+      "id": "q15",
+      "type": "numeric",
+      "level": "trung bình",
+      "concept": "ops-capacity",
+      "prompt": "Lưu lượng 30 request/giây, mỗi request mất trung bình 4 giây trên GPU, mỗi GPU phục vụ tối đa 16 request đồng thời. Tối thiểu cần bao nhiêu GPU cho tải trung bình?",
+      "answer": 8,
+      "tolerance": 0.1,
+      "explanation": "$L = 30 \\times 4 = 120$ request đồng thời; $120/16 = 7{,}5$, làm tròn lên **8**. Thực tế cần thêm dư cho cao điểm."
+    },
+    {
+      "id": "q16",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ops-capacity",
+      "prompt": "Bật batching (gộp request) trên máy chủ LLM. Điều gì thường xảy ra?",
+      "options": [
+        {
+          "text": "Thông lượng mỗi GPU tăng, nhưng độ trễ của từng request có thể tăng vì phải chờ gom batch",
+          "correct": true,
+          "why": "Đánh đổi thông lượng và độ trễ."
+        },
+        {
+          "text": "Cả thông lượng và độ trễ đều tốt hơn, không có đánh đổi",
+          "correct": false,
+          "why": "Luôn có chi phí chờ."
+        },
+        {
+          "text": "Độ chính xác của mô hình giảm",
+          "correct": false,
+          "why": "Batching không đổi mô hình."
+        },
+        {
+          "text": "Không cần GPU nữa",
+          "correct": false,
+          "why": "Không."
+        }
+      ],
+      "explanation": "Chọn kích thước batch và thời gian chờ tối đa theo SLO độ trễ."
+    },
+    {
+      "id": "q17",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "ai-product",
+      "prompt": "Mô hình gợi ý mới tăng AUC offline từ 0,78 lên 0,81 nhưng A/B test cho thấy tỉ lệ đặt hàng không đổi. Giải thích hợp lý nhất?",
+      "options": [
+        {
+          "text": "Chỉ số offline không khớp mục tiêu thật (thứ hạng top hiển thị không đổi) hoặc dữ liệu offline bị thiên lệch bởi mô hình cũ",
+          "correct": true,
+          "why": "Offline tốt hơn không đảm bảo sản phẩm tốt hơn."
+        },
+        {
+          "text": "A/B test luôn sai",
+          "correct": false,
+          "why": "A/B test là cách đo tác động đáng tin nhất nếu làm đúng."
+        },
+        {
+          "text": "Cần tăng AUC lên 0,99",
+          "correct": false,
+          "why": "Không giải quyết lệch mục tiêu."
+        },
+        {
+          "text": "Người dùng không thích gợi ý",
+          "correct": false,
+          "why": "Suy đoán không có căn cứ."
+        }
+      ],
+      "explanation": "Quyết định dựa trên A/B, dùng offline để lọc ứng viên."
+    },
+    {
+      "id": "q18",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "ai-product",
+      "prompt": "A/B test mô hình gợi ý mới: tỉ lệ click tăng 12% trong tuần đầu. Trước khi triển khai toàn bộ, nên kiểm tra gì? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Hiệu ứng mới lạ: xem chỉ số theo thời gian, chạy đủ lâu",
+          "correct": true,
+          "why": "Click có thể giảm khi hết lạ."
+        },
+        {
+          "text": "Chỉ số bảo vệ: độ trễ, tỉ lệ trả hàng, khiếu nại, doanh thu",
+          "correct": true,
+          "why": "Click tăng nhưng doanh thu giảm thì không đáng."
+        },
+        {
+          "text": "Chỉ số chính đã chọn trước có phải là click không",
+          "correct": true,
+          "why": "Tránh chọn chỉ số sau khi thấy kết quả."
+        },
+        {
+          "text": "Không cần kiểm tra gì vì 12% là lớn",
+          "correct": false,
+          "why": "Mức tăng lớn chưa đủ để kết luận."
+        }
+      ],
+      "explanation": "Một chỉ số chính chọn trước + guardrail + đủ thời gian."
+    },
+    {
+      "id": "q19",
+      "type": "single",
+      "level": "dễ",
+      "concept": "ai-product",
+      "prompt": "Ứng dụng thương mại điện tử có một người dùng vừa đăng ký, chưa có lịch sử mua hay click. Cách gợi ý hợp lý?",
+      "options": [
+        {
+          "text": "Gợi ý sản phẩm phổ biến theo phân khúc, dùng thông tin hồ sơ hoặc hỏi sở thích khi đăng ký",
+          "correct": true,
+          "why": "Xử lý khởi động lạnh."
+        },
+        {
+          "text": "Không hiển thị gì cho đến khi có 100 lượt click",
+          "correct": false,
+          "why": "Trải nghiệm tệ."
+        },
+        {
+          "text": "Dùng collaborative filtering như người dùng cũ",
+          "correct": false,
+          "why": "Không có lịch sử để dùng."
+        },
+        {
+          "text": "Gợi ý ngẫu nhiên hoàn toàn mãi mãi",
+          "correct": false,
+          "why": "Bỏ phí thông tin sẵn có."
+        }
+      ],
+      "explanation": "Cold start: dùng nội dung, độ phổ biến, hỏi sở thích."
+    },
+    {
+      "id": "q20",
+      "type": "single",
+      "level": "trung bình",
+      "concept": "explainability",
+      "prompt": "Ngân hàng từ chối khoản vay do mô hình chấm điểm. Cách giải thích phù hợp nhất cho **khách hàng**?",
+      "options": [
+        {
+          "text": "Nêu các lý do chính bằng ngôn ngữ thường và điều họ có thể làm để được duyệt (counterfactual)",
+          "correct": true,
+          "why": "Hợp với người nhận, có thể hành động."
+        },
+        {
+          "text": "Gửi biểu đồ SHAP đầy đủ 120 đặc trưng",
+          "correct": false,
+          "why": "Quá kỹ thuật với khách hàng."
+        },
+        {
+          "text": "Nói \"do thuật toán quyết định\"",
+          "correct": false,
+          "why": "Không minh bạch."
+        },
+        {
+          "text": "Gửi mã nguồn mô hình",
+          "correct": false,
+          "why": "Không phù hợp và có thể lộ bí mật kinh doanh."
+        }
+      ],
+      "explanation": "Giải thích theo người nhận."
+    },
+    {
+      "id": "q21",
+      "type": "single",
+      "level": "khó",
+      "concept": "explainability",
+      "prompt": "SHAP cho thấy đặc trưng \"số lần mở app\" đóng góp mạnh nhất vào dự đoán \"khách sẽ mua\". Kết luận nào **đúng**?",
+      "options": [
+        {
+          "text": "Mô hình dựa nhiều vào đặc trưng này; chưa thể kết luận khuyến khích mở app sẽ làm khách mua nhiều hơn",
+          "correct": true,
+          "why": "Giải thích mô hình, không phải nhân quả."
+        },
+        {
+          "text": "Gửi nhiều thông báo để khách mở app sẽ tăng doanh số",
+          "correct": false,
+          "why": "Suy diễn nhân quả từ tương quan."
+        },
+        {
+          "text": "Nên xoá các đặc trưng khác",
+          "correct": false,
+          "why": "Không có căn cứ."
+        },
+        {
+          "text": "SHAP chứng minh quan hệ nhân quả",
+          "correct": false,
+          "why": "SHAP không chứng minh nhân quả."
+        }
+      ],
+      "explanation": "Muốn biết nhân quả cần thí nghiệm (A/B)."
+    },
+    {
+      "id": "q22",
+      "type": "single",
+      "level": "khó",
+      "concept": "prod-incident",
+      "prompt": "Bộ phận vận hành báo \"mô hình phân loại khiếu nại sai nhiều hơn hẳn\". Bước **đầu tiên** hợp lý nhất?",
+      "options": [
+        {
+          "text": "Lấy mẫu gần đây, gán nhãn, đo chỉ số theo từng phân khúc và kiểm tra cách đo có giống lúc kiểm thử",
+          "correct": true,
+          "why": "Xác minh và định lượng trước khi sửa."
+        },
+        {
+          "text": "Huấn luyện lại ngay bằng mô hình lớn hơn",
+          "correct": false,
+          "why": "Chưa biết nguyên nhân; có thể là lỗi pipeline."
+        },
+        {
+          "text": "Tắt mô hình vĩnh viễn",
+          "correct": false,
+          "why": "Phản ứng quá mức khi chưa có số liệu."
+        },
+        {
+          "text": "Tăng ngưỡng tự tin lên 0,99",
+          "correct": false,
+          "why": "Thay đổi mù quáng."
+        }
+      ],
+      "explanation": "Xác minh → loại lỗi kỹ thuật → tìm drift → giảm thiểu → sửa gốc → phòng về sau."
+    },
+    {
+      "id": "q23",
+      "type": "multi",
+      "level": "trung bình",
+      "concept": "prod-incident",
+      "prompt": "Sau khi xác định có loại khiếu nại mới mà mô hình chưa từng thấy, những việc nào **hợp lý**? (chọn tất cả)",
+      "options": [
+        {
+          "text": "Tạm chuyển các ca độ tin cậy thấp cho người xử lý",
+          "correct": true,
+          "why": "Giảm thiểu ngắn hạn."
+        },
+        {
+          "text": "Gán nhãn dữ liệu mới, ưu tiên ca mô hình không chắc chắn (active learning)",
+          "correct": true,
+          "why": "Tiết kiệm công gán nhãn."
+        },
+        {
+          "text": "Huấn luyện lại và cho bản mới qua eval gate (golden set cũ + ca mới), rồi canary",
+          "correct": true,
+          "why": "Không làm hỏng ca cũ."
+        },
+        {
+          "text": "Thêm loại khiếu nại mới vào golden set để giám sát sau này",
+          "correct": true,
+          "why": "Phòng tái diễn."
+        },
+        {
+          "text": "Sửa golden set cũ cho khớp kết quả mô hình mới",
+          "correct": false,
+          "why": "Làm mất giá trị của cổng đánh giá."
+        }
+      ],
+      "explanation": "Đo bằng cả chỉ số mô hình và chỉ số kinh doanh."
+    }
+  ]
+}
