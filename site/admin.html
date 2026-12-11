@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phân quyền</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › Phân quyền</nav>
+    <h1>🛡️ Phân quyền người dùng</h1>
+    <p class="subtitle">Tích hoặc bỏ tích để gán / thu hồi vai trò. Mọi thay đổi được ghi vào nhật ký. Người mới đăng ký tự có vai trò Học viên.</p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, activeRole, hasRole, ROLE_LABEL, listProfiles, listRoles, setUserRole, roleAudit, displayName } from "./js/auth.js";
+    import { escapeHtml } from "./js/common.js";
+    const page = document.getElementById("page");
+    const ROLES = ["student", "teacher", "admin"];
+    const fmt = (t) => (t ? new Date(t).toLocaleString("vi-VN") : "—");
+    async function render() {
+      const [profiles, roles, audit] = await Promise.all([listProfiles(), listRoles(), roleAudit(30)]);
+      const has = new Set(roles.map((r) => `${r.user_id}|${r.role}`));
+      const nameOf = Object.fromEntries(profiles.map((p) => [p.id, displayName(p)]));
+      const count = (r) => roles.filter((x) => x.role === r).length;
+      page.innerHTML = `
+        <div class="toolbar"><input id="search" type="search" placeholder="Tìm theo tên hoặc email…" aria-label="Tìm người dùng">
+          <span class="muted small">${profiles.length} người · ${ROLES.map((r) => `${count(r)} ${ROLE_LABEL[r].toLowerCase()}`).join(" · ")}</span></div>
+        <div class="table-scroll"><table class="ctable"><thead><tr><th>Người dùng</th>${ROLES.map((r) => `<th>${ROLE_LABEL[r]}</th>`).join("")}<th>Đang dùng</th><th>Tham gia</th></tr></thead><tbody>
+        ${profiles.map((p) => `<tr data-name="${escapeHtml((displayName(p) + " " + p.email).toLowerCase())}">
+            <td><b>${escapeHtml(displayName(p))}</b>${p.id === state.user.id ? " <small class='role-pill'>bạn</small>" : ""}<div class="small muted">${escapeHtml(p.email)}</div></td>
+            ${ROLES.map((r) => `<td><label class="role-check"><input type="checkbox" data-user="${p.id}" data-role="${r}" ${has.has(`${p.id}|${r}`) ? "checked" : ""}><span class="sr-only">${ROLE_LABEL[r]} cho ${escapeHtml(p.email)}</span></label></td>`).join("")}
+            <td class="small">${ROLE_LABEL[p.active_role] || p.active_role}</td><td class="small">${fmt(p.created_at)}</td></tr>`).join("")}
+        </tbody></table></div>
+        <p id="msg" class="form-msg" role="status" aria-live="polite"></p>
+        <section class="panel"><h3>Nhật ký gần đây</h3>
+          ${audit.length ? `<ul class="audit">${audit.map((a) => `<li><span class="muted small">${fmt(a.at)}</span> <b>${escapeHtml(nameOf[a.actor] || "?")}</b> ${a.action === "grant" ? "gán" : "thu hồi"} <b>${ROLE_LABEL[a.role]}</b> ${a.action === "grant" ? "cho" : "của"} <b>${escapeHtml(nameOf[a.target] || "?")}</b></li>`).join("")}</ul>` : "<p class='muted'>Chưa có thay đổi nào.</p>"}
+        </section>`;
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        page.querySelectorAll("tbody tr[data-name]").forEach((tr) => (tr.hidden = q && !tr.dataset.name.includes(q)));
+      });
+      page.querySelectorAll("input[data-role]").forEach((box) => box.addEventListener("change", async () => {
+        const msg = document.getElementById("msg"), grant = box.checked;
+        const who = profiles.find((p) => p.id === box.dataset.user);
+        if (!grant && box.dataset.user === state.user.id && box.dataset.role === "admin" &&
+            !confirm("Bạn sắp tự thu hồi quyền Quản trị của chính mình. Sau đó bạn không vào được trang này nữa. Tiếp tục?")) { box.checked = true; return; }
+        box.disabled = true;
+        try {
+          await setUserRole(box.dataset.user, box.dataset.role, grant);
+          msg.textContent = `Đã ${grant ? "gán" : "thu hồi"} ${ROLE_LABEL[box.dataset.role]} ${grant ? "cho" : "của"} ${displayName(who)}.`;
+          msg.className = "form-msg ok";
+          await render();
+          document.getElementById("msg").textContent = msg.textContent;
+          document.getElementById("msg").className = "form-msg ok";
+        } catch (err) {
+          box.checked = !grant; box.disabled = false;
+          msg.textContent = err.message; msg.className = "form-msg bad";
+        }
+      }));
+    }
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = "login.html?next=admin.html"; throw new Error("Cần đăng nhập."); }
+      if (!hasRole("admin")) throw new Error("Trang này chỉ dành cho Quản trị.");
+      if (activeRole() !== "admin") throw new Error("Bạn đang dùng vai trò khác. Chuyển sang Quản trị (menu tài khoản ở góc trên) để phân quyền.");
+      await render();
+    } catch (err) {
+      page.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

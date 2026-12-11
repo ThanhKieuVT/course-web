@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="wrap auth-wrap" id="main">
+    <div class="auth-card">
+      <img class="auth-cat" src="img/cat-reading.svg" alt="" aria-hidden="true" width="150" height="112">
+      <h1 id="auth-title">Đăng nhập</h1>
+      <p class="muted" id="auth-sub">Đăng nhập để lưu quá trình học và điểm quiz vào tài khoản, học ở máy nào cũng tiếp tục được.</p>
+      <div class="tabs auth-tabs" role="tablist">
+        <button type="button" data-mode="login" class="active">Đăng nhập</button>
+        <button type="button" data-mode="signup">Đăng ký</button>
+        <button type="button" data-mode="forgot">Quên mật khẩu</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label data-for="signup">Tên hiển thị<input name="name" autocomplete="name" maxlength="60" placeholder="Ví dụ: Thanh Kiều"></label>
+        <label data-for="login signup forgot">Email<input name="email" type="email" autocomplete="email" required></label>
+        <label data-for="login signup newpw">Mật khẩu<input name="password" type="password" autocomplete="current-password" minlength="8" required></label>
+        <label data-for="signup newpw">Nhập lại mật khẩu<input name="password2" type="password" autocomplete="new-password" minlength="8"></label>
+        <button type="submit" id="submit">Đăng nhập</button>
+        <p id="msg" class="form-msg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </main>
+  <script type="module">
+    import { configured, authReady, state, signIn, signUp, sendPasswordReset, updatePassword, onPasswordRecovery } from "./js/auth.js";
+    const $ = (s) => document.querySelector(s);
+    const params = new URLSearchParams(location.search);
+    const next = (() => { const n = params.get("next") || "index.html"; return /^[\w.-]+\.html(\?[^#]*)?$/.test(n) ? n : "index.html"; })();
+    const TEXT = {
+      login: ["Đăng nhập", "Đăng nhập"], signup: ["Tạo tài khoản", "Đăng ký"],
+      forgot: ["Quên mật khẩu", "Gửi email đặt lại"], newpw: ["Đặt mật khẩu mới", "Lưu mật khẩu mới"],
+    };
+    let mode = "login";
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === m));
+      document.querySelectorAll("label[data-for]").forEach((l) => (l.hidden = !l.dataset.for.split(" ").includes(m)));
+      $("#auth-title").textContent = TEXT[m][0];
+      $("#submit").textContent = TEXT[m][1];
+      $("[name=password]").autocomplete = m === "login" ? "current-password" : "new-password";
+      say("");
+    }
+    function say(text, kind = "") { $("#msg").textContent = text; $("#msg").className = `form-msg ${kind}`; }
+
+    if (!configured) {
+      $("#auth-form").innerHTML = `<p class="error">Web chưa bật đăng nhập. Người quản trị cần làm theo <code>docs/HUONG-DAN-DANG-NHAP.md</code> rồi điền <code>site/js/config.js</code>.</p>`;
+      document.querySelector(".auth-tabs").hidden = true;
+    } else {
+      document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+      setMode(params.get("mode") === "signup" ? "signup" : "login");
+      if (params.get("confirmed")) say("Email đã được xác nhận. Mời bạn đăng nhập.", "ok");
+      onPasswordRecovery(() => { document.querySelector(".auth-tabs").hidden = true; setMode("newpw"); });
+      await authReady;
+      if (state.user && !params.get("reset")) say(`Bạn đang đăng nhập với ${state.profile.email}.`, "ok");
+
+      $("#auth-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const f = new FormData(e.target);
+        const email = String(f.get("email") || "").trim(), pw = String(f.get("password") || ""), pw2 = String(f.get("password2") || "");
+        if (mode !== "newpw" && !/^\S+@\S+\.\S+$/.test(email)) return say("Email chưa đúng định dạng.", "bad");
+        if (["signup", "newpw"].includes(mode)) {
+          if (pw.length < 8) return say("Mật khẩu cần ít nhất 8 ký tự.", "bad");
+          if (pw !== pw2) return say("Hai lần nhập mật khẩu chưa khớp.", "bad");
+        }
+        $("#submit").disabled = true;
+        try {
+          if (mode === "login") { await signIn(email, pw); location.href = next; return; }
+          if (mode === "signup") {
+            const r = await signUp(email, pw, String(f.get("name") || "").trim());
+            if (r.session) { location.href = next; return; }
+            say("Đã tạo tài khoản. Hãy mở email xác nhận (xem cả mục Spam), bấm link rồi quay lại đăng nhập.", "ok");
+          }
+          if (mode === "forgot") { await sendPasswordReset(email); say("Nếu email có tài khoản, thư đặt lại mật khẩu sẽ đến trong ít phút.", "ok"); }
+          if (mode === "newpw") { await updatePassword(pw); say("Đã đổi mật khẩu. Đang chuyển về trang chủ…", "ok"); setTimeout(() => (location.href = "index.html"), 1200); }
+        } catch (err) { say(err.message, "bad"); }
+        finally { $("#submit").disabled = false; }
+      });
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

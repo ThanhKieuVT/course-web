@@ -21,8 +21,10 @@
   <main class="wrap" id="modules"></main>
   <script type="module">
     import { loadCourse, currentCourseId, lessonUrl, loadJSON, getProgress, progressKey, escapeHtml } from "./js/common.js";
+    import { authReady } from "./js/auth.js";
     const $ = (id) => document.getElementById(id);
     try {
+      await authReady;
       const C = await loadCourse(await currentCourseId());
       const prog = getProgress();
       const counts = {};
@@ -53,6 +55,6 @@
         Nếu chưa chạy máy chủ: <code>python3 -m http.server 8000</code> (ở thư mục gốc repo) rồi vào <code>http://localhost:8000/site/</code></div>`;
     }
   </script>
-  <script src="js/decor.js"></script>
+  <script type="module" src="js/decor.js"></script>
 </body>
 </html>

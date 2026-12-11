@@ -45,18 +45,28 @@ export function escapeHtml(s) {
   return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 }
 
-// ---------- Tiến độ (localStorage, chỉ trên máy người học) ----------
-const KEY = "aio-course-progress-v1";
-// Tiến độ lưu theo khoá: "ai/m06w02-optimizers" để hai khoá có bài trùng id không đè nhau.
+// ---------- Tiến độ ----------
+// Luôn có một bản trong localStorage để giao diện đọc ngay (không chờ mạng):
+//   - chưa đăng nhập: khoá "aio-course-progress-v1" (như trước, chỉ trên máy này);
+//   - đã đăng nhập: khoá riêng theo tài khoản, được auth.js nạp từ máy chủ khi vào trang.
+// Mỗi lần trả lời / làm lại, phát sự kiện để auth.js ghi lên máy chủ (nếu đã đăng nhập).
+const GUEST_KEY = "aio-course-progress-v1";
+let KEY = GUEST_KEY;
 export const progressKey = (courseId, lessonId) => `${courseId}/${lessonId}`;
+export function setProgressOwner(userId) { KEY = userId ? `${GUEST_KEY}:${userId}` : GUEST_KEY; }
+export function getGuestProgress() {
+  try { return JSON.parse(localStorage.getItem(GUEST_KEY)) || {}; } catch { return {}; }
+}
 export function getProgress() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
-export function saveQuizResult(lessonId, qid, correct) {
+export function replaceProgress(p) { localStorage.setItem(KEY, JSON.stringify(p)); }
+export function saveQuizResult(lessonKey, qid, correct) {
   const p = getProgress();
-  p[lessonId] ??= { quiz: {} };
-  p[lessonId].quiz[qid] = { correct, at: new Date().toISOString() };
+  p[lessonKey] ??= { quiz: {} };
+  p[lessonKey].quiz[qid] = { correct, at: new Date().toISOString() };
   localStorage.setItem(KEY, JSON.stringify(p));
+  window.dispatchEvent(new CustomEvent("progress:answer", { detail: { lessonKey, qid, correct } }));
 }
 function migrateProgress(courseId, lessons) {
   const p = getProgress();
@@ -66,10 +76,11 @@ function migrateProgress(courseId, lessons) {
   });
   if (changed) localStorage.setItem(KEY, JSON.stringify(p));
 }
-export function resetLessonProgress(lessonId) {
+export function resetLessonProgress(lessonKey) {
   const p = getProgress();
-  delete p[lessonId];
+  delete p[lessonKey];
   localStorage.setItem(KEY, JSON.stringify(p));
+  window.dispatchEvent(new CustomEvent("progress:reset", { detail: { lessonKey } }));
 }
 
 // ---------- Đồ thị khái niệm ----------

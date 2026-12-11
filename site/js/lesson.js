@@ -1,5 +1,6 @@
 import { loadCourse, loadAll, currentCourseId, lessonUrl, loadJSON, loadText, md, escapeHtml, lessonLinks, conceptLink, getProgress, progressKey } from "./common.js";
 import { mountQuiz } from "./quiz.js";
+import { authReady, trackLesson } from "./auth.js";
 import { mountPlayground } from "./playground.js";
 
 const params = new URLSearchParams(location.search);
@@ -33,6 +34,7 @@ function conceptChip(c, byLesson, here) {
 }
 
 async function main() {
+  await authReady;  // đã đăng nhập thì tiến độ lấy theo tài khoản
   const courseId = await currentCourseId();
   const C = await loadCourse(courseId);
   const pkey = progressKey(courseId, lessonId);
@@ -134,7 +136,7 @@ async function main() {
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-goto],[data-quizq]");
     if (!t) return;
-    if (t.dataset.tab) { showTab(t.dataset.tab); history.replaceState(null, "", lessonUrl(courseId, lessonId, `&tab=${t.dataset.tab}`)); }
+    if (t.dataset.tab) { showTab(t.dataset.tab); trackLesson(courseId, lessonId, t.dataset.tab).catch(() => {}); history.replaceState(null, "", lessonUrl(courseId, lessonId, `&tab=${t.dataset.tab}`)); }
     if (t.dataset.goto) { e.preventDefault(); goToAnchor(t.dataset.goto); }
     if (t.dataset.quizq) {
       e.preventDefault(); showTab("quiz");
@@ -142,6 +144,7 @@ async function main() {
     }
   });
   showTab(params.get("tab") || "lesson");
+  trackLesson(courseId, lessonId, params.get("tab") || "lesson").catch(() => {});
   if (location.hash) setTimeout(() => goToAnchor(location.hash.slice(1)), 50);
 }
 

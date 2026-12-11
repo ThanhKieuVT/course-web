@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản và tiến độ</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › Tài khoản</nav>
+    <h1>📈 Tiến độ của tôi</h1>
+    <p class="subtitle">Điểm quiz và quá trình học được lưu vào tài khoản, đăng nhập ở máy nào cũng thấy.</p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, ROLE_LABEL, activeRole, setActiveRole, updateDisplayName, myVisits, importGuestProgress, displayName } from "./js/auth.js";
+    import { loadAll, loadJSON, getProgress, getGuestProgress, lessonUrl, escapeHtml } from "./js/common.js";
+    const page = document.getElementById("page");
+    const fmt = (t) => (t ? new Date(t).toLocaleString("vi-VN") : "—");
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = "login.html?next=account.html"; throw new Error("Cần đăng nhập."); }
+      const [A, visits] = await Promise.all([loadAll(), myVisits()]);
+      const totals = Object.fromEntries(await Promise.all(A.lessons.map(async (l) =>
+        [l.key, (await loadJSON(`${l.path}/quiz.json`).catch(() => null))?.questions.length || 0])));
+      const prog = getProgress();
+      const vis = Object.fromEntries(visits.map((v) => [`${v.course_id}/${v.lesson_id}`, v]));
+      const guestCount = Object.values(getGuestProgress()).reduce((n, v) => n + Object.keys(v.quiz || {}).length, 0);
+      const rows = A.lessons.map((l) => {
+        const q = Object.values(prog[l.key]?.quiz || {}), ok = q.filter((r) => r.correct).length, total = totals[l.key];
+        const pct = total ? Math.round((100 * ok) / total) : 0, v = vis[l.key];
+        return `<tr><td><a href="${lessonUrl(l.course, l.id)}"><b>${escapeHtml(l.code)}</b> ${escapeHtml(l.title)}</a><div class="small muted">${escapeHtml(l.courseTitle)}</div></td>
+          <td><div class="pbar"><span style="width:${pct}%"></span></div><small>${ok}/${total} câu đúng · đã làm ${q.length}</small></td>
+          <td class="small">${v ? `${v.visits} lượt · lần cuối ${fmt(v.last_at)}` : "<span class='muted'>chưa mở</span>"}</td></tr>`;
+      }).join("");
+      const role = activeRole();
+      page.innerHTML = `
+        <section class="panel"><h3>Hồ sơ</h3>
+          <form id="name-form" class="inline-form"><label>Tên hiển thị <input name="name" maxlength="60" value="${escapeHtml(state.profile.display_name || "")}" placeholder="${escapeHtml(displayName(state.profile))}"></label><button>Lưu</button><span id="name-msg" class="form-msg"></span></form>
+          <p class="small muted">Email: ${escapeHtml(state.profile.email)} · Tham gia ${fmt(state.profile.created_at)} · <a href="login.html?mode=forgot">Đổi mật khẩu</a></p>
+          <h4>Vai trò</h4>
+          <div class="chips">${state.roles.map((r) => `<button type="button" class="role-chip ${r === role ? "active" : ""}" data-role="${r}">${ROLE_LABEL[r]}${r === role ? " · đang dùng" : ""}</button>`).join("")}</div>
+          <p class="small muted">Bạn có ${state.roles.length} vai trò. ${state.roles.length > 1 ? "Bấm để chuyển qua lại; menu trên cùng sẽ đổi theo vai trò." : "Chỉ admin mới gán thêm vai trò được."}</p>
+        </section>
+        ${guestCount ? `<section class="panel callout"><b>Máy này còn ${guestCount} câu quiz bạn làm khi chưa đăng nhập.</b>
+          <p class="small">Nếu đó là của bạn, đưa vào tài khoản để không mất. Câu đã có trong tài khoản sẽ được giữ nguyên.</p>
+          <button type="button" id="import">Đưa vào tài khoản</button> <span id="import-msg" class="form-msg"></span></section>` : ""}
+        <section class="panel"><h3>Tiến độ theo bài</h3>
+          <table class="ctable"><thead><tr><th>Bài</th><th>Quiz</th><th>Quá trình học</th></tr></thead><tbody>${rows}</tbody></table></section>`;
+      document.getElementById("name-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const m = document.getElementById("name-msg");
+        try { await updateDisplayName(new FormData(e.target).get("name")); m.textContent = "Đã lưu"; m.className = "form-msg ok"; }
+        catch (err) { m.textContent = err.message; m.className = "form-msg bad"; }
+      });
+      page.querySelectorAll("[data-role]").forEach((b) => b.addEventListener("click", async () => {
+        if (b.dataset.role === role) return;
+        try { await setActiveRole(b.dataset.role); location.reload(); } catch (err) { alert(err.message); }
+      }));
+      document.getElementById("import")?.addEventListener("click", async () => {
+        const m = document.getElementById("import-msg");
+        try { const n = await importGuestProgress(); m.textContent = `Đã đưa ${n} câu vào tài khoản.`; m.className = "form-msg ok"; setTimeout(() => location.reload(), 1200); }
+        catch (err) { m.textContent = err.message; m.className = "form-msg bad"; }
+      });
+    } catch (err) {
+      page.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

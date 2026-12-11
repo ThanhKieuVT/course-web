@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điểm lớp</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="crumb"><a href="index.html">Trang chủ</a> › Bảng điểm lớp</nav>
+    <h1>📊 Bảng điểm lớp</h1>
+    <p class="subtitle">Dành cho giáo viên và quản trị: số câu quiz làm đúng của từng học viên theo từng bài, và lần học gần nhất.</p>
+  </div></header>
+  <main class="wrap" id="page"><p class="muted">Đang tải…</p></main>
+  <script type="module">
+    import { configured, authReady, state, activeRole, hasRole, ROLE_LABEL, listProfiles, listRoles, allQuizResults, allVisits, displayName } from "./js/auth.js";
+    import { loadAll, loadJSON, escapeHtml } from "./js/common.js";
+    const page = document.getElementById("page");
+    const fmt = (t) => (t ? new Date(t).toLocaleString("vi-VN") : "—");
+    try {
+      if (!configured) throw new Error("Web chưa bật đăng nhập (xem docs/HUONG-DAN-DANG-NHAP.md).");
+      await authReady;
+      if (!state.user) { location.href = "login.html?next=dashboard.html"; throw new Error("Cần đăng nhập."); }
+      const staff = hasRole("teacher") || hasRole("admin");
+      if (!staff) throw new Error("Trang này dành cho giáo viên và quản trị. Nếu bạn là giáo viên, hãy nhờ admin gán vai trò.");
+      if (!["teacher", "admin"].includes(activeRole()))
+        throw new Error(`Bạn đang dùng vai trò ${ROLE_LABEL[activeRole()]}. Chuyển sang Giáo viên hoặc Quản trị (menu tài khoản ở góc trên) để xem bảng điểm.`);
+
+      const [A, profiles, roles, results, visits] = await Promise.all([loadAll(), listProfiles(), listRoles(), allQuizResults(), allVisits()]);
+      const totals = Object.fromEntries(await Promise.all(A.lessons.map(async (l) =>
+        [l.key, (await loadJSON(`${l.path}/quiz.json`).catch(() => null))?.questions.length || 0])));
+      const rolesOf = {};
+      roles.forEach((r) => (rolesOf[r.user_id] ??= []).push(r.role));
+      const students = profiles.filter((p) => rolesOf[p.id]?.includes("student"));
+      const cell = {};
+      results.forEach((r) => {
+        const c = (cell[`${r.user_id}|${r.course_id}/${r.lesson_id}`] ??= { ok: 0, done: 0, attempts: 0, last: null, rows: [] });
+        c.done++; c.ok += r.correct ? 1 : 0; c.attempts += r.attempts; c.rows.push(r);
+        if (!c.last || r.updated_at > c.last) c.last = r.updated_at;
+      });
+      const lastVisit = {};
+      visits.forEach((v) => { if (!lastVisit[v.user_id] || v.last_at > lastVisit[v.user_id]) lastVisit[v.user_id] = v.last_at; });
+
+      const lessons = A.lessons;
+      const head = `<tr><th>Học viên</th>${lessons.map((l) => `<th title="${escapeHtml(l.title)}">${escapeHtml(l.code)}<div class="small muted">${totals[l.key]} câu</div></th>`).join("")}<th>Tổng đúng</th><th>Học gần nhất</th></tr>`;
+      const body = students.map((p) => {
+        let sum = 0;
+        const tds = lessons.map((l) => {
+          const c = cell[`${p.id}|${l.key}`];
+          if (!c) return `<td class="muted">—</td>`;
+          sum += c.ok;
+          const pct = totals[l.key] ? Math.round((100 * c.ok) / totals[l.key]) : 0;
+          return `<td><button type="button" class="linkish" data-detail="${p.id}|${l.key}">${c.ok}/${totals[l.key]}</button><div class="pbar"><span style="width:${pct}%"></span></div><small class="muted">${c.attempts} lượt trả lời</small></td>`;
+        }).join("");
+        return `<tr data-name="${escapeHtml((displayName(p) + " " + p.email).toLowerCase())}"><td><b>${escapeHtml(displayName(p))}</b><div class="small muted">${escapeHtml(p.email)}</div></td>${tds}<td><b>${sum}</b></td><td class="small">${fmt(lastVisit[p.id])}</td></tr>`;
+      }).join("");
+
+      page.innerHTML = `
+        <div class="toolbar"><input id="search" type="search" placeholder="Tìm theo tên hoặc email…" aria-label="Tìm học viên">
+          <span class="muted small">${students.length} học viên · ${lessons.length} bài</span>
+          <button type="button" class="ghost" id="csv">⬇️ Tải CSV</button></div>
+        <div class="table-scroll"><table class="ctable grade"><thead>${head}</thead><tbody>${body || `<tr><td colspan="${lessons.length + 3}" class="muted">Chưa có học viên nào.</td></tr>`}</tbody></table></div>
+        <section id="detail" class="panel" hidden></section>
+        <p class="small muted">⚠️ Điểm được chấm trên trình duyệt của học viên (đáp án nằm trong quiz.json công khai), nên chỉ phù hợp để theo dõi việc học, không dùng cho kiểm tra lấy điểm chính thức.</p>`;
+
+      document.getElementById("search").addEventListener("input", (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        page.querySelectorAll("tbody tr[data-name]").forEach((tr) => (tr.hidden = q && !tr.dataset.name.includes(q)));
+      });
+      page.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-detail]");
+        if (!b) return;
+        const [uid, key] = b.dataset.detail.split("|");
+        const p = profiles.find((x) => x.id === uid), l = A.byLesson[key], c = cell[b.dataset.detail];
+        const box = document.getElementById("detail");
+        box.hidden = false;
+        box.innerHTML = `<h3>${escapeHtml(displayName(p))} · ${escapeHtml(l.code)}</h3>
+          <table class="ctable"><thead><tr><th>Câu</th><th>Kết quả mới nhất</th><th>Số lần làm</th><th>Đúng lần đầu lúc</th><th>Cập nhật</th></tr></thead><tbody>
+          ${c.rows.sort((a, b2) => a.question_id.localeCompare(b2.question_id)).map((r) => `<tr><td>${escapeHtml(r.question_id)}</td><td>${r.correct ? "✅ đúng" : "❌ sai"}</td><td>${r.attempts}</td><td>${fmt(r.first_correct_at)}</td><td>${fmt(r.updated_at)}</td></tr>`).join("")}
+          </tbody></table>`;
+        box.scrollIntoView({ behavior: "smooth" });
+      });
+      document.getElementById("csv").addEventListener("click", () => {
+        const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+        const lines = [["Tên", "Email", ...lessons.map((l) => `${l.code} (đúng/${totals[l.key]})`), "Tổng đúng", "Học gần nhất"].map(q).join(",")];
+        students.forEach((p) => {
+          let sum = 0;
+          const vals = lessons.map((l) => { const c = cell[`${p.id}|${l.key}`]; sum += c?.ok || 0; return c ? c.ok : ""; });
+          lines.push([displayName(p), p.email, ...vals, sum, lastVisit[p.id] || ""].map(q).join(","));
+        });
+        const a = Object.assign(document.createElement("a"), {
+          href: URL.createObjectURL(new Blob(["﻿" + lines.join("\n")], { type: "text/csv;charset=utf-8" })),
+          download: `bang-diem-${new Date().toISOString().slice(0, 10)}.csv`,
+        });
+        a.click();
+      });
+    } catch (err) {
+      page.innerHTML = `<div class="error">${escapeHtml(err.message)}</div>`;
+    }
+  </script>
+  <script type="module" src="js/decor.js"></script>
+</body>
+</html>

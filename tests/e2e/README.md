@@ -1,0 +1,28 @@
+# Kiểm thử giao diện (Supabase giả)
+
+`run.mjs` mở Chrome headless và chạy cả luồng:
+
+1. Khách bị chặn khỏi bảng điểm.
+2. Đăng ký, làm quiz, kiểm tra điểm được lưu vào tài khoản.
+3. Xoá dữ liệu trên máy, tải lại, kiểm tra tiến độ được lấy lại từ tài khoản.
+4. Admin gán vai trò Giáo viên, và không tự thu hồi được admin cuối cùng.
+5. Người được gán chuyển vai trò qua lại: vào được bảng điểm, rồi bị chặn khi quay về Học viên.
+
+`server.py` phục vụ repo nhưng thay `site/js/config.js` bằng cấu hình trỏ tới `mock-supabase.js`:
+
+- là Supabase giả, lưu trong localStorage;
+- mô phỏng luật đọc/ghi của `supabase/schema.sql`.
+
+Nó không gọi mạng và không đụng tới config thật.
+
+> Bản giả chỉ kiểm tra giao diện. Luật phân quyền thật được kiểm tra riêng trên Postgres bằng `supabase/tests/run_local.sh`.
+
+```bash
+npm i --no-save puppeteer-core      # một lần
+node tests/e2e/run.mjs              # cần Google Chrome; đường dẫn khác thì đặt biến CHROME=...
+```
+
+Hai tài khoản có sẵn trong bản giả, đều có mật khẩu `matkhau123`:
+
+- `admin@test.vn`: Học viên + Quản trị;
+- `hv1@test.vn`: Học viên.

@@ -7,11 +7,16 @@ Web tĩnh chia theo **khoá** (hiện có: **Khoá AI** — AIO 2026). Mỗi bà
   - Mỗi phương án có giải thích riêng.
   - Trả lời sai thì chỉ giải thích lựa chọn sai, chưa lộ đáp án, để người học thử lại.
   - Mỗi câu có link "Ôn lại" về đúng mục trong bài.
-  - Tiến độ lưu trong trình duyệt (localStorage).
+  - Tiến độ lưu trong trình duyệt (localStorage); khi bật đăng nhập thì lưu vào tài khoản.
 - **🛠️ Project thực hành:** code khung, test tự chấm, script thí nghiệm, thang chấm và lời giải tham khảo.
 - **🕸️ Liên kết kiến thức (semantic):** đồ thị khái niệm riêng của từng khoá.
   - Mỗi khái niệm biết nó thuộc bài nào và cần khái niệm nào trước.
   - Từ đó web tự suy ra: bài này cần biết gì trước, bài nào sau dùng lại kiến thức này, và câu quiz nào kiểm tra khái niệm nào.
+- **🔐 Đăng nhập và phân quyền (tuỳ chọn, dùng Supabase):**
+  - đăng ký / đăng nhập; lưu tiến độ và điểm vào tài khoản;
+  - ba vai trò Học viên / Giáo viên / Quản trị, chuyển qua lại ở menu tên;
+  - Quản trị gán vai trò; Giáo viên xem bảng điểm lớp.
+  - Cách bật: [docs/HUONG-DAN-DANG-NHAP.md](docs/HUONG-DAN-DANG-NHAP.md). Chưa bật thì web chạy như trước.
 
 ## Chạy trên máy
 
@@ -39,7 +44,13 @@ site/                               # giao diện (HTML/CSS/JS thuần, không c
 ├── index.html                      # danh sách khoá
 ├── course.html?c=<course-id>       # module và bài của một khoá
 ├── lesson.html?c=<course-id>&id=<lesson-id>
-└── graph.html?c=<course-id>        # bản đồ kiến thức của khoá
+├── graph.html?c=<course-id>        # bản đồ kiến thức của khoá
+├── login.html, account.html        # đăng nhập / đăng ký; tiến độ của tôi
+├── dashboard.html, admin.html      # bảng điểm lớp (Giáo viên); phân quyền (Quản trị)
+└── js/config.js                    # URL + khoá publishable của Supabase (để trống = tắt đăng nhập)
+supabase/schema.sql                 # bảng, luật RLS, hàm gán vai trò — dán vào SQL Editor
+supabase/tests/run_local.sh         # kiểm tra luật phân quyền trên Postgres cục bộ
+tests/e2e/                          # kiểm thử giao diện với Supabase giả
 scripts/validate_content.py     # kiểm tra nội dung trước khi commit
 ```
 

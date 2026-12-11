@@ -21,7 +21,9 @@
   <main class="wrap" id="courses"></main>
   <script type="module">
     import { loadCatalog, loadJSON, getProgress, progressKey, escapeHtml } from "./js/common.js";
+    import { authReady } from "./js/auth.js";
     try {
+      await authReady;  // đã đăng nhập thì tiến độ lấy theo tài khoản
       const cat = await loadCatalog();
       const prog = getProgress();
       document.getElementById("site-title").textContent = cat.title;
@@ -47,6 +49,6 @@
         Hãy mở web qua máy chủ cục bộ: <code>python3 -m http.server 8000</code> (ở thư mục gốc repo) rồi vào <code>http://localhost:8000/site/</code></div>`;
     }
   </script>
-  <script src="js/decor.js"></script>
+  <script type="module" src="js/decor.js"></script>
 </body>
 </html>
