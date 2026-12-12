@@ -7,7 +7,7 @@
 ```
 project/
 ├── starter/unsup.py     ← BẠN LÀM Ở ĐÂY (7 chỗ TODO)
-├── tests/test_unsup.py  ← 18 test tự chấm, giá trị lấy từ ví dụ trong bài học
+├── tests/test_unsup.py  ← 19 test tự chấm, giá trị lấy từ ví dụ trong bài học
 └── solution/            ← lời giải tham khảo (giảng viên có thể gỡ trước khi phát đề)
 ```
 
@@ -16,7 +16,7 @@ project/
 | 1 | `rotation_batch` | 3. Pretext task |
 | 2 | `info_nce` (tính ổn định số với $\tau$ nhỏ) | 4, công thức (1) |
 | 3 | `kmeans_assign` | 5.1, công thức (3) |
-| 4 | `kmeans_update` (cụm rỗng giữ tâm cũ) | 5.1 |
+| 4 | `kmeans_update` (cụm rỗng: lấy tâm cụm đông nhất + `eps`, như DeepCluster) | 5.1, 5.2 |
 | 5 | `uniform_sampling_weights` | 5.2 DeepCluster |
 | 6 | `cluster_accuracy` | 6. Đánh giá |
 | 7 | `im_loss` | 8, công thức (4) |

@@ -48,15 +48,26 @@ def kmeans_assign(points, centroids):
     return labels
 
 
-def kmeans_update(points, labels, k, old_centroids):
-    """Tâm mới = trung bình các điểm của cụm. Cụm rỗng: giữ tâm cũ."""
-    new = []
+def kmeans_update(points, labels, k, old_centroids, eps=1e-3):
+    """Tâm mới = trung bình các điểm của cụm.
+
+    Cụm rỗng (theo cách của DeepCluster): lấy tâm của một cụm khác đang có điểm rồi xê dịch nhẹ.
+    Để kết quả tất định, ở đây chọn cụm ĐÔNG NHẤT (chỉ số nhỏ nhất nếu hòa) và cộng eps vào mọi tọa độ;
+    bài báo gốc chọn ngẫu nhiên một cụm khác rỗng.
+    """
+    new, empty = [], []
     for j in range(k):
         members = [p for p, l in zip(points, labels) if l == j]
         if not members:
-            new.append(list(old_centroids[j]))
+            new.append(None)
+            empty.append(j)
         else:
             new.append([sum(col) / len(members) for col in zip(*members)])
+    if empty:
+        counts = [labels.count(j) for j in range(k)]
+        donor = counts.index(max(counts))
+        for j in empty:
+            new[j] = [c + eps for c in new[donor]]
     return new
 
 

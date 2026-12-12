@@ -83,7 +83,7 @@ try {
     ["C3", "c3-rag-agent", "retrieval.py", "def chunk_words", 17],
     ["C0", "c0-classic-ml", "classic.py", "def entropy", 22],
     ["C1b", "c1b-deep-learning", "dlcalc.py", "def conv_output_size", 16],
-    ["M06W02-SSL", "m06w02-unsupervised", "unsup.py", "def rotation_batch", 18, "ai"],
+    ["M06W02-SSL", "m06w02-unsupervised", "unsup.py", "def rotation_batch", 19, "ai"],
   ];
   for (const [code, lesson, file, marker, n, course = "ai-thuc-chien"] of ATC_LABS) {
     await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=${course}&id=${lesson}&tab=project`, { waitUntil: "networkidle0" });

@@ -40,8 +40,13 @@ def kmeans_assign(points, centroids):
     raise NotImplementedError
 
 
-def kmeans_update(points, labels, k, old_centroids):
-    """Tâm mới = trung bình các điểm của cụm. Cụm rỗng: giữ tâm cũ."""
+def kmeans_update(points, labels, k, old_centroids, eps=1e-3):
+    """Tâm mới = trung bình các điểm của cụm.
+
+    Cụm rỗng (theo cách của DeepCluster): lấy tâm của một cụm khác đang có điểm rồi xê dịch nhẹ.
+    Để kết quả tất định, ở đây chọn cụm ĐÔNG NHẤT (chỉ số nhỏ nhất nếu hòa) và cộng eps vào mọi tọa độ;
+    bài báo gốc chọn ngẫu nhiên một cụm khác rỗng.
+    """
     # TODO 4
     raise NotImplementedError
 

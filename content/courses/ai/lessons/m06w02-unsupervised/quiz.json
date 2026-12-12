@@ -293,7 +293,7 @@
      "why": "Không giải quyết tham số hóa tầm thường."
     }
    ],
-   "explanation": "Hai bẫy: cụm rỗng (tách lại tâm) và tham số hóa tầm thường (lấy mẫu đều)."
+   "explanation": "Hai bẫy: cụm rỗng (gán lại tâm của một cụm khác rồi xê dịch nhẹ) và tham số hóa tầm thường (lấy mẫu đều)."
   },
   {
    "id": "q14",
@@ -665,6 +665,107 @@
     }
    ],
    "explanation": "CLIP học contrastive giữa ảnh và chú thích văn bản."
+  },
+  {
+   "id": "q29",
+   "type": "numeric",
+   "level": "khó",
+   "concept": "cluster-metrics",
+   "prompt": "Nhãn thật $[0,0,0,1,1,1]$, cụm $[1,1,0,0,0,0]$. Tính **ARI**. Làm tròn 3 chữ số.",
+   "answer": 0.324,
+   "tolerance": 0.002,
+   "explanation": "Cặp cùng ô: $\\binom22+\\binom32=4$. Cặp cùng cụm: $\\binom42+\\binom22=7$. Cặp cùng lớp: $6$. Kỳ vọng $=7\\cdot6/15=2.8$. ARI $=(4-2.8)/(6.5-2.8)=0.324$.",
+   "hint": "ARI = (chỉ số − kỳ vọng) / (cực đại − kỳ vọng), với cực đại = trung bình số cặp cùng cụm và số cặp cùng lớp."
+  },
+  {
+   "id": "q30",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "cluster-metrics",
+   "prompt": "Một phân cụm có ACC = 0.83 nhưng ARI = 0.32. Nhận xét nào hợp lý nhất?",
+   "options": [
+    {
+     "text": "ACC dễ trông cao khi ít cụm; ARI cho thấy phân cụm còn trộn lớp nhiều, nên báo cáo cả hai",
+     "correct": true,
+     "why": "Với ít cụm, ánh xạ tốt nhất luôn \"vớt\" được nhiều điểm đúng."
+    },
+    {
+     "text": "ARI sai vì phải luôn bằng ACC",
+     "correct": false,
+     "why": "Hai chỉ số đo hai thứ khác nhau."
+    },
+    {
+     "text": "Phân cụm gần như hoàn hảo",
+     "correct": false,
+     "why": "ARI 0.32 còn xa 1."
+    },
+    {
+     "text": "Phân cụm không tốt hơn ngẫu nhiên",
+     "correct": false,
+     "why": "ARI ngẫu nhiên xấp xỉ 0; 0.32 tốt hơn ngẫu nhiên."
+    }
+   ],
+   "explanation": "Ví dụ trong mục 6: ACC 0.833, NMI 0.479, ARI 0.324 trên cùng một phân cụm."
+  },
+  {
+   "id": "q31",
+   "type": "single",
+   "level": "dễ",
+   "concept": "ssl-overview",
+   "prompt": "Trong GAN, **discriminator** làm nhiệm vụ gì?",
+   "options": [
+    {
+     "text": "Đoán một ảnh là thật hay do generator sinh ra",
+     "correct": true,
+     "why": "Generator cố đánh lừa nó: hai mạng đấu nhau theo loss minimax."
+    },
+    {
+     "text": "Sinh ảnh mới từ nhiễu",
+     "correct": false,
+     "why": "Đó là generator."
+    },
+    {
+     "text": "Phân cụm ảnh thành $k$ nhóm",
+     "correct": false,
+     "why": "Đó là deep clustering."
+    },
+    {
+     "text": "Đoán góc xoay của ảnh",
+     "correct": false,
+     "why": "Đó là pretext task rotation."
+    }
+   ],
+   "explanation": "GAN thuộc nhánh generative: học phân phối dữ liệu bằng cách sinh mẫu mới."
+  },
+  {
+   "id": "q32",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "deepcluster",
+   "prompt": "Động lực chính của DeepCluster so với pretext task là gì?",
+   "options": [
+    {
+     "text": "Học đặc trưng từ dữ liệu lớn không nhãn mà không cần thiết kế tay một bài toán giả cho từng loại dữ liệu",
+     "correct": true,
+     "why": "Phân cụm cần ít hiểu biết về miền dữ liệu."
+    },
+    {
+     "text": "Không cần huấn luyện mạng nơ-ron",
+     "correct": false,
+     "why": "Vẫn huấn luyện CNN bằng cross-entropy."
+    },
+    {
+     "text": "Dùng ít ảnh hơn pretext task",
+     "correct": false,
+     "why": "DeepCluster nhắm tới dữ liệu cỡ ImageNet, YFCC100M."
+    },
+    {
+     "text": "Không bao giờ bị sụp đổ",
+     "correct": false,
+     "why": "Nó cần hai cách sửa (cụm rỗng, lấy mẫu đều) để tránh sụp đổ."
+    }
+   ],
+   "explanation": "k-means ngây thơ trên đặc trưng đang học sẽ sụp đổ; DeepCluster thêm các cách chống sụp đổ."
   }
  ]
 }

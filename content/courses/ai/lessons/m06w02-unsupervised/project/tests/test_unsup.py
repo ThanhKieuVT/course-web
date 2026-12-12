@@ -58,9 +58,17 @@ class TestKMeans(unittest.TestCase):
         c = u.kmeans_update(POINTS, [0, 1, 0, 1, 1, 1], 2, [[0, 0], [1, 0]])
         self.assertEqual(c, [[0.0, 0.5], [4.25, 4.0]])
 
-    def test_empty_cluster_keeps_old_centroid(self):
-        c = u.kmeans_update(POINTS, [0] * 6, 2, [[0, 0], [9, 9]])
-        self.assertEqual(c[1], [9, 9])
+    def test_empty_cluster_copies_largest_cluster(self):
+        # Cụm 1 rỗng: lấy tâm của cụm 0 (đông nhất) rồi cộng eps
+        c = u.kmeans_update(POINTS, [0] * 6, 2, [[0, 0], [9, 9]], eps=0.01)
+        self.assertAlmostEqual(c[0][0], 17 / 6)
+        self.assertAlmostEqual(c[1][0], 17 / 6 + 0.01)
+        self.assertAlmostEqual(c[1][1], 17 / 6 + 0.01)
+
+    def test_empty_cluster_picks_largest_donor(self):
+        c = u.kmeans_update(POINTS, [0, 0, 2, 2, 2, 2], 3, [[0, 0], [9, 9], [1, 1]], eps=0.5)
+        self.assertEqual(c[2], [4.0, 4.25])
+        self.assertEqual(c[1], [4.5, 4.75])
 
     def test_objective_decreases(self):
         c0 = [[0, 0], [1, 0]]

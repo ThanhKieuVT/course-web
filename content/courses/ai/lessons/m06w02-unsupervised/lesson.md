@@ -1,7 +1,9 @@
 <a id="boi-canh"></a>
 ## 1. Bối cảnh: học từ dữ liệu không nhãn
 
-Ảnh, văn bản, tín hiệu y khoa có rất nhiều, nhưng **nhãn** thì đắt: cần chuyên gia, cần thời gian, và đôi khi không gán được. Supervised learning chỉ dùng được phần nhỏ có nhãn. Bài này tìm cách tận dụng phần lớn còn lại.
+Ảnh, văn bản, tín hiệu y khoa có rất nhiều, nhưng **nhãn** thì đắt: cần chuyên gia, cần thời gian, và đôi khi không gán được. Supervised learning chỉ dùng được phần nhỏ có nhãn, và nhãn của chuyên gia còn giới hạn những gì mô hình được thấy. Ngược lại, dữ liệu không nhãn **rẻ, nhiều và đa dạng**. Bài này tìm cách tận dụng phần lớn đó.
+
+Mục tiêu của unsupervised learning là tìm ra **cấu trúc ẩn** trong dữ liệu (các nhóm, quan hệ, biểu diễn) mà không cần nhãn.
 
 | Thuật ngữ | Học từ đâu | Ví dụ |
 |---|---|---|
@@ -25,7 +27,21 @@ Bài theo cách phân loại trong khảo sát của Chen, Mancini, Zhu & Akata 
 | **Discriminative** | Phân biệt mẫu này với mẫu khác, hoặc nhóm này với nhóm khác | Instance discrimination (CMC, SimCLR, MoCo); Deep clustering (DeepCluster, SwAV) |
 | **Generative** | Học phân phối dữ liệu để sinh mẫu mới | GAN, VAE |
 
+<figure class="fig medium"><img src="img/taxonomy.webp" alt="Ba nhánh học không nhãn" loading="lazy"><figcaption><b>Hình 1.</b> <b>Ba nhánh học từ dữ liệu không nhãn.</b> Bài này đi sâu vào nhánh 2 (DeepCluster, SwAV, CMC); nhánh 1 và 3 được giới thiệu ngắn.</figcaption></figure>
+
 Điểm chung của hai nhánh đầu: **thiết kế một hàm loss không cần nhãn người gán**, nhưng muốn giảm được loss đó thì mạng buộc phải hiểu nội dung ảnh.
+
+<a id="generative"></a>
+### Nhánh 3 trong một đoạn: GAN
+
+Nhánh generative học **phân phối của dữ liệu** bằng cách sinh ra mẫu mới giống dữ liệu thật. Với GAN, hai mạng đấu nhau:
+
+- **Generator** $G$ biến nhiễu ngẫu nhiên $z$ thành ảnh giả $G(z)$.
+- **Discriminator** $D$ nhận một ảnh và đoán xác suất ảnh đó là thật.
+
+$$\min_G \max_D \ \mathbb{E}_{x}\big[\log D(x)\big] + \mathbb{E}_{z}\big[\log\big(1 - D(G(z))\big)\big]$$
+
+$D$ cố phân biệt thật và giả; $G$ cố đánh lừa $D$. Để làm tốt, $D$ phải học được đặc trưng của ảnh thật, và các đặc trưng đó có thể dùng lại cho tác vụ khác. Phần còn lại của bài tập trung vào hai nhánh đầu.
 
 <a id="pretext"></a>
 ## 3. Pretext task: tự đặt câu hỏi cho mình
@@ -68,13 +84,17 @@ $$\mathcal{L} = -\log \frac{e^{s^+/\tau}}{e^{s^+/\tau} + \sum_{j} e^{s^-_j/\tau}
 >
 > Với $\tau=1$: $e^{0.8}=2.226$, mẫu số $=2.226+1.649+1.105+0.741=5.720$, xác suất $=0.389$, $\mathcal{L}=-\ln 0.389=0.944$.
 
+<figure class="fig"><img src="img/infonce-tau.webp" alt="Phân phối softmax theo temperature" loading="lazy"><figcaption><b>Hình 2.</b> <b>Cùng bốn điểm số, ba giá trị $\tau$.</b> $\tau$ càng nhỏ, softmax càng dồn về cặp dương và loss càng nhỏ. Ở $\tau=0.1$, phần xác suất còn lại cho mẫu âm gần như chỉ nằm ở mẫu âm khó nhất (0.5).</figcaption></figure>
+
 **Vai trò của $\tau$:** chia cho $\tau$ nhỏ làm khoảng cách giữa các điểm số bị phóng to, nên phân phối softmax nhọn hơn. Khi đó loss tập trung vào các **mẫu âm khó** (có $s^-$ gần $s^+$). $\tau$ quá nhỏ thì huấn luyện kém ổn định; $\tau$ quá lớn thì mọi mẫu âm bị đối xử như nhau.
+
+Có thể viết lại (1) thành $\mathcal{L}=\log\big(1+\sum_j e^{(s^-_j-s^+)/\tau}\big)$ để thấy rõ phần đóng góp của từng mẫu âm. Trong ví dụ, mẫu âm khó nhất (0.5) chiếm 47% tổng $\sum_j e^{(s^-_j-s^+)/\tau}$ khi $\tau=1$, nhưng tới **98%** khi $\tau=0.1$: phần loss còn lại gần như chỉ do nó tạo ra.
 
 **Liên hệ với mutual information:** với $N$ ứng viên, InfoNCE cho cận dưới
 
 $$I(v_1; v_2) \ \ge\ \log N - \mathcal{L} \tag{2}$$
 
-Cận này không thể vượt $\log N$, vì vậy **càng nhiều mẫu âm thì cận càng có thể chặt hơn**. Đó là lý do các phương pháp như CMC dùng **memory bank** lưu sẵn 16,384 mẫu âm thay vì chỉ dùng các ảnh trong batch. Với $N = 16{,}385$, $\log N \approx 9.70$ nat.
+Cận này không thể vượt $\log N$, vì vậy **càng nhiều mẫu âm thì cận càng có thể chặt hơn**. Thêm mẫu âm cũng làm bài toán khó hơn (phải thắng nhiều đối thủ hơn). Đó là lý do các phương pháp như CMC dùng **memory bank** lưu sẵn 16,384 mẫu âm thay vì chỉ dùng các ảnh trong batch. Với $N = 16{,}385$, $\log N \approx 9.70$ nat.
 
 **Kiểm tra nhanh:** nếu mạng chưa học gì, mọi điểm số bằng nhau, thì $\mathcal{L}=\log N$. Ở ví dụ trên, $N=4$ nên mức "đoán mò" là $\log 4 = 1.386$.
 
@@ -88,6 +108,8 @@ Thay vì phân biệt **từng ảnh**, ta phân biệt **từng nhóm ảnh**. 
 | **Offline** | Sau mỗi epoch, chạy trên **toàn bộ** dữ liệu | DeepCluster (2018) |
 | **Online** | Ngay trong từng batch | SwAV (2020) |
 
+**Vì sao cần deep clustering?** Mỗi pretext task phải được **thiết kế tay** và dựa vào một tín hiệu riêng của dữ liệu (màu, vị trí, hướng xoay). Gán nhãn cho bộ dữ liệu cỡ internet thì quá đắt, còn dùng metadata làm nhãn lại mang thiên lệch. Phân cụm là phương pháp không giám sát kinh điển, cần ít hiểu biết về miền dữ liệu, nhưng trước DeepCluster chưa ai huấn luyện được CNN end-to-end bằng nó ở quy mô lớn: chạy k-means "ngây thơ" trên đặc trưng đang học sẽ **sụp về lời giải tầm thường**. Câu hỏi đặt ra: có học được đặc trưng tốt từ dữ liệu lớn không nhãn mà **không cần pretext task thiết kế tay** không?
+
 <a id="kmeans"></a>
 ### 5.1 Nhắc lại k-means
 
@@ -95,17 +117,25 @@ Cho $n$ điểm và $k$ tâm $\mu_1,\dots,\mu_k$, k-means cực tiểu
 
 $$J = \sum_{i=1}^{n} \lVert x_i - \mu_{c(i)} \rVert^2 \tag{3}$$
 
-bằng cách lặp hai bước: **gán** mỗi điểm vào tâm gần nhất, rồi **cập nhật** mỗi tâm bằng trung bình các điểm của nó. Mỗi bước không làm $J$ tăng, nên thuật toán hội tụ, nhưng chỉ tới một **cực tiểu địa phương** phụ thuộc cách khởi tạo.
+bằng cách lặp hai bước: **gán** mỗi điểm vào tâm gần nhất, rồi **cập nhật** mỗi tâm bằng trung bình các điểm của nó. Mỗi bước không làm $J$ tăng, nên thuật toán hội tụ, nhưng chỉ tới một **cực tiểu địa phương** phụ thuộc cách khởi tạo. Số cụm $k$ do ta chọn.
+
+Kết quả của k-means phụ thuộc **không gian đặc trưng**: trên pixel thô, hai ảnh gần nhau thường chỉ giống nhau về màu; trên đặc trưng tốt, chúng mới cùng lớp. DeepCluster chính là k-means trên đặc trưng sâu, đặt trong vòng lặp huấn luyện.
 
 > **💡 Ví dụ:** 6 điểm $(0,0),(1,0),(0,1),(5,5),(6,5),(5,6)$, tâm khởi tạo $(0,0)$ và $(1,0)$.
 > - Gán: $(1,0)$ và cả ba điểm xa đều gần $(1,0)$ hơn; $J = 0+0+1+41+50+52 = 144$.
 > - Cập nhật: $\mu_1 = (0, 0.5)$, $\mu_2 = (4.25, 4)$.
 > - Gán lại: ba điểm đầu về cụm 1, ba điểm sau về cụm 2; $J = 11.9375$. Một vòng nữa sẽ cho đúng hai nhóm tự nhiên.
 
+<figure class="fig"><img src="img/kmeans-steps.webp" alt="Ba bước k-means trên 6 điểm" loading="lazy"><figcaption><b>Hình 3.</b> <b>Một vòng k-means trên ví dụ.</b> Dấu X là tâm cụm, đường mảnh nối mỗi điểm với tâm của nó. Ở ①, điểm $(1,0)$ trùng với tâm thứ hai nên bị dấu X che.</figcaption></figure>
+
 <a id="deepcluster"></a>
 ### 5.2 DeepCluster
 
-**Quan sát xuất phát:** theo bài báo DeepCluster, một AlexNet **khởi tạo ngẫu nhiên**, chỉ huấn luyện thêm một MLP ở trên, đã đạt khoảng 12% trên ImageNet, so với 0.1% nếu đoán mò (1000 lớp). Kiến trúc CNN tự nó đã mang một "thiên kiến" có ích, đủ để phân cụm ra những nhóm có ý nghĩa bước đầu.
+**Quan sát xuất phát:** theo bài báo DeepCluster, một AlexNet **khởi tạo ngẫu nhiên**, chỉ huấn luyện thêm một MLP ở trên, đã đạt khoảng 12% trên ImageNet, so với 0.1% nếu đoán mò (1000 lớp). Kiến trúc CNN tự nó đã mang một "thiên kiến" có ích, đủ để phân cụm ra những nhóm có ý nghĩa bước đầu: **đặc trưng tốt tự tạo thành cụm, kể cả khi không có nhãn**.
+
+**Ý tưởng:** lặp hai bước: (1) phân cụm đặc trưng của mọi ảnh bằng k-means; (2) huấn luyện mạng dự đoán chỉ số cụm của từng ảnh như một pseudo-label.
+
+<figure class="fig"><img src="img/deepcluster-loop.webp" alt="Vòng lặp DeepCluster" loading="lazy"><figcaption><b>Hình 4.</b> <b>Một epoch DeepCluster.</b> Chỉ CNN được giữ qua các epoch; lớp phân loại được tạo mới mỗi lần vì chỉ số cụm thay đổi.</figcaption></figure>
 
 **Mỗi epoch:**
 1. Đưa toàn bộ ảnh qua CNN (đầu vào qua bộ lọc **Sobel** để bỏ màu, buộc mạng dựa vào cạnh và hình dạng).
@@ -118,10 +148,17 @@ bằng cách lặp hai bước: **gán** mỗi điểm vào tâm gần nhất, r
 
 | Bẫy | Hiện tượng | Cách sửa |
 |---|---|---|
-| **Cụm rỗng** | Một tâm không còn điểm nào; mạng dồn mọi ảnh về ít cụm | Lấy một cụm khác đang có điểm, tách tâm của nó thành hai tâm gần nhau |
+| **Cụm rỗng** | Một tâm không còn điểm nào | Gán cho cụm rỗng tâm của một cụm khác (chọn ngẫu nhiên) đang có điểm, xê dịch nhẹ |
 | **Tham số hóa tầm thường** | Một cụm khổng lồ chứa gần hết ảnh, mạng chỉ cần luôn đoán cụm đó | Lấy mẫu với xác suất tỉ lệ nghịch kích thước cụm, mỗi pseudo-label đóng góp như nhau |
 
-**Hạn chế:** phải đi qua toàn bộ dữ liệu sau mỗi epoch để phân cụm, rất tốn kém với dữ liệu lớn.
+Thiếu hai cách sửa này, phần lớn ảnh sẽ rơi vào vài cụm.
+
+**Ưu điểm:**
+- **Đơn giản:** chỉ là loss phân loại chuẩn trên pseudo-label, không phải so sánh từng cặp ảnh.
+- **Tận dụng nhóm ngữ nghĩa:** ảnh giống nhau dùng chung nhãn.
+- Chạy với CNN thông dụng (AlexNet, VGG-16) và mở rộng được lên dữ liệu lớn (ImageNet, YFCC100M).
+
+**Hạn chế:** phải đi qua toàn bộ dữ liệu sau mỗi epoch để phân cụm, rất tốn kém với dữ liệu lớn. Trong lúc huấn luyện, DeepCluster theo dõi **NMI** giữa các cụm và nhãn ImageNet (chỉ để quan sát, không dùng để học) để thấy cụm ngày càng có nghĩa (xem mục 6).
 
 <a id="swav"></a>
 ### 5.3 SwAV
@@ -131,9 +168,16 @@ SwAV (Swapping Assignments between Views) phân cụm **online** trong từng ba
 - Giữ $K$ vector **prototype** học được, đóng vai trò tâm cụm.
 - Với mỗi view, tính **code** $q$: phân phối mềm của ảnh trên các prototype. Code được tính bằng thuật toán **Sinkhorn-Knopp** với ràng buộc **chia đều**: trong một batch, mỗi prototype nhận số mẫu xấp xỉ bằng nhau. Ràng buộc này chặn sụp đổ về một cụm.
 - **Swapped prediction:** dùng đặc trưng của view 1 để dự đoán code của view 2, và ngược lại.
-- **Multi-crop:** thêm nhiều crop độ phân giải thấp, rẻ mà tăng số cặp so sánh.
+- **Multi-crop:** ngoài 2 crop lớn, thêm vài crop nhỏ độ phân giải thấp, rẻ mà tăng số cặp so sánh.
 
 Theo bài báo, SwAV đạt 75.3% top-1 linear evaluation trên ImageNet với ResNet-50 mà **không cần so sánh trực tiếp với từng mẫu âm**: các ảnh được so qua prototype.
+
+| | DeepCluster (ECCV 2018) | SwAV (NeurIPS 2020) |
+|---|---|---|
+| Phân cụm | k-means trên toàn bộ dữ liệu, mỗi epoch một lần | Prototype học được, tính trong từng batch |
+| Nhãn | Pseudo-label **cứng**, head mới mỗi epoch | Code **mềm** (Sinkhorn-Knopp) |
+| Chống sụp đổ | Luật tay: gán lại cụm rỗng, lấy mẫu đều | Ràng buộc chia đều |
+| Chi phí | Một lượt qua toàn bộ dữ liệu trước mỗi epoch: khó mở rộng | Online, không cần lượt riêng |
 
 <a id="danh-gia"></a>
 ## 6. Đánh giá một biểu diễn tự học
@@ -153,7 +197,22 @@ Với phân cụm, chỉ số cụm không trùng tên lớp, nên cần chỉ s
 - **NMI** (normalized mutual information): thông tin chung giữa phân cụm và nhãn, chuẩn hóa về $[0,1]$.
 - **ARI** (adjusted Rand index): mức đồng ý về từng cặp điểm, đã trừ phần ngẫu nhiên; bằng 0 khi ngẫu nhiên, 1 khi hoàn hảo.
 
-> **💡 Ví dụ ACC:** nhãn thật $[0,0,1,1,2,2]$, cụm dự đoán $[2,2,0,0,1,1]$. Accuracy thô bằng 0, nhưng ánh xạ $2\to0,\ 0\to1,\ 1\to2$ khớp hoàn toàn, nên ACC $=1$.
+> **💡 Ví dụ ACC:** nhãn thật $[0,0,1,1,2,2]$, cụm dự đoán $[2,2,0,0,1,1]$. Accuracy thô bằng 0, nhưng ánh xạ $2\to0,\ 0\to1,\ 1\to2$ khớp hoàn toàn, nên ACC $=1$. Trường hợp này NMI và ARI cũng bằng 1.
+
+<a id="nmi-ari"></a>
+> **💡 Ví dụ ba chỉ số trên cùng một phân cụm chưa hoàn hảo:** nhãn thật $y=[0,0,0,1,1,1]$, cụm $c=[1,1,0,0,0,0]$. Bảng đếm (contingency):
+>
+> | | Cụm 0 | Cụm 1 | Tổng |
+> |---|---|---|---|
+> | Lớp 0 | 1 | 2 | 3 |
+> | Lớp 1 | 3 | 0 | 3 |
+> | Tổng | 4 | 2 | 6 |
+>
+> - **ACC:** ánh xạ cụm 1 → lớp 0, cụm 0 → lớp 1 cho $2+3=5$ đúng: ACC $=5/6\approx0.833$.
+> - **NMI** (log tự nhiên, chuẩn hóa theo trung bình hai entropy): $H(y)=\ln2=0.693$, $H(c)=0.637$, $I(y;c)=0.318$, nên $\text{NMI}=\dfrac{0.318}{(0.693+0.637)/2}\approx0.479$.
+> - **ARI:** số cặp cùng ô $=\binom22+\binom32=4$; cặp cùng cụm $=\binom42+\binom22=7$; cặp cùng lớp $=\binom32+\binom32=6$; tổng $\binom62=15$ cặp. Kỳ vọng ngẫu nhiên $=7\cdot6/15=2.8$, nên $\text{ARI}=\dfrac{4-2.8}{(7+6)/2-2.8}=\dfrac{1.2}{3.7}\approx0.324$.
+>
+> ACC trông khá cao (0.83), nhưng NMI và ARI cho thấy phân cụm này còn xa mức hoàn hảo: cụm 0 trộn cả hai lớp. Nên báo cáo nhiều chỉ số cùng lúc.
 
 <a id="cmc"></a>
 ## 7. Contrastive Multiview Coding (CMC)
@@ -164,6 +223,8 @@ Tian, Krishnan & Isola (ECCV 2020) xem mỗi ảnh có nhiều **góc nhìn (vie
 - Cặp dương: hai view của **cùng** ảnh. Cặp âm: view của ảnh khác, lấy từ **memory bank**.
 - Loss: InfoNCE (1) giữa từng cặp view; tối đa cận dưới (2) của mutual information.
 
+Điểm khác với các phương pháp **predictive** (ví dụ tô màu: đoán kênh màu ab từ kênh sáng L, so ở không gian **pixel**): CMC so hai view trong **không gian biểu diễn**.
+
 Với $M$ view có hai cách ghép cặp:
 
 | Cách | Số hàm mục tiêu | Ý nghĩa |
@@ -171,12 +232,19 @@ Với $M$ view có hai cách ghép cặp:
 | **Core view** | $M-1$ | Một view trung tâm ghép với từng view còn lại |
 | **Full graph** | $\binom{M}{2}$ | Mọi cặp view; với 4 view là 6 hàm mục tiêu |
 
-**Các kết luận chính của bài báo:** contrastive tốt hơn predictive (đoán trực tiếp view này từ view kia, ví dụ tô màu); càng thêm view thì biểu diễn càng tốt.
+<figure class="fig medium"><img src="img/cmc-graph.webp" alt="Core view và full graph với 4 view" loading="lazy"><figcaption><b>Hình 5.</b> <b>Hai cách ghép cặp 4 view.</b> Mỗi cạnh là một hàm InfoNCE. Core view lấy kênh sáng L làm trung tâm (3 cạnh); full graph dùng mọi cặp (6 cạnh).</figcaption></figure>
+
+**Ưu điểm và cái giá của CMC:**
+- **Bất biến theo view:** đặc trưng giữ lại phần thông tin các view cùng chia sẻ.
+- **Bao nhiêu view cũng được:** loss mở rộng từ 2 view lên nhiều view, và **thêm view thì biểu diễn tốt hơn**.
+- **Contrastive tốt hơn predictive:** so sánh trong không gian biểu diễn cho kết quả tốt hơn tái tạo view này từ view kia.
+- **Hợp với dữ liệu đa phương thức** (ảnh và độ sâu; về sau là ảnh và văn bản trong CLIP, mục 9).
+- **Cái giá:** như các phương pháp contrastive khác, cần rất nhiều mẫu âm (memory bank).
 
 <a id="sfda"></a>
 ## 8. Source-free domain adaptation: SHOT
 
-**Bối cảnh:** mô hình huấn luyện ở **miền nguồn** (có nhãn) cần chạy ở **miền đích** (không nhãn, khác phân phối). 
+**Bối cảnh:** mô hình huấn luyện ở **miền nguồn** (có nhãn) cần chạy ở **miền đích** (không nhãn, khác phân phối). Trong SFDA ta **chỉ còn mô hình nguồn**, không còn dữ liệu nguồn (ví dụ vì quyền riêng tư), nên phải dùng lại các công cụ không giám sát đã học (entropy, phân cụm, pseudo-label) trên dữ liệu đích.
 
 | | UDA (Unsupervised DA) | SFDA (Source-free DA) |
 |---|---|---|
@@ -196,6 +264,8 @@ $$\mathcal{L}_{IM} = \underbrace{\frac{1}{n}\sum_i H(p_i)}_{\text{từng mẫu: 
 
 4. **Pseudo-label:** tính tâm mỗi lớp bằng trung bình đặc trưng có trọng số theo xác suất dự đoán, gán nhãn theo **khoảng cách cosine** tới tâm gần nhất, rồi tính lại tâm một lần. Loss cuối: $\mathcal{L}_{IM} + \beta\,\mathcal{L}_{CE}$.
 
+<figure class="fig"><img src="img/shot.webp" alt="Sơ đồ SHOT" loading="lazy"><figcaption><b>Hình 6.</b> <b>SHOT.</b> Classifier nguồn được giữ nguyên làm "giả thuyết" (hypothesis); chỉ extractor $g_t$ được học trên ảnh đích không nhãn.</figcaption></figure>
+
 > **💡 Ví dụ IM với 2 lớp, 2 mẫu** (log tự nhiên):
 >
 > | Dự đoán | Trung bình $H(p_i)$ | $H(\bar p)$ | $\mathcal{L}_{IM}$ |
@@ -205,7 +275,10 @@ $$\mathcal{L}_{IM} = \underbrace{\frac{1}{n}\sum_i H(p_i)}_{\text{từng mẫu: 
 > | $(0.5,0.5)$, $(0.5,0.5)$: không chắc | 0.693 | 0.693 | 0 |
 > | $(0.9,0.1)$, $(0.2,0.8)$ | 0.413 | 0.688 | $-0.275$ |
 
-**Ví dụ y khoa** (Bateson et al., MedIA 2022): phân đoạn tuyến tiền liệt trên MRI, nguồn là máy Siemens 3T (Radboud), đích là máy Philips 1.5T (BMC). Họ dùng entropy kết hợp **tiên nghiệm về tỉ lệ diện tích** của cơ quan để tránh sụp đổ.
+**Ví dụ y khoa** (Bateson et al., MedIA 2022):
+- **Vì sao cần SFDA:** quy định về quyền riêng tư giữ ảnh của bệnh viện A ở lại bệnh viện A; chỉ **mô hình** được chia sẻ. Bệnh viện B không có nhãn, và máy chụp khác làm thống kê ảnh thay đổi nên độ chính xác giảm.
+- **Thí nghiệm:** phân đoạn tuyến tiền liệt trên MRI, nguồn là máy Siemens 3T (Radboud UMC), đích là máy Philips 1.5T (Boston Medical Center), không dùng ảnh nguồn. Bài báo còn thử cột sống giữa các loại MRI và tim từ MRI sang CT.
+- **Công thức giống SHOT:** cực tiểu entropy dự đoán trên ảnh đích, cộng một **tiên nghiệm về tỉ lệ các lớp** (kiến thức giải phẫu) để mô hình không thể đoán "toàn bộ là nền".
 
 > **⚠️ Thất bại thầm lặng:** không có nhãn miền đích thì không có tín hiệu báo lỗi. Loss có thể giảm đẹp trong khi mô hình tự tin dự đoán sai. Trong y khoa luôn cần một tập kiểm tra có nhãn ở miền đích trước khi dùng thật.
 
@@ -214,25 +287,25 @@ $$\mathcal{L}_{IM} = \underbrace{\frac{1}{n}\sum_i H(p_i)}_{\text{từng mẫu: 
 
 | Ứng dụng | Cách dùng dữ liệu không nhãn |
 |---|---|
-| **UDA với DANN** (Ganin & Lempitsky 2015) | Thêm bộ phân biệt miền; lớp **gradient reversal** đảo dấu gradient để extractor học đặc trưng không phân biệt được miền |
-| **Semi-supervised** | Pseudo-label hoặc ép nhất quán dự đoán trên phần không nhãn |
-| **Pretraining** | Tiền huấn luyện SSL trên dữ liệu lớn, fine-tune với ít nhãn |
-| **CLIP** | Contrastive giữa ảnh và chú thích văn bản; phân loại **zero-shot** bằng cách so ảnh với câu "A photo of a {class}" |
+| **UDA với DANN** (Ganin & Lempitsky 2015). Dùng cho y khoa (bệnh viện, máy chụp mới), xe tự lái (thành phố, thời tiết mới), viễn thám | Thêm bộ phân biệt miền; lớp **gradient reversal** đảo dấu gradient để extractor học đặc trưng không phân biệt được miền |
+| **Semi-supervised** | Huấn luyện chung: loss có giám sát trên phần có nhãn + loss không giám sát (pseudo-label, nhất quán dự đoán) trên phần không nhãn |
+| **Pretraining** | Tiền huấn luyện SSL cho điểm khởi tạo tốt và tổng quát hơn, rồi fine-tune với ít nhãn |
+| **Multimodal: CLIP** | Contrastive giữa ảnh và chú thích văn bản; phân loại **zero-shot** bằng cách so ảnh với câu "A photo of a {class}" |
 
-CLIP là instance discrimination trên hai **phương thức** (ảnh và văn bản): trong một batch $N$ cặp, mỗi ảnh phải nhận ra đúng chú thích của nó trong $N$ chú thích.
+CLIP là instance discrimination trên hai **phương thức** (ảnh và văn bản): trong một batch $N$ cặp, mỗi ảnh phải nhận ra đúng chú thích của nó trong $N$ chú thích: cặp khớp là dương, mọi cặp khác trong batch là âm.
 
 <a id="collapse"></a>
 ## 10. Sụp đổ biểu diễn và cách chặn
 
 Nếu chỉ yêu cầu "hai view phải giống nhau", lời giải dễ nhất là **ánh xạ mọi ảnh về cùng một vector**: loss bằng 0 nhưng biểu diễn vô dụng. Mỗi phương pháp có một cơ chế chặn riêng:
 
-| Phương pháp | Cơ chế chống sụp đổ |
-|---|---|
-| DeepCluster | Xử lý cụm rỗng + lấy mẫu đều theo pseudo-label |
-| CMC, SimCLR, MoCo | **Mẫu âm**: phải đẩy ảnh khác ra xa |
-| SwAV | Ràng buộc **chia đều** prototype (Sinkhorn-Knopp) |
-| BYOL | Nhánh **predictor** + mạng đích cập nhật bằng **EMA**, không cần mẫu âm |
-| SHOT | Số hạng **đa dạng** $-H(\bar p)$ trong IM |
+| Phương pháp | Sụp đổ trông như thế nào | Cơ chế chống sụp đổ |
+|---|---|---|
+| DeepCluster | Cụm rỗng; phần lớn ảnh dồn vào vài cụm | Gán lại tâm cho cụm rỗng + lấy mẫu đều theo pseudo-label |
+| CMC, SimCLR, MoCo | Mọi embedding giống hệt nhau | **Mẫu âm**: phải đẩy ảnh khác ra xa |
+| SwAV | Mọi ảnh nhận cùng một code | Ràng buộc **chia đều** prototype (Sinkhorn-Knopp) |
+| BYOL (không mẫu âm) | Đầu ra là hằng số | Nhánh **predictor** + mạng đích cập nhật chậm bằng **EMA** |
+| SHOT | Mọi mẫu đích bị xếp vào một lớp | Số hạng **đa dạng** $-H(\bar p)$ trong IM |
 
 **Cách phát hiện:** theo dõi độ lệch chuẩn của đặc trưng theo từng chiều, hoặc phân phối kích thước cụm. Độ lệch chuẩn về gần 0 hay một cụm chiếm gần hết dữ liệu là dấu hiệu sụp đổ.
 
@@ -241,16 +314,29 @@ Nếu chỉ yêu cầu "hai view phải giống nhau", lời giải dễ nhất 
 
 | Phương pháp | Ý chính |
 |---|---|
-| SimCLR | Contrastive với mẫu âm trong batch lớn, augmentation mạnh, projection head |
-| MoCo | Hàng đợi mẫu âm + encoder momentum |
-| BYOL | Không cần mẫu âm: predictor + EMA |
-| SCAN | Pretext để tìm láng giềng, rồi phân cụm dựa trên láng giềng |
-| DINO, DINOv2, DINOv3 | Self-distillation giữa student và teacher (EMA) trên ViT |
-| MAE | Che 75% patch ảnh và tái tạo lại; ảnh 224×224 với patch 16×16 chỉ còn 49/196 patch đi vào encoder |
-| I-JEPA | Dự đoán biểu diễn (không phải pixel) của vùng bị che |
-| TENT, NRC, AaD | Thích nghi lúc test và SFDA dựa trên láng giềng |
+| Phương pháp | Nơi công bố | Ý chính |
+|---|---|---|
+| SimCLR | Chen et al., ICML 2020 | Instance discrimination, augmentation mạnh, batch lớn làm mẫu âm |
+| MoCo | He et al., CVPR 2020 | Hàng đợi mẫu âm + encoder momentum |
+| BYOL | Grill et al., NeurIPS 2020 | Không cần mẫu âm: mạng online dự đoán mạng đích momentum |
+| SwAV | Caron et al., NeurIPS 2020 | Phân cụm online, hoán đổi code giữa hai view (mục 5.3) |
+| SCAN | Van Gansbeke et al., ECCV 2020 | Phân cụm trên đặc trưng tự học để phân loại ảnh không cần nhãn |
+| DINO, DINOv2, DINOv3 | Caron et al., ICCV 2021; Oquab et al., TMLR 2024; Siméoni et al., arXiv 2025 | Self-distillation với ViT, mở rộng thành foundation model cho thị giác |
+| MAE | He et al., CVPR 2022 | Che 75% patch rồi tái tạo; ảnh 224×224, patch 16×16 thì chỉ 49/196 patch vào encoder |
+| I-JEPA | Assran et al., CVPR 2023 | Dự đoán vùng bị che trong không gian biểu diễn, không phải pixel |
+| TENT | Wang et al., ICLR 2021 | Cực tiểu entropy lúc test |
+| NRC, AaD | Yang et al., NeurIPS 2021 và 2022 | SFDA dựa trên láng giềng |
 
-Slide bài có ba demo: DeepCluster, CMC (Colab) và DINOv2 + k-means.
+<a id="demo"></a>
+### Ba demo trong buổi học
+
+| Demo | Nội dung | Nên để ý |
+|---|---|---|
+| 1. DeepCluster | Vòng lặp phân cụm → pseudo-label → huấn luyện | Kích thước các cụm qua từng epoch: có cụm rỗng hay cụm khổng lồ không; NMI có tăng không |
+| 2. CMC | Hai view (ví dụ L và ab), mỗi view một encoder, InfoNCE với memory bank | Ảnh hưởng của $\tau$ và số mẫu âm lên loss và linear probe |
+| 3. DINOv2 + k-means | Trích đặc trưng bằng DINOv2 đã huấn luyện sẵn rồi chạy k-means | Phân cụm trên đặc trưng tốt cho cụm có nghĩa hơn hẳn phân cụm trên pixel (mục 5.1) |
+
+Notebook demo nằm trong tài liệu của giảng viên.
 
 <a id="tong-ket"></a>
 ## 12. Tổng kết

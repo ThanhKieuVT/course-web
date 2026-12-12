@@ -125,7 +125,7 @@ OPT_IMPL=solution python3 -m unittest discover -s tests -v     # kiểm tra lờ
 OPT_IMPL=solution python3 experiments.py                       # sinh outputs/*.png, results.csv
 ```
 
-Bài Self/Unsupervised Learning (`m06w02-unsupervised`) có project Python thuần, 18 test, không cần gói ngoài:
+Bài Self/Unsupervised Learning (`m06w02-unsupervised`) có project Python thuần, 19 test, không cần gói ngoài:
 
 ```bash
 cd content/courses/ai/lessons/m06w02-unsupervised/project
