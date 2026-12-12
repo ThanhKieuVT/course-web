@@ -26,6 +26,22 @@
     { "id": "bias-correction", "name": "Bias correction", "lesson": "m06w02-optimizers", "anchor": "bias-correction", "requires": ["ewa"], "summary": "Chia cho 1 − βᵗ để bù việc trung bình trượt khởi tạo bằng 0." },
     { "id": "adam", "name": "Adam", "lesson": "m06w02-optimizers", "anchor": "adam", "requires": ["momentum", "rmsprop", "bias-correction"], "summary": "Momentum + RMSProp + bias correction; bước đầu mỗi tham số dịch đúng α." },
     { "id": "weight-decay", "name": "L2 regularization vs weight decay", "lesson": "m06w02-optimizers", "anchor": "l2-weight-decay", "requires": ["gradient-descent", "overfitting"], "summary": "Với GD thuần hai cách tương đương (λ = αλ′); với Adam thì không." },
-    { "id": "adamw", "name": "AdamW", "lesson": "m06w02-optimizers", "anchor": "adamw", "requires": ["adam", "weight-decay"], "summary": "Tách weight decay khỏi phần thích nghi: mọi tham số co cùng tỉ lệ (1 − αλ)." }
+    { "id": "adamw", "name": "AdamW", "lesson": "m06w02-optimizers", "anchor": "adamw", "requires": ["adam", "weight-decay"], "summary": "Tách weight decay khỏi phần thích nghi: mọi tham số co cùng tỉ lệ (1 − αλ)." },
+
+    { "id": "ssl-overview", "name": "Self-supervised & Unsupervised learning", "lesson": "m06w02-unsupervised", "anchor": "boi-canh", "requires": ["loss-function"], "summary": "Học biểu diễn từ dữ liệu không nhãn; SSL tự sinh nhãn từ chính dữ liệu." },
+    { "id": "pretext-task", "name": "Pretext task", "lesson": "m06w02-unsupervised", "anchor": "pretext", "requires": ["ssl-overview"], "summary": "Bài toán giả có đáp án tự sinh: tô màu, inpainting, xoay ảnh, jigsaw." },
+    { "id": "infonce", "name": "Instance discrimination & InfoNCE", "lesson": "m06w02-unsupervised", "anchor": "instance-discrimination", "requires": ["ssl-overview"], "summary": "Kéo hai view của cùng ảnh lại gần, đẩy ảnh khác ra xa; cận dưới I ≥ log N − L." },
+    { "id": "temperature", "name": "Temperature τ", "lesson": "m06w02-unsupervised", "anchor": "instance-discrimination", "requires": ["infonce"], "summary": "τ nhỏ làm softmax nhọn, tập trung vào mẫu âm khó." },
+    { "id": "kmeans", "name": "k-means", "lesson": "m06w02-unsupervised", "anchor": "kmeans", "requires": ["ssl-overview"], "summary": "Lặp gán–cập nhật để cực tiểu tổng bình phương khoảng cách; hội tụ tới cực tiểu địa phương." },
+    { "id": "deepcluster", "name": "DeepCluster", "lesson": "m06w02-unsupervised", "anchor": "deepcluster", "requires": ["kmeans", "backprop"], "summary": "Phân cụm offline toàn bộ dữ liệu mỗi epoch, dùng chỉ số cụm làm pseudo-label." },
+    { "id": "swav", "name": "SwAV", "lesson": "m06w02-unsupervised", "anchor": "swav", "requires": ["deepcluster", "infonce"], "summary": "Phân cụm online với prototype, Sinkhorn-Knopp chia đều và swapped prediction." },
+    { "id": "ssl-evaluation", "name": "Đánh giá biểu diễn", "lesson": "m06w02-unsupervised", "anchor": "danh-gia", "requires": ["ssl-overview"], "summary": "Linear probe, k-NN, ít nhãn và transfer trên encoder đóng băng." },
+    { "id": "cluster-metrics", "name": "ACC, NMI, ARI", "lesson": "m06w02-unsupervised", "anchor": "danh-gia", "requires": ["kmeans"], "summary": "Chỉ số phân cụm không phụ thuộc tên cụm; ACC dùng ánh xạ Hungarian." },
+    { "id": "cmc", "name": "Contrastive Multiview Coding", "lesson": "m06w02-unsupervised", "anchor": "cmc", "requires": ["infonce"], "summary": "Contrastive giữa nhiều view của ảnh, encoder riêng từng view, memory bank." },
+    { "id": "sfda", "name": "Domain adaptation: UDA và SFDA", "lesson": "m06w02-unsupervised", "anchor": "sfda", "requires": ["ssl-overview"], "summary": "Thích nghi sang miền đích không nhãn; SFDA không còn dữ liệu nguồn." },
+    { "id": "shot", "name": "SHOT", "lesson": "m06w02-unsupervised", "anchor": "sfda", "requires": ["sfda"], "summary": "Đóng băng classifier, học extractor bằng information maximization và pseudo-label." },
+    { "id": "dann", "name": "DANN & gradient reversal", "lesson": "m06w02-unsupervised", "anchor": "ung-dung", "requires": ["sfda", "backprop"], "summary": "Đảo dấu gradient từ bộ phân biệt miền để học đặc trưng bất biến miền." },
+    { "id": "clip", "name": "CLIP & zero-shot", "lesson": "m06w02-unsupervised", "anchor": "ung-dung", "requires": ["infonce"], "summary": "Contrastive ảnh–văn bản; phân loại zero-shot bằng câu mô tả lớp." },
+    { "id": "collapse", "name": "Sụp đổ biểu diễn", "lesson": "m06w02-unsupervised", "anchor": "collapse", "requires": ["infonce", "swav", "shot"], "summary": "Lời giải tầm thường ánh xạ mọi ảnh về một điểm; mỗi phương pháp có cơ chế chặn riêng." }
   ]
 }

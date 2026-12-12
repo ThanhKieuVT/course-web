@@ -51,6 +51,38 @@
             "module": "optimizers",
             "snippet": "import numpy as np\nopt = load_student()   # file optimizers.py của bạn\n\n# GD trên f(w) = (w-3)^2, xuất phát w0 = 5, alpha = 0.25\npath = opt.run(opt.GD(lr=0.25), [5.0], lambda w: 2 * (w - 3), 3)\nprint(path[:, 0])   # mong đợi: [5.   4.   3.5  3.25]\n"
           }
+        },
+        {
+          "id": "m06w02-unsupervised",
+          "code": "M06W02",
+          "title": "Self/Unsupervised Learning",
+          "subtitle": "Pretext task, InfoNCE, DeepCluster, SwAV, CMC và SHOT",
+          "path": "lessons/m06w02-unsupervised",
+          "sources": [
+            "[Slide] Self/Unsupervised Learning — Thanh Huy (AIO2026)"
+          ],
+          "status": "ready",
+          "resources": [
+            {
+              "type": "slide",
+              "label": "Slide: Self/Unsupervised Learning",
+              "url": null
+            }
+          ],
+          "downloads": [
+            "starter/unsup.py",
+            "tests/test_unsup.py"
+          ],
+          "codelab": {
+            "edit": "starter/unsup.py",
+            "support": [
+              "tests/test_unsup.py"
+            ],
+            "packages": [],
+            "tests": "tests",
+            "module": "unsup",
+            "snippet": "u = load_student()   # file unsup.py của bạn\n\n# InfoNCE: s+ = 0.8, ba mẫu âm, tau = 1\nprint(round(u.info_nce(0.8, [0.5, 0.1, -0.3], 1.0), 3))   # mong đợi: 0.944\n\n# Phân cụm hoàn hảo nhưng tên cụm bị đổi\nprint(u.cluster_accuracy([0, 0, 1, 1, 2, 2], [2, 2, 0, 0, 1, 1]))   # mong đợi: 1.0\n"
+          }
         }
       ]
     }

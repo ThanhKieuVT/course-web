@@ -1,0 +1,670 @@
+{
+ "schema_version": 1,
+ "lesson": "m06w02-unsupervised",
+ "title": "Quiz — Self/Unsupervised Learning",
+ "questions": [
+  {
+   "id": "q01",
+   "type": "single",
+   "level": "dễ",
+   "concept": "ssl-overview",
+   "prompt": "Điểm khác biệt cốt lõi giữa **self-supervised learning** và supervised learning là gì?",
+   "options": [
+    {
+     "text": "Nhãn dùng để huấn luyện được tự sinh ra từ chính dữ liệu",
+     "correct": true,
+     "why": "Ví dụ: tự xoay ảnh rồi lấy góc xoay làm nhãn."
+    },
+    {
+     "text": "Self-supervised không dùng hàm loss",
+     "correct": false,
+     "why": "Vẫn có loss (cross-entropy, InfoNCE…), chỉ là nhãn không do người gán."
+    },
+    {
+     "text": "Self-supervised chỉ dùng được với dữ liệu văn bản",
+     "correct": false,
+     "why": "Bài này toàn ví dụ trên ảnh."
+    },
+    {
+     "text": "Self-supervised luôn cho độ chính xác cao hơn supervised",
+     "correct": false,
+     "why": "Không có bảo đảm như vậy; mục tiêu là tận dụng dữ liệu không nhãn."
+    }
+   ],
+   "explanation": "SSL tạo tín hiệu giám sát từ chính dữ liệu, rồi dùng biểu diễn học được cho tác vụ thật."
+  },
+  {
+   "id": "q02",
+   "type": "single",
+   "level": "dễ",
+   "concept": "pretext-task",
+   "prompt": "Pretext task nào dưới đây là **pixel-level** (đầu ra là ảnh, dùng reconstruction loss)?",
+   "options": [
+    {
+     "text": "Inpainting: điền vùng ảnh bị che",
+     "correct": true,
+     "why": "Đầu ra là pixel, so với ảnh gốc bằng $d(\\hat x, x)$."
+    },
+    {
+     "text": "Đoán góc xoay 0/90/180/270",
+     "correct": false,
+     "why": "Đây là instance-level: phân loại 4 lớp."
+    },
+    {
+     "text": "Jigsaw: đoán hoán vị các mảnh",
+     "correct": false,
+     "why": "Instance-level: phân loại hoán vị."
+    },
+    {
+     "text": "Đoán vị trí tương đối của hai mảnh",
+     "correct": false,
+     "why": "Instance-level: phân loại hướng."
+    }
+   ],
+   "explanation": "Pixel-level: tô màu, inpainting. Instance-level: rotation, jigsaw, relative position."
+  },
+  {
+   "id": "q03",
+   "type": "numeric",
+   "level": "dễ",
+   "concept": "pretext-task",
+   "prompt": "Dùng pretext task rotation (4 góc), một batch gồm 32 ảnh gốc không nhãn sinh ra bao nhiêu mẫu huấn luyện có nhãn?",
+   "answer": 128,
+   "tolerance": 0,
+   "explanation": "Mỗi ảnh cho 4 mẫu (0°, 90°, 180°, 270°): $32\\times4=128$."
+  },
+  {
+   "id": "q04",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "pretext-task",
+   "prompt": "Vì sao pretext task **rotation** kém hiệu quả với ảnh vệ tinh chụp thẳng từ trên xuống?",
+   "options": [
+    {
+     "text": "Ảnh loại này không có hướng \"đúng\", nên góc xoay không đoán được từ nội dung",
+     "correct": true,
+     "why": "Mạng không có manh mối ngữ nghĩa để biết ảnh đã bị xoay."
+    },
+    {
+     "text": "Ảnh vệ tinh quá lớn để xoay",
+     "correct": false,
+     "why": "Kích thước không phải vấn đề."
+    },
+    {
+     "text": "Cross-entropy không dùng được với 4 lớp",
+     "correct": false,
+     "why": "Cross-entropy dùng được với bất kỳ số lớp nào."
+    },
+    {
+     "text": "Xoay ảnh làm mất pixel",
+     "correct": false,
+     "why": "Xoay 90° là hoán vị pixel, không mất thông tin."
+    }
+   ],
+   "explanation": "Pretext task chỉ tốt khi muốn giải nó thì phải hiểu nội dung. Không có hướng chuẩn thì bài toán giả mất ý nghĩa."
+  },
+  {
+   "id": "q05",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "infonce",
+   "prompt": "Tính InfoNCE (log tự nhiên) với $s^+=0.8$, ba mẫu âm $0.5,\\ 0.1,\\ -0.3$ và $\\tau=1$. Làm tròn 3 chữ số thập phân.",
+   "answer": 0.944,
+   "tolerance": 0.002,
+   "explanation": "$e^{0.8}=2.226$; mẫu số $=2.226+1.649+1.105+0.741=5.720$; $\\mathcal{L}=-\\ln(2.226/5.720)=0.944$.",
+   "hint": "Mẫu số gồm cả $e^{s^+/\\tau}$."
+  },
+  {
+   "id": "q06",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "infonce",
+   "prompt": "Cùng ví dụ trên ($s^+=0.8$; âm $0.5, 0.1, -0.3$) nhưng $\\tau=0.1$. Xác suất softmax gán cho cặp dương là bao nhiêu? Làm tròn 2 chữ số.",
+   "answer": 0.95,
+   "tolerance": 0.01,
+   "explanation": "Chia cho 0.1: logit $8, 5, 1, -3$. $e^8/(e^8+e^5+e^1+e^{-3}) \\approx 0.952$."
+  },
+  {
+   "id": "q07",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "temperature",
+   "prompt": "Giảm temperature $\\tau$ trong InfoNCE có tác dụng gì?",
+   "options": [
+    {
+     "text": "Softmax nhọn hơn, loss tập trung vào các mẫu âm khó",
+     "correct": true,
+     "why": "Chia cho $\\tau$ nhỏ phóng to khoảng cách giữa các điểm số."
+    },
+    {
+     "text": "Làm mọi mẫu âm có trọng số như nhau",
+     "correct": false,
+     "why": "Đó là xu hướng khi $\\tau$ lớn."
+    },
+    {
+     "text": "Không ảnh hưởng vì $\\tau$ triệt tiêu ở tử và mẫu",
+     "correct": false,
+     "why": "$\\tau$ nằm trong số mũ nên không triệt tiêu."
+    },
+    {
+     "text": "Tăng số mẫu âm",
+     "correct": false,
+     "why": "Số mẫu âm không đổi."
+    }
+   ],
+   "explanation": "Ví dụ trong bài: $\\tau$ từ 1 xuống 0.1 làm xác suất cặp dương tăng từ 0.39 lên 0.95."
+  },
+  {
+   "id": "q08",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "infonce",
+   "prompt": "Encoder chưa học gì cho mọi điểm số bằng nhau. Với 1 cặp dương và 7 mẫu âm, InfoNCE (log tự nhiên) bằng bao nhiêu? Làm tròn 3 chữ số.",
+   "answer": 2.079,
+   "tolerance": 0.002,
+   "explanation": "Mọi logit bằng nhau nên xác suất cặp dương $=1/8$, $\\mathcal{L}=\\ln 8\\approx2.079$."
+  },
+  {
+   "id": "q09",
+   "type": "single",
+   "level": "khó",
+   "concept": "infonce",
+   "prompt": "Vì sao các phương pháp như CMC dùng **memory bank** chứa hàng chục nghìn mẫu âm?",
+   "options": [
+    {
+     "text": "Cận dưới $I \\ge \\log N - \\mathcal{L}$ không vượt quá $\\log N$, nên cần $N$ lớn để cận có thể chặt",
+     "correct": true,
+     "why": "CMC dùng 16,384 mẫu âm."
+    },
+    {
+     "text": "Memory bank thay thế cho augmentation",
+     "correct": false,
+     "why": "Vẫn cần augmentation/nhiều view để tạo cặp dương."
+    },
+    {
+     "text": "Để giảm bộ nhớ GPU",
+     "correct": false,
+     "why": "Memory bank tốn thêm bộ nhớ, đổi lại không cần batch khổng lồ."
+    },
+    {
+     "text": "Vì InfoNCE chỉ định nghĩa khi có trên 10,000 mẫu âm",
+     "correct": false,
+     "why": "InfoNCE định nghĩa với bất kỳ $N\\ge2$."
+    }
+   ],
+   "explanation": "Memory bank cho nhiều mẫu âm mà không cần batch lớn."
+  },
+  {
+   "id": "q10",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "kmeans",
+   "prompt": "6 điểm $(0,0),(1,0),(0,1),(5,5),(6,5),(5,6)$, tâm khởi tạo $(0,0)$ và $(1,0)$. Sau bước **gán** đầu tiên, giá trị mục tiêu $J=\\sum\\lVert x_i-\\mu_{c(i)}\\rVert^2$ là bao nhiêu?",
+   "answer": 144,
+   "tolerance": 0,
+   "explanation": "$(0,0)\\to0$; $(1,0)\\to0$; $(0,1)$ về $(0,0)$: 1; ba điểm xa về $(1,0)$: $41+50+52$. Tổng 144.",
+   "hint": "Điểm $(0,1)$ cách hai tâm bằng bao nhiêu?"
+  },
+  {
+   "id": "q11",
+   "type": "single",
+   "level": "dễ",
+   "concept": "kmeans",
+   "prompt": "Phát biểu nào đúng về k-means?",
+   "options": [
+    {
+     "text": "Hội tụ, nhưng chỉ tới cực tiểu địa phương phụ thuộc khởi tạo",
+     "correct": true,
+     "why": "Mỗi bước không tăng $J$, nhưng không bảo đảm tối ưu toàn cục."
+    },
+    {
+     "text": "Luôn tìm được cực tiểu toàn cục",
+     "correct": false,
+     "why": "Khởi tạo khác có thể cho kết quả khác."
+    },
+    {
+     "text": "Không cần chọn số cụm $k$",
+     "correct": false,
+     "why": "$k$ là siêu tham số."
+    },
+    {
+     "text": "Mỗi vòng lặp có thể làm $J$ tăng",
+     "correct": false,
+     "why": "Cả bước gán và bước cập nhật đều không làm $J$ tăng."
+    }
+   ],
+   "explanation": "Thực tế thường chạy nhiều lần với khởi tạo khác nhau."
+  },
+  {
+   "id": "q12",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "deepcluster",
+   "prompt": "Trong DeepCluster, vì sao mỗi epoch phải khởi tạo lại lớp phân loại (classifier head)?",
+   "options": [
+    {
+     "text": "Chỉ số cụm của lần phân cụm mới không tương ứng với chỉ số cũ",
+     "correct": true,
+     "why": "Cụm số 5 của epoch này có thể là cụm số 812 của epoch trước."
+    },
+    {
+     "text": "Để giảm overfitting bằng dropout",
+     "correct": false,
+     "why": "Không liên quan."
+    },
+    {
+     "text": "Vì số cụm $k$ thay đổi mỗi epoch",
+     "correct": false,
+     "why": "$k$ cố định (10,000)."
+    },
+    {
+     "text": "Vì classifier được huấn luyện bằng k-means",
+     "correct": false,
+     "why": "Classifier huấn luyện bằng cross-entropy."
+    }
+   ],
+   "explanation": "Pseudo-label đổi tên giữa các epoch nên head cũ vô nghĩa."
+  },
+  {
+   "id": "q13",
+   "type": "single",
+   "level": "khó",
+   "concept": "deepcluster",
+   "prompt": "DeepCluster gặp hiện tượng một cụm khổng lồ chứa gần hết ảnh. Biện pháp nào trong bài báo xử lý trực tiếp vấn đề này?",
+   "options": [
+    {
+     "text": "Lấy mẫu với xác suất tỉ lệ nghịch kích thước cụm",
+     "correct": true,
+     "why": "Mỗi pseudo-label đóng góp như nhau, mạng không thể chỉ đoán cụm lớn."
+    },
+    {
+     "text": "Lọc Sobel ở đầu vào",
+     "correct": false,
+     "why": "Sobel bỏ màu để mạng dựa vào hình dạng, không xử lý mất cân bằng cụm."
+    },
+    {
+     "text": "Giảm chiều bằng PCA",
+     "correct": false,
+     "why": "PCA giúp k-means nhanh và ổn định hơn."
+    },
+    {
+     "text": "Tăng learning rate",
+     "correct": false,
+     "why": "Không giải quyết tham số hóa tầm thường."
+    }
+   ],
+   "explanation": "Hai bẫy: cụm rỗng (tách lại tâm) và tham số hóa tầm thường (lấy mẫu đều)."
+  },
+  {
+   "id": "q14",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "deepcluster",
+   "prompt": "Pseudo-label của 4 ảnh là $[0,0,0,1]$ (chỉ 2 cụm có điểm). Lấy mẫu đều theo cụm: tổng xác suất chọn ảnh thuộc cụm 1 là bao nhiêu?",
+   "answer": 0.5,
+   "tolerance": 0.001,
+   "explanation": "Mỗi cụm có điểm nhận tổng 1/2; ảnh duy nhất của cụm 1 nhận 0.5, mỗi ảnh cụm 0 nhận 1/6."
+  },
+  {
+   "id": "q15",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "swav",
+   "prompt": "Cơ chế nào giúp SwAV tránh việc mọi ảnh dồn về một prototype?",
+   "options": [
+    {
+     "text": "Ràng buộc chia đều khi tính code bằng Sinkhorn-Knopp",
+     "correct": true,
+     "why": "Trong batch, mỗi prototype nhận số mẫu xấp xỉ bằng nhau."
+    },
+    {
+     "text": "Memory bank 16,384 mẫu âm",
+     "correct": false,
+     "why": "Đó là CMC."
+    },
+    {
+     "text": "Mạng đích cập nhật EMA và predictor",
+     "correct": false,
+     "why": "Đó là BYOL."
+    },
+    {
+     "text": "Lọc Sobel",
+     "correct": false,
+     "why": "Đó là bước tiền xử lý của DeepCluster."
+    }
+   ],
+   "explanation": "SwAV phân cụm online với ràng buộc equal partition, rồi dự đoán chéo code giữa hai view."
+  },
+  {
+   "id": "q16",
+   "type": "single",
+   "level": "dễ",
+   "concept": "swav",
+   "prompt": "\"Swapped prediction\" trong SwAV nghĩa là gì?",
+   "options": [
+    {
+     "text": "Dùng đặc trưng view 1 để dự đoán code của view 2 và ngược lại",
+     "correct": true,
+     "why": "Hai view phải đồng ý về cụm."
+    },
+    {
+     "text": "Hoán đổi encoder giữa các epoch",
+     "correct": false,
+     "why": "Chỉ có một encoder dùng chung."
+    },
+    {
+     "text": "Đổi nhãn thật giữa các lớp",
+     "correct": false,
+     "why": "Không có nhãn thật."
+    },
+    {
+     "text": "Hoán vị các mảnh ảnh như jigsaw",
+     "correct": false,
+     "why": "Đó là pretext task jigsaw."
+    }
+   ],
+   "explanation": "Swapped prediction là cách SwAV dùng hai view thay cho cặp dương/âm."
+  },
+  {
+   "id": "q17",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "ssl-evaluation",
+   "prompt": "Linear probe đánh giá một biểu diễn tự học như thế nào?",
+   "options": [
+    {
+     "text": "Đóng băng encoder, huấn luyện một lớp tuyến tính trên đặc trưng",
+     "correct": true,
+     "why": "Đo xem thông tin lớp có tách được tuyến tính không."
+    },
+    {
+     "text": "Fine-tune toàn bộ mạng với 100% nhãn",
+     "correct": false,
+     "why": "Khi đó chất lượng biểu diễn ban đầu bị che lấp."
+    },
+    {
+     "text": "Chạy k-means rồi đếm số cụm",
+     "correct": false,
+     "why": "Không đo được chất lượng so với nhãn."
+    },
+    {
+     "text": "Đo loss InfoNCE trên tập test",
+     "correct": false,
+     "why": "Loss tự giám sát thấp không bảo đảm hữu ích cho tác vụ thật."
+    }
+   ],
+   "explanation": "Các giao thức khác: k-NN, ít nhãn (1%/10%), transfer."
+  },
+  {
+   "id": "q18",
+   "type": "numeric",
+   "level": "trung bình",
+   "concept": "cluster-metrics",
+   "prompt": "Nhãn thật $[0,0,0,1,1,1]$, cụm dự đoán $[1,1,0,0,0,0]$. ACC (ánh xạ cụm→lớp tốt nhất) bằng bao nhiêu? Làm tròn 3 chữ số.",
+   "answer": 0.833,
+   "tolerance": 0.002,
+   "explanation": "Ánh xạ cụm 1→lớp 0, cụm 0→lớp 1: đúng 2 + 3 = 5/6 ≈ 0.833."
+  },
+  {
+   "id": "q19",
+   "type": "single",
+   "level": "dễ",
+   "concept": "cluster-metrics",
+   "prompt": "Vì sao không tính accuracy trực tiếp giữa chỉ số cụm và nhãn lớp?",
+   "options": [
+    {
+     "text": "Tên cụm là tùy ý; cần tìm ánh xạ cụm→lớp tốt nhất (Hungarian) trước",
+     "correct": true,
+     "why": "Nếu không, phân cụm hoàn hảo vẫn có thể cho accuracy 0."
+    },
+    {
+     "text": "Vì số cụm luôn lớn hơn số lớp",
+     "correct": false,
+     "why": "Không nhất thiết."
+    },
+    {
+     "text": "Vì k-means không trả về chỉ số cụm",
+     "correct": false,
+     "why": "k-means trả về chỉ số cụm."
+    },
+    {
+     "text": "Vì accuracy chỉ dùng cho hồi quy",
+     "correct": false,
+     "why": "Accuracy dùng cho phân loại."
+    }
+   ],
+   "explanation": "ACC, NMI, ARI đều không phụ thuộc cách đặt tên cụm."
+  },
+  {
+   "id": "q20",
+   "type": "numeric",
+   "level": "dễ",
+   "concept": "cmc",
+   "prompt": "CMC với 4 view theo kiểu **full graph** cần bao nhiêu hàm mục tiêu contrastive (mỗi cặp view một hàm)?",
+   "answer": 6,
+   "tolerance": 0,
+   "explanation": "$\\binom{4}{2}=6$. Kiểu core view chỉ cần $4-1=3$."
+  },
+  {
+   "id": "q21",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "cmc",
+   "prompt": "Kết luận nào được nhóm tác giả CMC báo cáo?",
+   "options": [
+    {
+     "text": "Contrastive tốt hơn predictive, và thêm view thì biểu diễn tốt hơn",
+     "correct": true,
+     "why": "Hai kết luận chính trong slide."
+    },
+    {
+     "text": "Predictive (đoán view này từ view kia) luôn tốt hơn contrastive",
+     "correct": false,
+     "why": "Ngược lại."
+    },
+    {
+     "text": "Chỉ cần một view là đủ",
+     "correct": false,
+     "why": "Phương pháp dựa trên nhiều view."
+    },
+    {
+     "text": "Mọi view phải dùng chung một encoder",
+     "correct": false,
+     "why": "CMC dùng encoder riêng cho từng view."
+    }
+   ],
+   "explanation": "Thông tin chung giữa các view là phần cần giữ lại."
+  },
+  {
+   "id": "q22",
+   "type": "single",
+   "level": "dễ",
+   "concept": "sfda",
+   "prompt": "Khác biệt chính giữa SFDA và UDA là gì?",
+   "options": [
+    {
+     "text": "SFDA không được truy cập dữ liệu nguồn khi thích nghi, chỉ có mô hình nguồn",
+     "correct": true,
+     "why": "Thường vì quyền riêng tư hoặc bản quyền."
+    },
+    {
+     "text": "SFDA có nhãn ở miền đích",
+     "correct": false,
+     "why": "Cả hai đều không có nhãn miền đích."
+    },
+    {
+     "text": "UDA không dùng mạng nơ-ron",
+     "correct": false,
+     "why": "DANN là một mạng nơ-ron."
+    },
+    {
+     "text": "SFDA chỉ dùng cho văn bản",
+     "correct": false,
+     "why": "Ví dụ trong bài là ảnh MRI."
+    }
+   ],
+   "explanation": "SHOT là đại diện SFDA trong bài."
+  },
+  {
+   "id": "q23",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "shot",
+   "prompt": "Trong SHOT, phần nào của mô hình được **đóng băng** khi thích nghi sang miền đích?",
+   "options": [
+    {
+     "text": "Classifier $h$; chỉ huấn luyện feature extractor $g_t$",
+     "correct": true,
+     "why": "$h_t=h_s$ giữ kiến thức về lớp của miền nguồn."
+    },
+    {
+     "text": "Feature extractor $g$; chỉ huấn luyện classifier",
+     "correct": false,
+     "why": "Ngược lại."
+    },
+    {
+     "text": "Không đóng băng gì",
+     "correct": false,
+     "why": "Đóng băng classifier là ý chính."
+    },
+    {
+     "text": "Đóng băng cả hai, chỉ học pseudo-label",
+     "correct": false,
+     "why": "Khi đó không có gì để thích nghi."
+    }
+   ],
+   "explanation": "Ý tưởng: kéo đặc trưng miền đích về khớp với classifier cũ."
+  },
+  {
+   "id": "q24",
+   "type": "numeric",
+   "level": "khó",
+   "concept": "shot",
+   "prompt": "Tính $\\mathcal{L}_{IM}=\\frac1n\\sum_i H(p_i)-H(\\bar p)$ (log tự nhiên) cho hai dự đoán $p_1=(0.9,0.1)$, $p_2=(0.2,0.8)$. Làm tròn 3 chữ số.",
+   "answer": -0.275,
+   "tolerance": 0.002,
+   "explanation": "$H(p_1)=0.325$, $H(p_2)=0.500$, trung bình $0.413$; $\\bar p=(0.55,0.45)$, $H(\\bar p)=0.688$. $\\mathcal{L}_{IM}=-0.275$.",
+   "hint": "Kết quả có thể âm."
+  },
+  {
+   "id": "q25",
+   "type": "single",
+   "level": "khó",
+   "concept": "shot",
+   "prompt": "Bỏ số hạng $-H(\\bar p)$ khỏi IM loss thì điều gì dễ xảy ra?",
+   "options": [
+    {
+     "text": "Mô hình dự đoán tự tin nhưng dồn mọi mẫu về một lớp",
+     "correct": true,
+     "why": "Chỉ còn số hạng entropy từng mẫu, mà dự đoán $(1,0)$ cho mọi mẫu đã cho entropy 0."
+    },
+    {
+     "text": "Mô hình không bao giờ tự tin",
+     "correct": false,
+     "why": "Số hạng đầu vẫn ép tự tin."
+    },
+    {
+     "text": "Loss luôn âm",
+     "correct": false,
+     "why": "Không còn số hạng âm, loss $\\ge 0$."
+    },
+    {
+     "text": "Không ảnh hưởng gì",
+     "correct": false,
+     "why": "Số hạng đa dạng là cơ chế chống sụp đổ của SHOT."
+    }
+   ],
+   "explanation": "Trong bảng chống sụp đổ, SHOT dùng số hạng đa dạng."
+  },
+  {
+   "id": "q26",
+   "type": "multi",
+   "level": "trung bình",
+   "concept": "collapse",
+   "prompt": "Ghép mỗi phương pháp với cơ chế chống sụp đổ. Chọn **tất cả** cặp đúng.",
+   "options": [
+    {
+     "text": "SimCLR/MoCo — mẫu âm",
+     "correct": true,
+     "why": "Phải đẩy ảnh khác ra xa."
+    },
+    {
+     "text": "BYOL — predictor + mạng đích EMA",
+     "correct": true,
+     "why": "Không cần mẫu âm."
+    },
+    {
+     "text": "SwAV — chia đều prototype",
+     "correct": true,
+     "why": "Sinkhorn-Knopp."
+    },
+    {
+     "text": "SHOT — memory bank 16,384 mẫu âm",
+     "correct": false,
+     "why": "SHOT dùng số hạng đa dạng; memory bank là của CMC."
+    }
+   ],
+   "explanation": "Mọi phương pháp không nhãn đều phải chặn lời giải tầm thường bằng một cách nào đó."
+  },
+  {
+   "id": "q27",
+   "type": "single",
+   "level": "trung bình",
+   "concept": "dann",
+   "prompt": "Trong DANN, lớp **gradient reversal** làm gì?",
+   "options": [
+    {
+     "text": "Đảo dấu gradient từ bộ phân biệt miền khi truyền về extractor, để đặc trưng không phân biệt được miền",
+     "correct": true,
+     "why": "Extractor \"chống lại\" bộ phân biệt miền."
+    },
+    {
+     "text": "Đảo ngược thứ tự các lớp trong mạng",
+     "correct": false,
+     "why": "Không liên quan."
+    },
+    {
+     "text": "Đặt gradient về 0 để đóng băng extractor",
+     "correct": false,
+     "why": "Gradient bị đổi dấu, không bị xóa."
+    },
+    {
+     "text": "Đảo nhãn giữa miền nguồn và đích",
+     "correct": false,
+     "why": "Nhãn miền giữ nguyên; chỉ gradient đổi dấu."
+    }
+   ],
+   "explanation": "DANN là phương pháp UDA: cần cả dữ liệu nguồn."
+  },
+  {
+   "id": "q28",
+   "type": "single",
+   "level": "dễ",
+   "concept": "clip",
+   "prompt": "CLIP phân loại zero-shot một ảnh như thế nào?",
+   "options": [
+    {
+     "text": "So biểu diễn ảnh với biểu diễn các câu \"A photo of a {class}\", chọn câu giống nhất",
+     "correct": true,
+     "why": "Không cần huấn luyện thêm cho tập lớp mới."
+    },
+    {
+     "text": "Fine-tune lại trên từng tập dữ liệu mới",
+     "correct": false,
+     "why": "Đó không còn là zero-shot."
+    },
+    {
+     "text": "Chạy k-means trên ảnh",
+     "correct": false,
+     "why": "CLIP không phân cụm."
+    },
+    {
+     "text": "Đoán góc xoay của ảnh",
+     "correct": false,
+     "why": "Đó là pretext task rotation."
+    }
+   ],
+   "explanation": "CLIP học contrastive giữa ảnh và chú thích văn bản."
+  }
+ ]
+}

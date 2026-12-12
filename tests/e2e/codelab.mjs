@@ -11,7 +11,7 @@ const ROOT = path.resolve(HERE, "../..");
 const PORT = 8767;
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const SOLUTION = readFileSync(path.join(ROOT, "content/courses/ai/lessons/m06w02-optimizers/project/solution/optimizers.py"), "utf8");
-const ATC = (lesson, file) => readFileSync(path.join(ROOT, `content/courses/ai-thuc-chien/lessons/${lesson}/project/solution/${file}`), "utf8");
+const ATC = (lesson, file, course = "ai-thuc-chien") => readFileSync(path.join(ROOT, `content/courses/${course}/lessons/${lesson}/project/solution/${file}`), "utf8");
 let failed = 0;
 const ok = (c, n) => { console.log(`${c ? "  ok" : "  FAIL"}: ${n}`); if (!c) failed++; };
 
@@ -83,16 +83,17 @@ try {
     ["C3", "c3-rag-agent", "retrieval.py", "def chunk_words", 17],
     ["C0", "c0-classic-ml", "classic.py", "def entropy", 22],
     ["C1b", "c1b-deep-learning", "dlcalc.py", "def conv_output_size", 16],
+    ["M06W02-SSL", "m06w02-unsupervised", "unsup.py", "def rotation_batch", 18, "ai"],
   ];
-  for (const [code, lesson, file, marker, n] of ATC_LABS) {
-    await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=ai-thuc-chien&id=${lesson}&tab=project`, { waitUntil: "networkidle0" });
+  for (const [code, lesson, file, marker, n, course = "ai-thuc-chien"] of ATC_LABS) {
+    await page.goto(`http://127.0.0.1:${PORT}/site/lesson.html?c=${course}&id=${lesson}&tab=project`, { waitUntil: "networkidle0" });
     await page.waitForSelector("[data-act=open]");
     await page.$eval("[data-act=open]", (b) => b.click());
     await page.waitForFunction((m) => document.querySelector(".cl-editor")?.value.includes(m), {}, marker);
     await page.$eval("[data-act=test]", (b) => b.click());
     await waitDone();
     ok((await text(".cl-status")).includes("Chưa đạt hết"), `${code}: code khung chưa đạt: ${(await text(".cl-status")).trim()}`);
-    await setEditor(".cl-editor", ATC(lesson, file));
+    await setEditor(".cl-editor", ATC(lesson, file, course));
     await page.$eval("[data-act=test]", (b) => b.click());
     await waitDone();
     ok((await text(".cl-status")).includes(`Đạt hết: ${n}/${n}`), `${code}: lời giải mẫu đạt ${n}/${n} test: ${(await text(".cl-status")).trim()}`);
